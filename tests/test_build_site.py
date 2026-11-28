@@ -63,6 +63,20 @@ class SitePackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'absente'):
             build(self.source, self.destination, self.url)
 
+    def test_migration_and_lexical_source_assets_are_packaged_and_checked(self):
+        data = b'["old-word"]'
+        (self.source / 'data' / 'legacy.json').write_bytes(data)
+        self.manifest['files']['legacyVocabulary'] = {'url': 'legacy.json', 'bytes': len(data),
+                                                      'sha256': hashlib.sha256(data).hexdigest()}
+        self.save_manifest()
+        build(self.source, self.destination, self.url)
+        with zipfile.ZipFile(self.destination / 'lexicalis-site.zip') as bundle:
+            self.assertEqual(bundle.read('data/legacy.json'), data)
+        (self.source / 'data' / 'legacy.json').write_bytes(b'corrupted')
+        with self.assertRaisesRegex(ValueError, 'Intégrité'):
+            build(self.source, self.root / 'bad-extra', self.url)
+        self.assertFalse((self.root / 'bad-extra').exists())
+
     def test_paths_cannot_escape_or_follow_symlinks(self):
         outside = self.root / 'outside'
         outside.write_bytes(b'not-public')

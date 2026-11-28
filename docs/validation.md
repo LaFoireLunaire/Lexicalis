@@ -90,6 +90,31 @@ Dans les deux parcours, le manifeste est redemandé, les **122 182 000 octets de
 
 Commandes : `npm run test:cache`, `npm run test:browser`, puis construction du paquet et `node scripts/test-release.mjs CHEMIN_DU_PAQUET`. Le cache reste facultatif et peut être supprimé ou refusé par le navigateur, notamment en iframe ; le jeu revient alors au chargement réseau. Le premier téléchargement reste nécessaire et le manifeste continue d’être consulté en ligne.
 
+## Élargissement du vocabulaire (28 novembre 2026)
+
+Le [rapport de l’élargissement](references/vocabulary-expansion.json) décrit l’export `e43c03d27a94564b3a9dc812` : **84 700 propositions**, dont **23 609 supplémentaires**, et **les mêmes 5 006 mots mystères**. Le modèle frWaC original, ses 500 dimensions et ses vecteurs Float32 sont conservés.
+
+Le socle Lexique383 reste intégralement accepté. Les propositions supplémentaires sont validées avec le dictionnaire français classique Grammalecte 7.5 et Spylls 0.1.7, ou avec une correction manuelle justifiée. Les sources `.aff`, `.dic` et leur notice proviennent de la révision `836d7c2032167880e639a1fe522748733e528c2d` de `wooorm/dictionaries` et sont contrôlées par SHA-256. Les règles excluent les variantes de casse, la décomposition automatique des composés, les élisions productives et les nouvelles entrées de moins de trois caractères. Les ajouts et exclusions explicites sont dans `config/vocabulary-overrides.json`.
+
+Contrôles sur les vraies données :
+
+- Les **61 091 anciens vecteurs sont identiques bit pour bit** après réindexation. Tous les anciens mots restent présents.
+- La liste ordonnée des **5 006 mystères est inchangée**. Les nouveaux termes ne deviennent pas des réponses possibles.
+- Les 39 propositions de la capture « virtuel » sont maintenant disponibles : **39 températures identiques au centième**, aucun écart au-delà de la tolérance ; les 38 rangs non triviaux restent différents de la capture Cémantix.
+- `blog`, `smartphone`, `monojoueur`, `cyborg`, `customisation`, `courriels`, `sushis`, `webcams` et les autres exemples du rapport sont acceptés. `the`, `and`, `etre`, `ecole`, `france`, `google`, `www`, `h` et `qu'il` sont refusés.
+- Les vecteurs occupent **169 400 000 octets, soit 161,55 Mio**. Le paquet complet fait environ 174 Mo, sources et notices comprises. Ces sources ne sont pas téléchargées au démarrage du jeu.
+
+Les sauvegardes de l’ancien export sont migrées à l’aide de son vocabulaire historique vérifié. Les nouvelles sauvegardes conservent aussi les noms des mots et un identifiant de l’espace vectoriel ; elles peuvent ainsi suivre une renumérotation sans changer de cible ni renuméroter les essais. Une ressource historique corrompue ou incohérente bloque la reprise et préserve la sauvegarde ; un nouvel essai réutilise les vecteurs déjà mis en cache. Les scores d’un autre espace vectoriel ne sont pas repris.
+
+Validation : **22 tests Python**, **18 tests du moteur**, **38 contrôles d’interface**, **10 contrôles du cache** et **6 parcours de migration dans de vrais Workers et IndexedDB** passent. Le paquet, toutes ses empreintes et son intégration sur un autre site local sont vérifiés. Les deux parcours sur les vraies données passent aussi :
+
+| Parcours local | Premier chargement | Actualisation avec cache | Requêtes de données après actualisation |
+| --- | ---: | ---: | ---: |
+| Ordinateur Chromium | 2 079 ms | 858 ms | 0 |
+| Pixel 7 émulé, CPU ×4 | 2 524 ms | 1 017 ms | 0 |
+
+Les mesures proviennent du serveur local cloud, sans mesure de débit Internet ni appareil physique. Ce filtre ne constitue pas une révision humaine exhaustive : certaines flexions rares et certains homographes de noms propres peuvent rester jouables. Les données du correcteur et sa notice sont publiées séparément sous MPL 2.0 ; les crédits et la licence complète sont accessibles depuis le pied de page.
+
 ## Restant à vérifier au déploiement
 
 - Un **appareil Android physique**, son clavier, la mémoire disponible, le débit réel et la fluidité.

@@ -14,7 +14,7 @@ export function randomIndex(length, draw = () => crypto.getRandomValues(new Uint
 export class GameError extends Error {}
 
 export class Game {
-  constructor({ id, words, vectors, dimensions, targets }, draw) {
+  constructor({ id, words, vectors, dimensions, targets, spaceId = null, legacyVocabulary = null }, draw) {
     if (!id || !Number.isInteger(dimensions) || dimensions < 1 || !Array.isArray(words) || words.length < 2 ||
         !(vectors instanceof Float32Array) || vectors.length !== words.length * dimensions ||
         !Array.isArray(targets) || !targets.length || new Set(words).size !== words.length ||
@@ -22,6 +22,8 @@ export class Game {
       throw new Error('Données de jeu incompatibles.');
     }
     this.id = id;
+    this.spaceId = spaceId;
+    this.legacyVocabulary = legacyVocabulary;
     this.words = words;
     this.vectors = vectors;
     this.dimensions = dimensions;
@@ -34,6 +36,7 @@ export class Game {
     this.entries = [];
     this.lastSequence = null;
     this.outcome = 'playing';
+    snapshot = this.migrateSnapshot(snapshot);
     const valid = this.validSnapshot(snapshot);
     this.target = valid ? snapshot.target : this.targets[randomIndex(this.targets.length, this.draw)];
     this.scores = new Float64Array(this.words.length);
@@ -62,14 +65,34 @@ export class Game {
     return { restored: valid, reset: Boolean(snapshot && !valid), ...this.result() };
   }
 
+  migrateSnapshot(snapshot) {
+    if (!snapshot || snapshot.dataId === this.id || !Array.isArray(snapshot.entries)) return snapshot;
+    let targetWord;
+    let words;
+    if (this.spaceId && snapshot.spaceId === this.spaceId) {
+      targetWord = snapshot.targetWord;
+      words = snapshot.entries.map(entry => entry?.word);
+    } else if (snapshot.dataId === this.legacyVocabulary?.id && Array.isArray(this.legacyVocabulary.words)) {
+      const vocabulary = this.legacyVocabulary.words;
+      targetWord = Number.isInteger(snapshot.target) ? vocabulary[snapshot.target] : undefined;
+      words = snapshot.entries.map(entry => Number.isInteger(entry?.index) ? vocabulary[entry.index] : undefined);
+    } else return snapshot;
+    if (typeof targetWord !== 'string' || !this.lookup.has(targetWord) ||
+        words.some(word => typeof word !== 'string' || !this.lookup.has(word))) return snapshot;
+    return { ...snapshot, dataId: this.id, target: this.lookup.get(targetWord),
+      entries: snapshot.entries.map((entry, i) => ({ index: this.lookup.get(words[i]), kind: entry.kind })) };
+  }
+
   validSnapshot(snapshot) {
     if (!snapshot || snapshot.schemaVersion !== 1 || snapshot.dataId !== this.id ||
         !this.targets.includes(snapshot.target) || !Array.isArray(snapshot.entries) ||
+        (snapshot.targetWord !== undefined && snapshot.targetWord !== this.words[snapshot.target]) ||
         !['playing', 'won', 'given-up'].includes(snapshot.outcome) ||
         snapshot.entries.length > this.words.length) return false;
     const seen = new Set();
     for (const entry of snapshot.entries) {
-      if (!Number.isInteger(entry.index) || entry.index < 0 || entry.index >= this.words.length ||
+      if (!entry || !Number.isInteger(entry.index) || entry.index < 0 || entry.index >= this.words.length ||
+          (entry.word !== undefined && entry.word !== this.words[entry.index]) ||
           !['guess', 'hint'].includes(entry.kind) || seen.has(entry.index) ||
           (entry.kind === 'hint' && entry.index === snapshot.target)) return false;
       seen.add(entry.index);
@@ -135,7 +158,9 @@ export class Game {
         answer: this.outcome === 'playing' ? null : this.words[this.target],
         neighbors: this.outcome === 'playing' ? [] : this.nearest.map(index => this.wordInfo(index)) },
       snapshot: { schemaVersion: 1, dataId: this.id, target: this.target,
-        entries: this.entries.map(entry => ({ ...entry })), lastSequence: this.lastSequence, outcome: this.outcome },
+        spaceId: this.spaceId, targetWord: this.words[this.target],
+        entries: this.entries.map(entry => ({ ...entry, word: this.words[entry.index] })),
+        lastSequence: this.lastSequence, outcome: this.outcome },
     };
   }
 }

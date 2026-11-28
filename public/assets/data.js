@@ -62,16 +62,34 @@ function decodeDataset(manifest, buffers, checkNorms) {
       expect(Math.abs(norm - 1) < 0.00001, 'Un vecteur du dictionnaire n’est pas normalisé.');
     }
   }
-  return { id: manifest.id, dimensions: manifest.dimensions, words, vectors, targets,
-    credits: { lexique: Boolean(manifest.lexique) } };
+  expect(manifest.spaceId === undefined || /^[a-f0-9]{24}$/.test(manifest.spaceId));
+  return { id: manifest.id, spaceId: manifest.spaceId || null, dimensions: manifest.dimensions, words, vectors, targets,
+    credits: { lexique: Boolean(manifest.lexique), grammalecte: Boolean(manifest.orthographicDictionary) } };
 }
 
-export async function loadDataset(manifestUrl, progress = () => {}) {
+async function attachLegacyVocabulary(dataset, manifest, source, previousDataId, signal, progress) {
+  const compatible = manifest.compatibility;
+  if (!previousDataId || previousDataId === manifest.id || compatible?.fromDataId !== previousDataId) return dataset;
+  expect(compatible.vocabularyFile === 'legacyVocabulary' && Number.isInteger(compatible.count) &&
+    compatible.count > 0 && compatible.count <= manifest.count);
+  progress('Reprise de votre partie…');
+  const record = assetRecord(manifest.files.legacyVocabulary);
+  const buffer = await (await fetchOK(new URL(record.url, source), { signal })).arrayBuffer();
+  await checkAsset(buffer, record);
+  const words = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer));
+  const available = new Set(dataset.words);
+  expect(Array.isArray(words) && words.length === compatible.count && new Set(words).size === words.length &&
+    words.every(word => typeof word === 'string' && available.has(word)));
+  dataset.legacyVocabulary = { id: previousDataId, words };
+  return dataset;
+}
+
+export async function loadDataset(manifestUrl, progress = () => {}, previousDataId = null) {
   if (!globalThis.crypto?.subtle) throw new Error('Une connexion HTTPS est nécessaire pour charger le jeu.');
   const source = new URL(manifestUrl).href;
   progress('Lecture du dictionnaire…');
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 180000);
+  const timer = setTimeout(() => controller.abort(), 300000);
   let cache = null;
   try {
     // Always check the small manifest for a new dataset; assets are content-addressed.
@@ -81,12 +99,13 @@ export async function loadDataset(manifestUrl, progress = () => {}) {
       Number.isInteger(manifest.dimensions) && manifest.dimensions === 500 &&
       manifest.normalized === true && manifest.dtype === 'float32-le');
     const records = ASSETS.map(name => assetRecord(manifest.files?.[name]));
-    const fingerprint = JSON.stringify([VALIDATION_VERSION, 'blob-v1', manifest.schemaVersion, manifest.id,
+    const fingerprint = JSON.stringify([VALIDATION_VERSION, 'blob-v1', manifest.schemaVersion, manifest.id, manifest.spaceId || null,
       manifest.count, manifest.targetCount, manifest.dimensions, manifest.dtype, manifest.normalized,
       ...records.map(record => [new URL(record.url, source).href, record.sha256, record.bytes])]);
     cache = await openDatasetCache();
     const cached = await readDatasetCache(cache, source, fingerprint);
     if (cached && cached.validationVersion === VALIDATION_VERSION) {
+      let dataset;
       try {
         progress('Lecture de l’espace des mots enregistré…');
         expect(Array.isArray(cached.blobs) && cached.blobs.length === ASSETS.length &&
@@ -95,10 +114,12 @@ export async function loadDataset(manifestUrl, progress = () => {}) {
         // Integrity is checked even on local copies. Identical bytes were fully normalized
         // and validated before this atomic cache entry was committed.
         await Promise.all(records.map((record, i) => checkAsset(buffers[i], record)));
-        return decodeDataset(manifest, buffers, false);
+        dataset = decodeDataset(manifest, buffers, false);
       } catch {
         await deleteDatasetCache(cache, source);
       }
+      // A migration fetch failure must preserve the valid vector cache and save.
+      if (dataset) return await attachLegacyVocabulary(dataset, manifest, source, previousDataId, controller.signal, progress);
     }
     progress('Chargement de l’espace des mots…');
     const buffers = await Promise.all(records.map(async record => {
@@ -113,7 +134,7 @@ export async function loadDataset(manifestUrl, progress = () => {}) {
       progress('Enregistrement de l’espace des mots…');
       await writeDatasetCache(cache, source, fingerprint, buffers, VALIDATION_VERSION);
     }
-    return dataset;
+    return await attachLegacyVocabulary(dataset, manifest, source, previousDataId, controller.signal, progress);
   } finally {
     cache?.close();
     clearTimeout(timer);

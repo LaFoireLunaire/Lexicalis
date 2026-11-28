@@ -14,6 +14,18 @@ function dataset(count = 1005) {
   return { id: 'fixture-math-only', words, vectors, dimensions: 2, targets: [0] };
 }
 function started(data = dataset()) { const game = new Game(data); game.start(); return game; }
+function expand(data, id, extra = 'blog', spaceId = 'a'.repeat(24)) {
+  const words = [...data.words, extra].sort();
+  const old = new Map(data.words.map((word, index) => [word, index]));
+  const vectors = new Float32Array(words.length * data.dimensions);
+  for (const [index, word] of words.entries()) {
+    const source = old.get(word);
+    vectors.set(source === undefined ? [0.5, Math.sqrt(0.75)] :
+      data.vectors.subarray(source * data.dimensions, (source + 1) * data.dimensions), index * data.dimensions);
+  }
+  return { id, words, vectors, dimensions: data.dimensions, spaceId,
+    targets: data.targets.map(index => words.indexOf(data.words[index])) };
+}
 
 test('NFC, accents, case and surrounding whitespace are normalized without ambiguous substitution', () => {
   assert.equal(normalizeWord('  E\u0301TOILE  '), 'étoile');
@@ -139,6 +151,57 @@ test('recalled entries survive reload and old or invalid selections fall back wi
     assert.equal(fallback.state.lastSequence, 1);
     assert.deepEqual(fallback.state.entries, recalled.state.entries);
   }
+});
+test('classic index-only saves migrate by verified old vocabulary without changing guesses or counters', () => {
+  const data = dataset();
+  const original = started(data);
+  original.guess('lune'); original.guess('astre'); original.hint();
+  const previous = original.guess('lune');
+  const oldSave = { ...previous.snapshot };
+  delete oldSave.spaceId; delete oldSave.targetWord;
+  oldSave.entries = oldSave.entries.map(({ index, kind }) => ({ index, kind }));
+  const expanded = expand(data, 'expanded-dataset');
+  const game = new Game({ ...expanded, legacyVocabulary: { id: data.id, words: data.words } });
+  const restored = game.start(oldSave);
+  assert.ok(restored.restored);
+  assert.equal(restored.state.attempts, 2);
+  assert.equal(restored.state.hints, 1);
+  assert.equal(restored.state.lastSequence, 0);
+  assert.equal(restored.snapshot.targetWord, 'étoile');
+  assert.equal(restored.snapshot.spaceId, expanded.spaceId);
+  for (let i = 0; i < previous.state.entries.length; i++) {
+    for (const key of ['word', 'temperature', 'attempt', 'kind']) {
+      assert.equal(restored.state.entries[i][key], previous.state.entries[i][key]);
+    }
+  }
+  assert.notEqual(restored.snapshot.target, oldSave.target);
+  const added = game.guess('blog');
+  assert.equal(added.state.outcome, 'playing');
+  assert.equal(added.state.attempts, 3);
+});
+test('word-based saves survive later vocabulary changes only within the same vector space', () => {
+  const firstData = expand(dataset(), 'first-expansion');
+  const original = started(firstData);
+  const previous = original.guess('lune');
+  const nextData = expand(firstData, 'second-expansion', 'webcam');
+  const restored = new Game(nextData).start(previous.snapshot);
+  assert.ok(restored.restored);
+  assert.equal(restored.state.entries[0].word, 'lune');
+  assert.equal(restored.state.entries[0].temperature, previous.state.entries[0].temperature);
+  const foreign = new Game({ ...nextData, spaceId: 'b'.repeat(24) }).start(previous.snapshot);
+  assert.ok(foreign.reset);
+  assert.equal(foreign.state.attempts, 0);
+});
+test('migration rejects missing legacy words and inconsistent saved names', () => {
+  const data = dataset();
+  const previous = started(data).guess('lune').snapshot;
+  const expanded = expand(data, 'expanded');
+  const missing = [...data.words]; missing[2] = 'absent';
+  const reset = new Game({ ...expanded, legacyVocabulary: { id: data.id, words: missing } }).start(previous);
+  assert.ok(reset.reset);
+  const current = started(expanded).guess('lune').snapshot;
+  assert.ok(new Game(expanded).start({ ...current, targetWord: 'astre' }).reset);
+  assert.ok(new Game(expanded).start({ ...current, entries: [{ ...current.entries[0], word: 'astre' }] }).reset);
 });
 test('incompatible and malformed saves reset safely', () => {
   const game = started();

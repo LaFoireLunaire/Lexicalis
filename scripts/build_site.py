@@ -118,8 +118,9 @@ def build(source, destination, site_url):
             raise ValueError('Lien symbolique interdit dans assets/.')
         if path.is_file():
             selected.add(path.relative_to(source).as_posix())
-    for name in ('vocabulary', 'targets', 'vectors'):
-        record = manifest['files'][name]
+    if not {'vocabulary', 'targets', 'vectors'}.issubset(manifest['files']):
+        raise ValueError('Ressources de jeu manquantes dans le manifeste.')
+    for name, record in manifest['files'].items():
         path = local_asset(source / 'data', record['url'])
         if (not re.fullmatch('[a-f0-9]{64}', record['sha256'])
                 or path.stat().st_size != record['bytes'] or sha256_file(path) != record['sha256']):

@@ -247,7 +247,7 @@ async function initialize() {
   clearInputError();
   showLoading('Chargement du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=expanded-vocabulary-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) { showLoading(data.progress); return; }
     const request = pending.get(data.id);
@@ -271,6 +271,8 @@ async function initialize() {
     current = result.state;
     snapshot = result.snapshot;
     $('lexique-credit').hidden = !result.credits?.lexique;
+    const spellingCredit = $('grammalecte-credit');
+    if (spellingCredit) spellingCredit.hidden = !result.credits?.grammalecte;
     ready = true;
     persist();
     render();

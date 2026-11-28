@@ -15,9 +15,9 @@ import unicodedata
 
 import numpy as np
 
-from download_data import MODEL_NAME, MODEL_URL, LEXIQUE_URL, digest
+from download_data import MODEL_NAME, MODEL_URL, LEXIQUE_URL, SPELLING_DIRECTORY, digest
+from lexical_filter import FrenchLexicon, WORD
 
-WORD = re.compile(r"[a-zàâäæçéèêëîïôöœùûüÿ]+(?:[-'’][a-zàâäæçéèêëîïôöœùûüÿ]+)*\Z")
 TARGET_POS = {'NOM', 'VER', 'ADJ', 'ADV'}
 
 
@@ -96,7 +96,7 @@ def word2vec_rows(path, dimensions):
 
 def export(model, output, *, lexique=None, targets_file=None, expected_sha256=None,
            lexique_sha256=None, dimensions=500, min_frequency=5, min_targets=2000,
-           min_words=1000, source_url=MODEL_URL):
+           min_words=1000, source_url=MODEL_URL, supplemental=None, progress=None):
     provenance = verify_input(model, expected_sha256)
     if lexique:
         lexique_provenance = verify_input(lexique, lexique_sha256)
@@ -107,28 +107,43 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         lexique_provenance = None
     else:
         raise ValueError('Fournir --lexique ou une liste --targets révisée manuellement.')
+    if supplemental and not lexique:
+        raise ValueError('Le complément lexical nécessite le socle Lexique pour conserver les mots mystères.')
+    if supplemental and supplemental.exclusions.keys() & allowed:
+        raise ValueError('Les exclusions du complément ne peuvent pas retirer un mot du socle Lexique.')
     rows = {}
     seen = 0
     for original, vector in word2vec_rows(model, dimensions):
         seen += 1
+        if progress and seen % 200000 == 0:
+            progress(f'{seen} entrées lues ; {len(rows)} mots retenus.')
         word = unicodedata.normalize('NFC', original)
         # No automatic case folding of model vocabulary: avoids proper-name collisions.
-        if (word != word.lower() or not WORD.fullmatch(word) or word in rows
-                or (allowed is not None and word not in allowed)):
+        if word != word.lower() or not WORD.fullmatch(word) or word in rows:
+            continue
+        if allowed is not None and word not in allowed and not (supplemental and supplemental.accepts(word)):
             continue
         norm = float(np.linalg.norm(vector.astype(np.float64)))
         if not np.isfinite(norm) or norm == 0:
             continue
         rows[word] = (vector.astype(np.float64) / norm).astype('<f4')
+    if supplemental and supplemental.additions.keys() - rows.keys():
+        missing = ', '.join(sorted(supplemental.additions.keys() - rows.keys()))
+        raise ValueError(f'Ajouts manuels absents du modèle ou sans vecteur valide : {missing}.')
     words = sorted(rows)
     target_words = sorted(candidates.intersection(rows))
     if len(words) < min_words or len(target_words) < min_targets:
         raise ValueError(f'Vocabulaire insuffisant : {len(words)} jouables (minimum {min_words}), '
                          f'{len(target_words)} mystères (minimum {min_targets}). Ajuster le filtre explicitement.')
     indices = {word: index for index, word in enumerate(words)}
+    if progress:
+        progress(f'Écriture de {len(words)} mots et {len(target_words)} mystères.')
     matrix = np.stack([rows[word] for word in words]).astype('<f4')
     output.mkdir(parents=True, exist_ok=True)
     files = {}
+
+    def asset_record(name, sha256, size, suffix):
+        return {'url': f'{name}-{sha256[:16]}.{suffix}', 'sha256': sha256, 'bytes': size}
 
     def write_asset(name, content, suffix):
         sha256 = hashlib.sha256(content).hexdigest()
@@ -152,20 +167,50 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
     write_asset('vocabulary', encoded(words), 'json')
     write_asset('targets', encoded([indices[word] for word in target_words]), 'json')
     write_asset('vectors', matrix.tobytes(order='C'), 'f32')
-    configuration = {'files': files, 'dimensions': dimensions, 'filter': 'lexique383' if lexique else 'orthographic'}
+    compatibility = None
+    baseline_words = words
+    if supplemental:
+        baseline_words = [word for word in words if word in allowed]
+        baseline_indices = {word: index for index, word in enumerate(baseline_words)}
+        baseline_vocabulary = encoded(baseline_words)
+        baseline_targets = encoded([baseline_indices[word] for word in target_words])
+        baseline_vectors = hashlib.sha256()
+        for word in baseline_words:
+            baseline_vectors.update(rows[word].tobytes())
+        baseline_files = {
+            'vocabulary': asset_record('vocabulary', hashlib.sha256(baseline_vocabulary).hexdigest(), len(baseline_vocabulary), 'json'),
+            'targets': asset_record('targets', hashlib.sha256(baseline_targets).hexdigest(), len(baseline_targets), 'json'),
+            'vectors': asset_record('vectors', baseline_vectors.hexdigest(), len(baseline_words) * dimensions * 4, 'f32'),
+        }
+        baseline_id = hashlib.sha256(encoded({'files': baseline_files, 'dimensions': dimensions, 'filter': 'lexique383'})).hexdigest()[:24]
+        write_asset('legacyVocabulary', baseline_vocabulary, 'json')
+        compatibility = {'fromDataId': baseline_id, 'vocabularyFile': 'legacyVocabulary', 'count': len(baseline_words)}
+        for kind, path in supplemental.inputs.items():
+            name = {'aff': 'orthographicAff', 'dic': 'orthographicDic', 'notice': 'orthographicNotice'}[kind]
+            write_asset(name, path.read_bytes(), 'txt' if kind == 'notice' else kind)
+        if supplemental.overrides_path:
+            write_asset('lexicalOverrides', supplemental.overrides_path.read_bytes(), 'json')
+    profile = 'lexique383+grammalecte-classique-v1' if supplemental else 'lexique383' if lexique else 'orthographic'
+    configuration = {'files': files, 'dimensions': dimensions, 'filter': profile}
     identifier = hashlib.sha256(encoded(configuration)).hexdigest()[:24]
     manifest = {
         'schemaVersion': 1, 'id': identifier, 'dimensions': dimensions, 'count': len(words),
         'targetCount': len(target_words), 'dtype': 'float32-le', 'normalized': True, 'files': files,
+        'spaceId': hashlib.sha256(encoded({'source': provenance['sha256'], 'dimensions': dimensions,
+                                         'normalization': 'l2-float64-to-float32-le-v1'})).hexdigest()[:24],
         'source': {'name': MODEL_NAME, 'url': provenance.get('url', source_url),
                    'author': 'Jean-Philippe Fauconnier', 'year': 2015,
                    'license': 'CC BY 3.0', 'licenseUrl': 'https://creativecommons.org/licenses/by/3.0/',
                    'artifact': model.name, **provenance},
         'filtering': {'inputRows': seen, 'playableWords': len(words), 'mysteryWords': len(target_words),
+                      'profile': profile, 'baselinePlayableWords': len(baseline_words),
+                      'additionalPlayableWords': len(words) - len(baseline_words),
                       'minimumLemmaFilmFrequency': min_frequency if lexique else None,
-                      'description': 'Mots minuscules en alphabet français, accents conservés ; '
+                      'description': ('Socle Lexique383 conservé ; propositions supplémentaires du modèle validées par '
+                                     'Grammalecte ou ajout manuel, sans découpage de composés ni ajout de mystères.' if supplemental else
+                                     'Mots minuscules en alphabet français, accents conservés ; '
                                      'formes et lemmes Lexique hors noms propres.' if lexique else
-                                     'Mots minuscules en alphabet français ; liste mystère révisée séparément.',
+                                     'Mots minuscules en alphabet français ; liste mystère révisée séparément.'),
                       'targetsSha256': digest(targets_file) if targets_file and not lexique else None},
         'lexique': ({'name': 'Lexique383', 'url': LEXIQUE_URL, 'license': 'CC BY-SA 4.0',
                      'licenseUrl': 'https://creativecommons.org/licenses/by-sa/4.0/',
@@ -178,6 +223,13 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
                           'targets': 'CC BY-SA 4.0' if lexique else 'Droits de la liste fournie à vérifier séparément.'},
         'cemantixEquivalence': 'Hypothèse non confirmée : aucune identité officielle ou expérimentale établie.',
     }
+    if supplemental:
+        manifest['orthographicDictionary'] = supplemental.metadata()
+        manifest['compatibility'] = compatibility
+        for name in ('orthographicAff', 'orthographicDic', 'orthographicNotice'):
+            if name in files:
+                manifest['assetLicenses'][name] = 'MPL-2.0'
+        manifest['assetLicenses']['legacyVocabulary'] = 'CC BY-SA 4.0'
     temporary = output / 'manifest.json.tmp'
     temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     temporary.replace(output / 'manifest.json')
@@ -193,15 +245,28 @@ def main():
     parser.add_argument('--expected-sha256')
     parser.add_argument('--lexique-sha256')
     parser.add_argument('--source-url', default=MODEL_URL)
+    parser.add_argument('--supplemental-dictionary', type=Path, help='Préfixe des fichiers français .aff/.dic vérifiés.')
+    parser.add_argument('--lexical-overrides', type=Path, help='Ajouts et exclusions persistants du complément lexical.')
+    parser.add_argument('--classic-vocabulary', action='store_true', help='Exporter uniquement le socle Lexique, sans complément.')
     parser.add_argument('--dimensions', type=int, default=500)
     parser.add_argument('--min-frequency', type=float, default=5)
     parser.add_argument('--min-targets', type=int, default=2000)
     parser.add_argument('--min-words', type=int, default=1000)
     args = parser.parse_args()
+    if args.classic_vocabulary and (args.supplemental_dictionary or args.lexical_overrides):
+        parser.error('--classic-vocabulary est incompatible avec un complément lexical.')
+    if not args.lexique and (args.supplemental_dictionary or args.lexical_overrides):
+        parser.error('Le complément lexical nécessite --lexique.')
+    supplemental = None
+    if args.lexique and not args.classic_vocabulary:
+        prefix = args.supplemental_dictionary or args.lexique.parent / SPELLING_DIRECTORY / 'fr'
+        overrides = args.lexical_overrides or Path(__file__).resolve().parents[1] / 'config/vocabulary-overrides.json'
+        supplemental = FrenchLexicon(prefix, overrides)
     manifest = export(args.model, args.output, lexique=args.lexique, targets_file=args.targets,
                       expected_sha256=args.expected_sha256, lexique_sha256=args.lexique_sha256,
                       dimensions=args.dimensions, min_frequency=args.min_frequency,
-                      min_targets=args.min_targets, min_words=args.min_words, source_url=args.source_url)
+                      min_targets=args.min_targets, min_words=args.min_words, source_url=args.source_url,
+                      supplemental=supplemental, progress=lambda message: print(message, flush=True))
     print(f"Export {manifest['id']} : {manifest['count']} mots, {manifest['targetCount']} mystères, "
           f"{manifest['dimensions']} dimensions.")
 

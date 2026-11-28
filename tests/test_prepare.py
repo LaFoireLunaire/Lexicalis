@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from prepare_data import export, word2vec_rows, read_lexique
 from download_data import download, digest
+from lexical_filter import FrenchLexicon
 from compare_temperatures import compare
 from compare_source_model import compare_source
 
@@ -90,6 +91,65 @@ class PreparationTests(unittest.TestCase):
         playable, targets = read_lexique(lexique, 5)
         self.assertEqual(playable, {'étoile', 'étoiles', 'rare'})
         self.assertEqual(targets, {'étoile'})
+
+    def test_supplement_expands_guesses_preserves_vectors_and_keeps_the_same_mysteries(self):
+        rows = [('étoile', [3, 4, 0]), ('lune', [1, 0, 0]), ('blog', [0, 1, 0]),
+                ('blogs', [0, 0, 1]), ('monojoueur', [1, 1, 1]), ('France', [1, 0, 0]),
+                ('france', [1, 0, 0]), ('the', [1, 0, 0]), ('etre', [1, 0, 0])]
+        self.model.write_bytes(f'{len(rows)} 3\n'.encode() + b'\n'.join(
+            word.encode() + b' ' + np.array(vector, dtype='<f4').tobytes() for word, vector in rows))
+        lexique = self.root / 'lexique.tsv'
+        lexique.write_text('ortho\tlemme\tcgram\tfreqlemfilms2\nétoile\tétoile\tNOM\t15\nlune\tlune\tNOM\t15\n')
+        prefix = self.root / 'fr'
+        prefix.with_suffix('.aff').write_text('SET UTF-8\nSFX S Y 1\nSFX S 0 s [^s]\n')
+        prefix.with_suffix('.dic').write_text('2\nblog/S\nFrance\n')
+        source = {'name': 'TEST-ONLY', 'files': {kind: {'sha256': digest(prefix.with_suffix('.' + kind))}
+                                               for kind in ('aff', 'dic')}}
+        overrides = self.root / 'overrides.json'
+        overrides.write_text(json.dumps({'schemaVersion': 1, 'additions': {'monojoueur': 'Reviewed test word.'}, 'exclusions': {}}))
+        supplement = FrenchLexicon(prefix, overrides, source=source)
+        options = dict(lexique=lexique, lexique_sha256=digest(lexique), expected_sha256=digest(self.model),
+                       dimensions=3, min_targets=1, min_words=1)
+        old_root, new_root = self.root / 'classic', self.root / 'expanded'
+        old = export(self.model, old_root, **options)
+        new = export(self.model, new_root, supplemental=supplement, **options)
+        old_words = json.loads((old_root / old['files']['vocabulary']['url']).read_text())
+        new_words = json.loads((new_root / new['files']['vocabulary']['url']).read_text())
+        self.assertEqual(new_words, ['blog', 'blogs', 'lune', 'monojoueur', 'étoile'])
+        old_targets = json.loads((old_root / old['files']['targets']['url']).read_text())
+        new_targets = json.loads((new_root / new['files']['targets']['url']).read_text())
+        self.assertEqual([old_words[i] for i in old_targets], [new_words[i] for i in new_targets])
+        old_vectors = np.fromfile(old_root / old['files']['vectors']['url'], dtype='<f4').reshape(-1, 3)
+        new_vectors = np.fromfile(new_root / new['files']['vectors']['url'], dtype='<f4').reshape(-1, 3)
+        for index, word in enumerate(old_words):
+            np.testing.assert_array_equal(old_vectors[index], new_vectors[new_words.index(word)])
+        self.assertEqual(old['spaceId'], new['spaceId'])
+        self.assertEqual(new['compatibility']['fromDataId'], old['id'])
+        self.assertEqual(json.loads((new_root / new['files']['legacyVocabulary']['url']).read_text()), old_words)
+        self.assertEqual(new['filtering']['additionalPlayableWords'], 3)
+        self.assertNotIn(new_words.index('monojoueur'), new_targets)
+        self.assertEqual(new, export(self.model, new_root, supplemental=supplement, **options))
+        overrides.write_text(json.dumps({'schemaVersion': 1, 'additions': {'absent': 'Missing model vector.'}, 'exclusions': {}}))
+        with self.assertRaisesRegex(ValueError, 'absents du modèle'):
+            export(self.model, new_root, supplemental=FrenchLexicon(prefix, overrides, source=source), **options)
+
+    def test_sha256_source_downloads_reject_corruption_and_record_the_revision(self):
+        import io
+        content = b'pinned-dictionary-source'
+        path = self.root / 'dictionary.dic'
+        with patch('download_data.urllib.request.urlopen', return_value=io.BytesIO(content)):
+            download('https://example.test/dictionary', path, hashlib.sha256(content).hexdigest(),
+                     'https://example.test/pinned-revision', algorithm='sha256', revision='test-revision')
+        record = json.loads(path.with_name(path.name + '.provenance.json').read_text())
+        self.assertEqual(record['revision'], 'test-revision')
+        self.assertEqual(record['verification'], 'pinned-revision-sha256-over-https')
+        path.unlink()
+        with patch('download_data.urllib.request.urlopen', return_value=io.BytesIO(b'corrupted')):
+            with self.assertRaisesRegex(ValueError, 'SHA256'):
+                download('https://example.test/dictionary', path, hashlib.sha256(content).hexdigest(),
+                         'https://example.test/pinned-revision', algorithm='sha256')
+        self.assertFalse(path.exists())
+        self.assertFalse(path.with_name(path.name + '.part').exists())
 
     def test_reference_comparison_uses_known_cosines_and_ranks(self):
         self.prepare()

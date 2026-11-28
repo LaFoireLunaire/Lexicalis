@@ -1,5 +1,5 @@
-import { Game } from './engine.js';
-import { loadDataset } from './data.js';
+import { Game } from './engine.js?v=expanded-vocabulary-1';
+import { loadDataset } from './data.js?v=expanded-vocabulary-1';
 
 let game;
 self.onmessage = async ({ data: message }) => {
@@ -7,7 +7,7 @@ self.onmessage = async ({ data: message }) => {
   try {
     let result;
     if (action === 'init') {
-      const dataset = await loadDataset(payload.manifestUrl, text => self.postMessage({ progress: text }));
+      const dataset = await loadDataset(payload.manifestUrl, text => self.postMessage({ progress: text }), payload.snapshot?.dataId);
       game = new Game(dataset);
       result = { ...game.start(payload.snapshot), credits: dataset.credits };
     } else {

@@ -11,7 +11,7 @@ La préparation locale est terminée. Le propriétaire a choisi un **code public
 - `docs/blogger.html` et `dist/release/blogger.html` contiennent le bloc à coller dans Blogger.
 - `dist/release/release.json` décrit les fichiers, leurs empreintes et l’identifiant du jeu exporté.
 
-L’archive ne contient ni le modèle original de 2 Go, ni dépendances de développement, ni fichiers de compte ou de configuration privée. Elle contient les 61 091 vecteurs normalisés nécessaires au navigateur. Les données et les archives restent ignorées par Git.
+L’archive ne contient ni le modèle original de 2 Go, ni dépendances de développement, ni fichiers de compte ou de configuration privée. Elle contient les 84 700 vecteurs normalisés nécessaires au navigateur, le vocabulaire historique pour la reprise des sauvegardes et les sources/attributions du filtre lexical complémentaire. Les données et les archives restent ignorées par Git.
 
 ## 1. Préparer le dépôt GitHub
 
@@ -38,9 +38,9 @@ Pour relancer une publication sans nouveau commit, ouvrir **Actions → Publier 
 
 ### Pourquoi les données ne sont pas ajoutées au dépôt
 
-Le binaire web fait **116,52 Mio**, au-dessus de la limite habituelle de 100 Mio par fichier dans GitHub. Le workflow le génère pendant la construction, puis envoie **un artefact Pages**, et non un commit de données. Le site publié fait environ 123 Mo, sous la limite de 1 Go de GitHub Pages.
+Le binaire web fait **161,55 Mio**, au-dessus de la limite habituelle de 100 Mio par fichier dans GitHub. Le workflow le génère pendant la construction, puis envoie **un artefact Pages**, et non un commit de données. Le site publié fait environ 174 Mo, sous la limite de 1 Go de GitHub Pages.
 
-GitHub Pages documente aussi une limite souple de bande passante de 100 Go/mois : ce volume correspond à environ 800 téléchargements complets du dictionnaire actuel. Les nombreuses parties jouées après un chargement n’entraînent pas de nouveau téléchargement des vecteurs. Le cache IndexedDB conserve aussi les données pour les actualisations suivantes, tant que le navigateur l’autorise et que la version ne change pas. Pour un trafic important, prévoir un hébergement de données adapté ; ne pas promettre une capacité de trafic illimitée.
+GitHub Pages documente aussi une limite souple de bande passante de 100 Go/mois : ce volume correspond à environ 580 téléchargements complets du dictionnaire actuel. Les nombreuses parties jouées après un chargement n’entraînent pas de nouveau téléchargement des vecteurs. Le cache IndexedDB conserve aussi les données pour les actualisations suivantes, tant que le navigateur l’autorise et que la version ne change pas. Pour un trafic important, prévoir un hébergement de données adapté ; ne pas promettre une capacité de trafic illimitée.
 
 Sources officielles consultées : [limites GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [artefact Pages](https://github.com/actions/upload-pages-artifact). Le binaire original de 2 Go est seulement une entrée de préparation, jamais un fichier du site.
 
@@ -67,7 +67,7 @@ Les changements de l’interface doivent aussi être déployés sur GitHub Pages
 
 ## Autre hébergement statique
 
-Décompresser `dist/release/lexicalis-site.zip` dans le répertoire servi en HTTPS. L’archive contient directement `index.html`, `assets/` et `data/` ; il n’y a pas de serveur de calcul à installer. L’hébergeur doit accepter un fichier de plus de 116 Mio et l’affichage dans une iframe. Si l’URL change, régénérer le bloc Blogger avec `--site-url` ou modifier son attribut `src`.
+Décompresser `dist/release/lexicalis-site.zip` dans le répertoire servi en HTTPS. L’archive contient directement `index.html`, `assets/` et `data/` ; il n’y a pas de serveur de calcul à installer. L’hébergeur doit accepter un fichier de plus de 161 Mio et l’affichage dans une iframe. Si l’URL change, régénérer le bloc Blogger avec `--site-url` ou modifier son attribut `src`.
 
 Ne pas déposer l’archive ZIP ou les vecteurs volumineux comme fichiers Git du dépôt. Le ZIP sert à un hébergement statique ou à un transfert, pas à remplacer le workflow Pages.
 

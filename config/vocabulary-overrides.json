@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "additions": {
+    "monojoueur": "Terme français de jeu vidéo ; présent dans le modèle original.",
+    "bruschetta": "Nom culinaire employé en français ; présent dans le modèle original.",
+    "décarbonisation": "Variante française de décarbonation ; présente dans le modèle original.",
+    "streamer": "Verbe et nom d’usage numérique ; présent dans le modèle original.",
+    "fansub": "Terme des communautés de traduction ; présent dans le modèle original.",
+    "webcomic": "Terme de bande dessinée en ligne ; présent dans le modèle original.",
+    "fanart": "Terme de création artistique de fans ; présent dans le modèle original.",
+    "fandom": "Terme désignant une communauté de fans ; présent dans le modèle original.",
+    "otaku": "Emprunt employé en français ; présent dans le modèle original.",
+    "gameplay": "Terme de jeu vidéo employé en français ; présent dans le modèle original."
+  },
+  "exclusions": {
+    "www": "Fragment d’adresse Web.",
+    "http": "Protocole, pas une proposition lexicale.",
+    "https": "Protocole, pas une proposition lexicale.",
+    "nbsp": "Entité HTML issue du corpus Web.",
+    "amp": "Entité HTML ou abréviation technique du corpus.",
+    "nov": "Abréviation calendaire.",
+    "oct": "Abréviation calendaire.",
+    "janv": "Abréviation calendaire.",
+    "coll": "Abréviation bibliographique.",
+    "pts": "Abréviation de points.",
+    "cedex": "Code d’acheminement postal."
+  }
+}
