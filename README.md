@@ -2,13 +2,13 @@
 
 Jeu de [La Foire Lunaire](https://lafoirelunaire.blogspot.com/) : jeu français de proximité sémantique, à parties illimitées, conçu pour un hébergement statique et une intégration Blogger par iframe. Aucun compte, service d’IA payant ou serveur de calcul. Les calculs se font dans un Web Worker du navigateur.
 
-**Mode Classique :** le jeu fonctionne avec le modèle original vérifié : **84 700 mots jouables, 5 006 mots mystères, 500 dimensions Float32**. Le complément lexical ajoute **23 609 propositions** et conserve tous les anciens mots, leurs vecteurs et la sélection des mystères. Les **39 températures** de la capture « virtuel » correspondent au centième avec `100 × cosinus`. Les rangs diffèrent à cause du vocabulaire filtré ; aucune identité officielle avec Cémantix n’est revendiquée. Voir les [résultats et limites](docs/validation.md). Les fichiers volumineux sont présents dans cet environnement, mais ignorés par Git ; préparer `public/data/` après un simple clone.
+**État actuel :** le jeu fonctionne avec le modèle original vérifié : **84 700 mots jouables, 5 006 mots mystères, 500 dimensions Float32**. Le complément lexical ajoute **23 609 propositions** et conserve tous les anciens mots, leurs vecteurs et la sélection des mystères. Les **39 températures** de la capture « virtuel » correspondent au centième avec `100 × cosinus`. Les rangs diffèrent à cause du vocabulaire filtré ; aucune identité officielle avec Cémantix n’est revendiquée. Voir les [résultats et limites](docs/validation.md). Les fichiers volumineux sont présents dans cet environnement, mais ignorés par Git ; préparer `public/data/` après un simple clone.
 
 Le [cahier des charges](docs/specification.md) est conservé dans le dépôt. Motus, les défis quotidiens et le multijoueur ne sont pas implémentés.
 
-## Développement
+Le jeu utilise uniquement le **mode Classique**. Les variantes expérimentales et leur sélecteur ont été retirés. Au chargement, les anciens réglages, sauvegardes et cache propres à ces variantes sont nettoyés ; la partie classique et son cache de vecteurs sont conservés.
 
-Le sélecteur **Mode de jeu** propose **Classique**, **Sens (expérimental)** et **Comparaison**. Le Classique reste le choix initial ; chaque mode garde sa partie et le dernier mode choisi est mémorisé. Sens partage les mêmes vecteurs et ajoute une recette lexicale WOLF d’environ **1,18 Mio**, chargée seulement quand elle est nécessaire. Sa couverture et sa qualité sont partielles : voir la [méthode, les résultats et les limites](docs/mode-sens.md). [Comparaison](docs/mode-comparaison.md) reprend une copie de la partie ouverte lors de son premier accès, puis affiche les deux températures et progressions par mot dans une partie indépendante. Sa liste et ses indices suivent le Classique.
+## Développement
 
 Prérequis : Python 3.11+, NumPy 2.3.5 et Spylls 0.1.7 pour la préparation ; Node 22+ et npm pour les tests seulement. Le correcteur orthographique reste un outil de préparation : l’application publiée ne le télécharge pas, n’a aucune dépendance npm et n’a pas besoin d’étape de compilation.
 
@@ -52,16 +52,7 @@ Prévoir environ 2 Go pour le modèle original, plus l’export et la mémoire n
 
 Avec `--lexique`, la préparation utilise par défaut le complément `.cache/sources/grammalecte-fr-7.5/fr` et les corrections de `config/vocabulary-overrides.json`. `--supplemental-dictionary` et `--lexical-overrides` permettent d’indiquer leurs chemins. `--classic-vocabulary` reproduit le socle Lexique seul pour audit. `download_data.py --only spelling` récupère uniquement le complément. Le filtrage complet peut prendre quelques minutes sur CPU.
 
-La chaîne prépare aussi le mode Sens avec WOLF 1.0b4, téléchargé depuis une révision épinglée et vérifié par SHA-256, ainsi que sa licence CeCILL-C. `--without-semantic` permet d’exporter uniquement le mode Classique. Pour ajouter ou reconstruire seulement le complément sur un export déjà présent :
-
-```sh
-python scripts/download_data.py --only semantic
-python scripts/prepare_semantic.py --data public/data
-```
-
-Cette seconde commande conserve l’identifiant, les trois assets et les mystères du mode Classique. Le constructeur du site inclut toutes les ressources référencées dans le manifeste ; les sources WOLF et leur licence sont ainsi disponibles séparément, sans téléchargement au démarrage.
-
-Les serveurs à autoriser dans les paramètres réseau sont `embeddings.net`, `www.lexique.org` (et `lexique.org` si redirection). La consultation des sources utilise aussi `fauconnier.github.io`, `gitea.augustin64.fr` et `static.certitudes.org`. `raw.githubusercontent.com` est nécessaire pour les métadonnées officielles de Lexique et les révisions épinglées des dictionnaires complémentaires. Ces domaines sont désormais autorisés dans la configuration publiée et les téléchargements réels ont réussi après son activation.
+Les serveurs à autoriser dans les paramètres réseau sont `embeddings.net`, `www.lexique.org` (et `lexique.org` si redirection). La consultation des sources utilise aussi `fauconnier.github.io`, `gitea.augustin64.fr` et `static.certitudes.org`. `raw.githubusercontent.com` est nécessaire pour les métadonnées officielles de Lexique. Ces domaines sont désormais autorisés dans la configuration publiée et les téléchargements réels ont réussi après son activation.
 
 Si le téléchargement cloud reste impossible, exécuter ces commandes **sur un ordinateur ayant accès aux sources**, puis transférer le dossier exporté `public/data/` vers l’hébergement statique ou vers ce checkout. Les originaux, les exports, les dépendances et les résultats de test sont ignorés par Git. Ne pas committer plusieurs gigaoctets dans ce dépôt.
 
@@ -124,7 +115,6 @@ npm run test:python
 npm run test:browser
 npm run test:cache
 npm run test:upgrade
-npm run test:modes
 ```
 
 Pour les tests navigateur, installer Chromium ou fournir `CHROMIUM_PATH=/chemin/vers/chromium`. Dans l’environnement cloud actuel, il est présent à `/usr/bin/chromium`. Sur une autre machine, les navigateurs Playwright peuvent être installés selon sa documentation, puis leur chemin passé dans cette variable.

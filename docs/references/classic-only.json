@@ -1,0 +1,153 @@
+{
+  "date": "2026-11-29",
+  "dataId": "e43c03d27a94564b3a9dc812",
+  "words": 84700,
+  "mysteries": 5006,
+  "classicAssetsUnchanged": {
+    "vocabulary": {
+      "url": "vocabulary-992eb0f48c8b9cf0.json",
+      "sha256": "992eb0f48c8b9cf0d94235f17ffc00f83847247c243e55f771cfcde5e7e48d30",
+      "bytes": 1038669
+    },
+    "targets": {
+      "url": "targets-6292f3e58954f65f.json",
+      "sha256": "6292f3e58954f65ff398d8441f0aef73b4459e5a183f820078edfa06e5a970d2",
+      "bytes": 29435
+    },
+    "vectors": {
+      "url": "vectors-858a51c5c45acfe9.f32",
+      "sha256": "858a51c5c45acfe9e8f76baaa52f879d888ab47a5c905db5139e67290e4220e4",
+      "bytes": 169400000
+    },
+    "legacyVocabulary": {
+      "url": "legacyVocabulary-bc997332f299f30a.json",
+      "sha256": "bc997332f299f30ac9a0cac9159b9a1eea076bd959175b02f06507aeb93fb872",
+      "bytes": 720830
+    }
+  },
+  "removedRuntimeFiles": [
+    "public/assets/semantic.js",
+    "public/assets/comparison.js",
+    "public/assets/licenses/CeCILL-C.html",
+    "scripts/prepare_semantic.py",
+    "scripts/compare-modes.mjs",
+    "scripts/smoke-modes.mjs",
+    "scripts/test-modes.mjs",
+    "docs/mode-sens.md",
+    "docs/mode-comparaison.md"
+  ],
+  "tests": {
+    "engine": 18,
+    "python": 22,
+    "interface": 38,
+    "legacyUpgrade": 6,
+    "cache": {
+      "checks": 11,
+      "cases": [
+        "Premier chargement : trois ressources téléchargées et cache validé écrit",
+        "Actualisation : manifeste recontrôlé, zéro requête de données, partie et score repris",
+        "Retrait des modes : anciennes préférences, sauvegardes et recette supprimées ; HTML ancien nettoyé, partie et cache Classique conservés sans téléchargement",
+        "Cache corrompu : SHA-256 détecté, ressources retéléchargées puis cache réparé",
+        "Nouvelle version : données remplacées et ancienne partie invalidée",
+        "Empreinte modifiée avec même identifiant : aucune réutilisation de données périmées",
+        "Version de validation obsolète : nouvelle validation complète",
+        "IndexedDB refusé dans le Worker : deux chargements réseau jouables",
+        "Quota insuffisant : écriture refusée, jeu utilisable et aucune entrée partielle",
+        "Réseau corrompu : jeu bloqué, cache vide, reprise après ressource corrigée",
+        "Vecteur non normalisé avec SHA-256 valide : refusé avant toute mise en cache"
+      ],
+      "fixtureOnly": true,
+      "httpCache": "no-store",
+      "indexedDB": "natif",
+      "execution": "Dedicated Web Workers Chromium",
+      "browser": "156.0.8078.79"
+    }
+  },
+  "release": {
+    "archiveIntegrity": true,
+    "allInventoryHashesValid": true,
+    "projectSubpath": "/Lexicalis/",
+    "realDataDesktopAndMobile": true,
+    "separateOriginIframe": true,
+    "parentStylesIsolated": true,
+    "iframeGuessAccepted": true,
+    "iframeCrossSite": true,
+    "iframeCacheReload": true,
+    "iframeDataFetchesOnReload": 0,
+    "iframeManifestRechecked": true,
+    "classicOnly": true,
+    "experimentalAssetsAbsent": true,
+    "horizontalOverflow": false,
+    "fullViewportIframe": true,
+    "themeColumnEscaped": true,
+    "compactHeaderAndRequestedRemovals": true,
+    "limit": "Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement."
+  },
+  "realRuntime": {
+    "dataId": "e43c03d27a94564b3a9dc812",
+    "realData": true,
+    "words": 84700,
+    "mysteries": 5006,
+    "dimensions": 500,
+    "vectorMiB": 161.55242919921875,
+    "sourceSha256": "8ec240bf8270138f5bb29232cf93e3f44060a42cacec57b702dbe2dbf67d7976",
+    "controlledTarget": "abandonner",
+    "browser": "156.0.8078.79",
+    "results": [
+      {
+        "mode": "desktop",
+        "loadMs": 3598,
+        "reloadMs": 1150,
+        "dataFetchesFirstLoad": 3,
+        "dataFetchesOnReload": 0,
+        "manifestRechecked": true,
+        "vectorBytesNotFetchedOnReload": 169400000,
+        "lastGuessRoundTripMs": 64,
+        "mainThreadIntervalMaxMs": 192,
+        "mainThreadTicks": 268,
+        "displayedScores": [
+          "3univers6,25 °C—",
+          "4jeu2,98 °C—",
+          "1ordinateur-0,84 °C—",
+          "2avatar-1,16 °C—"
+        ],
+        "lastGuessDetailsMatchTable": true,
+        "restored": true,
+        "won": true,
+        "neighbors": 1000,
+        "horizontalOverflow": false,
+        "cpuSlowdown": 1
+      },
+      {
+        "mode": "mobile-emulated",
+        "loadMs": 3577,
+        "reloadMs": 1591,
+        "dataFetchesFirstLoad": 3,
+        "dataFetchesOnReload": 0,
+        "manifestRechecked": true,
+        "vectorBytesNotFetchedOnReload": 169400000,
+        "lastGuessRoundTripMs": 130,
+        "mainThreadIntervalMaxMs": 484,
+        "mainThreadTicks": 262,
+        "displayedScores": [
+          "3univers6,25 °C—",
+          "4jeu2,98 °C—",
+          "1ordinateur-0,84 °C—",
+          "2avatar-1,16 °C—"
+        ],
+        "lastGuessDetailsMatchTable": true,
+        "restored": true,
+        "won": true,
+        "neighbors": 1000,
+        "horizontalOverflow": false,
+        "cpuSlowdown": 4
+      }
+    ],
+    "limitation": "Serveur local sur ordinateur cloud. Le mode mobile est une émulation Chromium avec CPU ralenti, pas un appareil Android physique ni un débit Internet réel."
+  },
+  "inventory": {
+    "files": 21,
+    "bytes": 173757126
+  },
+  "limitation": "Tests locaux Chromium, mobile émulé avec CPU ×4 ; aucun appareil physique ni débit Internet mesuré."
+}

@@ -46,6 +46,12 @@ const server = createServer(async (req, res) => {
     const file = path.resolve(publicRoot, '.' + pathnameDecoded);
     if (!file.startsWith(publicRoot + path.sep)) { res.writeHead(403).end(); return; }
     let bytes = await readFile(file);
+    if (pathname === '/' && new URL(req.url, 'http://test.local').searchParams.has('retired-ui')) {
+      // Reproduce an old HTML page receiving the current JavaScript.
+      bytes = Buffer.from(bytes.toString().replace('<main>', '<div class="mode-picker"><select id="game-mode"><option>Retired mode</option></select></div><main>')
+        .replace('</main>', '<section id="semantic-neighbors-panel">Retired neighbors</section><h3 id="classic-neighbors-title">Classique</h3></main>')
+        .replace('</footer>', '<p id="wolf-credit">Retired credit</p></footer>'));
+    }
     if (pathname === '/assets/worker.js') {
       let prefix = '';
       if (workerPolicy === 'denied') prefix = `Object.defineProperty(globalThis, 'indexedDB', { get() { throw new DOMException('Test only', 'SecurityError'); } });\n`;
@@ -130,6 +136,42 @@ try {
   assert.equal(await main.page.locator('#last-guess-temperature').innerText(), firstScore);
   badNetwork = false;
   cases.push('Actualisation : manifeste recontrôlé, zéro requête de données, partie et score repris');
+
+  const originalSave = await main.page.evaluate(() => localStorage.getItem('lexicalis.save.v1'));
+  const originalCache = await storage(main.page);
+  await main.page.evaluate(async source => {
+    localStorage.setItem('lexicalis.mode.v1', 'comparison');
+    localStorage.setItem('lexicalis.save.semantic.v1', 'obsolete-save');
+    localStorage.setItem('lexicalis.save.comparison.v1', 'obsolete-save');
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('lexicalis-vector-cache', 1);
+      request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('datasets', 'readwrite');
+      tx.objectStore('datasets').put({ manifestUrl: source + '#semantic', fingerprint: 'retired',
+        validationVersion: 1, blobs: [new Blob(['retired-recipe'])] });
+      tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }, source);
+  const beforeCleanup = { ...requests };
+  badNetwork = true;
+  await main.page.goto(url + '/?retired-ui'); await main.page.locator('#word-input:enabled').waitFor();
+  assert.equal(requests.assets, beforeCleanup.assets);
+  assert.equal(requests.manifests, beforeCleanup.manifests + 1);
+  assert.deepEqual(await storage(main.page), originalCache);
+  assert.equal(await main.page.locator('#last-guess-temperature').innerText(), firstScore);
+  assert.equal(await main.page.evaluate(() => localStorage.getItem('lexicalis.save.v1')), originalSave);
+  assert.deepEqual(await main.page.evaluate(() => ['lexicalis.mode.v1', 'lexicalis.save.semantic.v1', 'lexicalis.save.comparison.v1'].map(key => localStorage.getItem(key))), [null, null, null]);
+  assert.equal(await main.page.locator('.mode-picker, #game-mode, #wolf-credit, #semantic-neighbors-panel, #classic-neighbors-title').count(), 0);
+  assert.equal(await main.page.evaluate(async source => {
+    const db = await new Promise(resolve => { const request = indexedDB.open('lexicalis-vector-cache', 1); request.onsuccess = () => resolve(request.result); });
+    const found = await new Promise(resolve => { const request = db.transaction('datasets').objectStore('datasets').get(source + '#semantic'); request.onsuccess = () => resolve(Boolean(request.result)); });
+    db.close(); return found;
+  }, source), false);
+  badNetwork = false;
+  cases.push('Retrait des modes : anciennes préférences, sauvegardes et recette supprimées ; HTML ancien nettoyé, partie et cache Classique conservés sans téléchargement');
 
   await storage(main.page, 'corrupt');
   const beforeRepair = requests.assets;

@@ -12,8 +12,7 @@
     "build:site": "python3 scripts/build_site.py",
     "test:release": "node scripts/test-release.mjs",
     "test:cache": "node scripts/test-data-cache.mjs",
-    "test:upgrade": "node scripts/test-vocabulary-upgrade.mjs",
-    "test:modes": "node scripts/test-modes.mjs"
+    "test:upgrade": "node scripts/test-vocabulary-upgrade.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

@@ -29,24 +29,6 @@ SPELLING_SOURCE = {
         'notice': {'remote': 'license', 'sha256': '0c785aebc7aae8aa00b8163e9b3219a8785a9900b71e85475204e48a5651ced4'},
     },
 }
-WOLF_REVISION = '549d10a0275d1b789272d57217a2e378e803e15a'
-WOLF_SOURCE = {
-    'name': 'WOLF — Wordnet Libre du Français', 'version': '1.0b4',
-    'authors': 'Benoît Sagot, Darja Fišer et contributeurs', 'license': 'CECILL-C',
-    'url': 'http://alpage.inria.fr/~sagot/wolf.html',
-    'revision': WOLF_REVISION,
-    'mirror': f'https://github.com/sufianj/WolfApi/tree/{WOLF_REVISION}',
-    'files': {
-        'xml': {'name': 'wolf-1.0b4.xml',
-                'url': f'https://raw.githubusercontent.com/sufianj/WolfApi/{WOLF_REVISION}/wolf-1.0b4.xml',
-                'sha256': '479c8be9a1a8667a57da9887aecca76136631c4223fd744e6713cb40f31fa4ee'},
-        'license': {'name': 'WOLF-LICENSE.txt',
-                    'revision': '406bf83b3c507a3d1f26e88252d5d66893fd36bf',
-                    'repository': 'https://github.com/omwn/omw-data/tree/406bf83b3c507a3d1f26e88252d5d66893fd36bf/wns/fra',
-                    'url': 'https://raw.githubusercontent.com/omwn/omw-data/406bf83b3c507a3d1f26e88252d5d66893fd36bf/wns/fra/LICENSE',
-                    'sha256': '3cc8a6f74249a041a4ae4ce708bdfeff8fa7e9cd0b97ef7d3fab139087f73e51'},
-    },
-}
 
 
 def digest(path, algorithm='sha256'):
@@ -98,7 +80,7 @@ def download(url, destination, expected_checksum, authority, *, algorithm='md5',
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, default=Path('.cache/sources'))
-    parser.add_argument('--only', choices=['model', 'lexique', 'spelling', 'semantic', 'all'], default='all')
+    parser.add_argument('--only', choices=['model', 'lexique', 'spelling', 'all'], default='all')
     args = parser.parse_args()
     if args.only in ('all', 'model'):
         checksums = fetch_text(MODEL_CHECKSUMS)
@@ -115,11 +97,6 @@ def main():
             name = 'NOTICE.txt' if kind == 'notice' else f'fr.{kind}'
             download(SPELLING_ROOT + record['remote'], args.directory / SPELLING_DIRECTORY / name,
                      record['sha256'], SPELLING_SOURCE['repository'], algorithm='sha256', revision=SPELLING_REVISION)
-    if args.only in ('all', 'semantic'):
-        for record in WOLF_SOURCE['files'].values():
-            download(record['url'], args.directory / record['name'], record['sha256'],
-                     record.get('repository', WOLF_SOURCE['mirror']), algorithm='sha256',
-                     revision=record.get('revision', WOLF_REVISION))
 
 
 if __name__ == '__main__':

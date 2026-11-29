@@ -44,7 +44,7 @@ jobs:
           restore-keys: lexicalis-frwac500-lexique383-
       - name: Télécharger et vérifier les données officielles
         run: python scripts/download_data.py --directory .cache/sources
-      - name: Préparer les vecteurs et les deux modes
+      - name: Préparer les vecteurs Float32
         run: >-
           python scripts/prepare_data.py
           --model .cache/sources/frWac_no_postag_phrase_500_cbow_cut10.bin

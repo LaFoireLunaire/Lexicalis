@@ -1,4 +1,4 @@
-# Validation — données réelles et parcours de jeu
+# Validation — données réelles et parcours du jeu
 
 ## État initial — 26 novembre 2026
 
@@ -115,27 +115,13 @@ Validation : **22 tests Python**, **18 tests du moteur**, **38 contrôles d’in
 
 Les mesures proviennent du serveur local cloud, sans mesure de débit Internet ni appareil physique. Ce filtre ne constitue pas une révision humaine exhaustive : certaines flexions rares et certains homographes de noms propres peuvent rester jouables. Les données du correcteur et sa notice sont publiées séparément sous MPL 2.0 ; les crédits et la licence complète sont accessibles depuis le pied de page.
 
-## Deux modes — 29 novembre 2026
+## Retour au seul mode Classique — 29 novembre 2026
 
-Le mode **Classique** garde l’export `e43c03d27a94564b3a9dc812`, les mêmes vecteurs, températures, mots jouables et mystères. Le mode **Sens (expérimental)** ajoute l’identité `9af2edde36a8979c09b91402`. Il effectue une étape de lissage avec WOLF et les flexions non ambiguës de Lexique, sur les mêmes vecteurs partagés. Sa recette de **1 238 212 octets** relie directement **9 841 mots**, dont **2 203 des 5 006 mystères**. Les [règles et limites](mode-sens.md) et le [rapport comparatif](references/semantic-mode.json) sont conservés dans le dépôt.
+Le moteur original est conservé avec l’export `e43c03d27a94564b3a9dc812`, ses **84 700 mots**, **5 006 mystères** et les mêmes vecteurs, températures et classements. Les deux variantes expérimentales, leur sélecteur, leurs sources, leurs recettes, leurs scripts, leurs tests dédiés et leur documentation active ont été retirés. Les sources du dictionnaire orthographique utilisé pour élargir le vocabulaire restent nécessaires et sont conservées.
 
-La chaîne de préparation utilisée par l’environnement et GitHub Pages a été exécutée entièrement : source WOLF et licence épinglées et vérifiées, export classique inchangé, puis complément reproductible. Le mode classique reste le choix initial, et une sauvegarde distincte est conservée pour chaque mode.
+Le chargement nettoie uniquement les préférences, sauvegardes et entrée de cache des anciens modes. La clé `lexicalis.save.v1`, les trois ressources de jeu et l’identité de leur cache ne changent pas. Un scénario dans de vrais Workers et IndexedDB vérifie cette transition depuis un ancien HTML, avec le réseau de vecteurs rendu volontairement invalide : partie et température reprises, zéro téléchargement, empreinte classique inchangée et anciennes données supprimées.
 
-Les **23 tests du moteur** et **25 tests Python** passent. Les nouveaux contrôles comparent le calcul creux aux cosinus des vecteurs modifiés explicitement, vérifient toutes les normes contre les vecteurs originaux avant la mise en cache, l’isolation des identités, la sélection des relations et la conservation des assets classiques. Les **38 contrôles d’interface**, **10 contrôles du cache** et **6 scénarios de reprise du vocabulaire** passent toujours.
-
-Les **10 parcours dédiés aux modes**, dans de vrais Workers et IndexedDB, vérifient les bascules, les deux sauvegardes, les essais, les indices, la dernière ligne, la victoire, le cache du complément, la réparation d’une corruption, le retour au Classique après une erreur, le stockage refusé et un ancien HTML encore en cache. Le sélecteur n’entraîne pas de débordement à 320, 390 et 1 440 px.
-
-Sur les vraies données, ordinateur et mobile émulé reproduisent les scores du moteur Node, reprennent les deux parties et permettent une victoire dans Sens sans modifier Classique. Une actualisation du mode Sens redemande le manifeste, mais ne redemande ni les vecteurs ni le complément après mise en cache. Les mesures locales consignées dans le rapport comprennent le contrôle initial complet des normes ; elles ne représentent ni un téléphone physique ni un téléchargement Internet.
-
-Les 21 paires comparatives montrent des améliorations sur certains synonymes et des limites persistantes : « voiture / automobile » passe de 46,99 à 75,75, « chien / animal » passe de 50,08 à 48,22 et « chaud / froid » reste à 75,98. Cet échantillon descriptif ne prouve pas une meilleure qualité globale et ne constitue pas une nouvelle référence Cémantix.
-
-## Mode Comparaison — 29 novembre 2026
-
-Le troisième mode affiche les températures et progressions des deux modèles pour le même mystère et un seul historique. Son premier accès copie la partie ouverte sans modifier la source ; il conserve ensuite sa propre sauvegarde. Les données Classique `e43c03d27a94564b3a9dc812` et Sens `9af2edde36a8979c09b91402` restent inchangées. Aucun nouveau vecteur ni complément n’est nécessaire. Voir le [fonctionnement](mode-comparaison.md) et le [rapport de validation](references/comparison-mode.json).
-
-Les **29 tests du moteur**, **25 tests Python**, **38 contrôles d’interface**, **10 contrôles du cache**, **6 scénarios de migration** et **19 parcours dédiés aux modes** passent. Les nouveaux contrôles couvrent la copie depuis Classique ou Sens, les états terminés, les doublons, les indices communs, les trois sauvegardes, le chargement défaillant avec copie conservée pour Réessayer, la réduction des mouvements, le défilement sur un long historique, les températures négatives et les largeurs de 320 à 1 440 px.
-
-Les parcours sur les vrais assets, sur ordinateur et mobile émulé, retrouvent les deux températures et rangs du moteur Node pour la même proposition. Ils reprennent le troisième mode après actualisation et gagnent sans modifier les sources, puis consultent ses deux listes de 1 000 voisins. Les bascules et actualisations n’ajoutent aucune requête de vecteurs ni de recette lorsque les caches sont disponibles. Le paquet complet, son inventaire et ses empreintes passent ; l’iframe sur un autre site local confirme les mêmes résultats et les trois sauvegardes indépendantes.
+Les **18 tests du moteur**, **22 tests Python**, **38 contrôles d’interface**, **11 contrôles du cache** et **6 parcours de migration** passent. Les vérifications du paquet et des vraies données sont consignées dans le [rapport du retour au Classique](references/classic-only.json).
 
 ## Vérifications hors des parcours automatisés
 
@@ -144,4 +130,4 @@ Les parcours sur les vrais assets, sur ordinateur et mobile émulé, retrouvent 
 - L’intégration au vrai thème de `https://lafoirelunaire.blogspot.com/`, la hauteur de l’iframe et la disponibilité du stockage tiers. Aucune page du blog n’a été modifiée ou publiée ici.
 - Une validation de fidélité sur d’autres parties terminées et une révision/enrichissement du vocabulaire pour réduire les exclusions lexicales. Ne pas assimiler l’accord de 39 températures à une identité globale des classements.
 
-La commande de préparation actuelle reconstruit les deux modes. Les originaux et exports restent ignorés par Git ; une nouvelle tâche doit réutiliser les données de l’environnement ou exécuter la chaîne de préparation documentée.
+La chaîne de préparation documentée reconstruit les données du seul mode Classique. Les originaux et exports restent ignorés par Git et sont réutilisés ou régénérés dans une nouvelle tâche.

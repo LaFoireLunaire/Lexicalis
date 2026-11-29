@@ -1,30 +1,27 @@
 const $ = id => document.getElementById(id);
-const storageKeys = { classic: 'lexicalis.save.v1', semantic: 'lexicalis.save.semantic.v1', comparison: 'lexicalis.save.comparison.v1' };
-const modeStorageKey = 'lexicalis.mode.v1';
+const storageKey = 'lexicalis.save.v1';
+// Retired modes may still be selected in an older cached page. Keep only the
+// original game and remove their small, optional browser state.
+for (const selector of ['.mode-picker', '#wolf-credit', '#semantic-neighbors-panel', '#classic-neighbors-title']) {
+  document.querySelector(selector)?.remove();
+}
+try {
+  for (const key of ['lexicalis.mode.v1', 'lexicalis.save.semantic.v1', 'lexicalis.save.comparison.v1']) localStorage.removeItem(key);
+} catch { /* Cleanup is optional when browser storage is unavailable. */ }
 const formatter = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let worker;
 let nextId = 0;
 const pending = new Map();
 let current;
 let snapshot;
-let comparisonSeed = null;
 let busy = false;
 let ready = false;
 let saveWarning = '';
-function readSaved(key, plain = false) {
-  try {
-    const value = localStorage.getItem(key);
-    return plain ? value : JSON.parse(value || 'null');
-  } catch (error) {
-    saveWarning = error.name === 'SyntaxError'
-      ? 'La sauvegarde n’a pas pu être lue : une nouvelle partie commence.'
-      : 'La sauvegarde locale est indisponible dans ce navigateur.';
-    return null;
-  }
-}
-const preferredMode = readSaved(modeStorageKey, true);
-let mode = $('game-mode') && [...$('game-mode').options].some(option => option.value === preferredMode) ? preferredMode : 'classic';
-const saved = Object.fromEntries(Object.entries(storageKeys).map(([name, key]) => [name, readSaved(key)]));
+let saved;
+try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); }
+catch (error) { saveWarning = error.name === 'SyntaxError'
+  ? 'La sauvegarde n’a pas pu être lue : une nouvelle partie commence.'
+  : 'La sauvegarde locale est indisponible dans ce navigateur.'; }
 function announce(text = '') {
   $('announcer').textContent = text;
 }
@@ -69,7 +66,6 @@ function controls() {
   $('hint-button').disabled = !playing || busy;
   $('give-up-button').disabled = !playing || busy;
   $('give-up-button').hidden = finished;
-  if ($('game-mode')) $('game-mode').disabled = busy;
   $('guess-form').setAttribute('aria-busy', String(busy));
 }
 
@@ -83,10 +79,8 @@ function call(action, payload = {}) {
 
 function persist() {
   if (!snapshot) return;
-  saved[mode] = { game: snapshot };
   try {
-    localStorage.setItem(storageKeys[mode], JSON.stringify(saved[mode]));
-    localStorage.setItem(modeStorageKey, mode);
+    localStorage.setItem(storageKey, JSON.stringify({ game: snapshot }));
   } catch { saveWarning = 'La sauvegarde locale est indisponible. Gardez cette page ouverte pour conserver la partie.'; }
 }
 
@@ -110,11 +104,11 @@ function element(tag, text, className) {
   return node;
 }
 
-function progression(entry, animate = false, label = 'Progression du mot') {
+function progression(entry, animate = false) {
   const wrapper = element('div', undefined, 'progression');
   const track = element('span', undefined, 'progress-track');
   track.setAttribute('role', 'meter');
-  track.setAttribute('aria-label', label);
+  track.setAttribute('aria-label', 'Progression du mot');
   track.setAttribute('aria-valuemin', '0');
   track.setAttribute('aria-valuemax', '1000');
   track.setAttribute('aria-valuenow', String(entry.progression));
@@ -126,24 +120,6 @@ function progression(entry, animate = false, label = 'Progression du mot') {
   track.append(fill);
   wrapper.append(track, element('span', entry.progression, 'progress-count'));
   return wrapper;
-}
-
-function comparisonScore(entry, model, animate, summary) {
-  const label = model === 'classic' ? 'Classique' : 'Sens';
-  const cell = element('td', undefined, 'comparison-score');
-  cell.dataset.model = model;
-  cell.style.setProperty('--temperature', heat(entry.temperature));
-  const score = element('span', temperature(entry.temperature), 'numeric temperature');
-  score.setAttribute('aria-label', `${label} : ${temperature(entry.temperature)}`);
-  const rank = element('div', undefined, 'comparison-rank');
-  if (entry.progression) rank.append(progression(entry, animate, `Progression ${label}`));
-  else { rank.textContent = '—'; rank.setAttribute('aria-label', `${label} : hors des 1 000 mots les plus proches`); }
-  if (summary) {
-    score.id = `last-guess-${model}-temperature`;
-    rank.id = `last-guess-${model}-progression`;
-  }
-  cell.append(score, rank);
-  return cell;
 }
 
 function guessRow(entry, { latest = false, animate = false, summary = false } = {}) {
@@ -159,12 +135,6 @@ function guessRow(entry, { latest = false, animate = false, summary = false } = 
     word.append(dot);
   }
   if (entry.kind === 'hint') word.append(element('span', ' · indice', 'hint-tag'));
-  if (summary) { number.id = 'last-guess-number'; word.id = 'last-guess-word'; }
-  if (mode === 'comparison') {
-    row.append(number, word, comparisonScore(entry, 'classic', animate, summary),
-      comparisonScore(entry.semantic, 'semantic', animate, summary));
-    return row;
-  }
   const score = element('td', temperature(entry.temperature), 'numeric temperature');
   const rank = element('td');
   if (entry.progression) rank.append(progression(entry, animate));
@@ -205,45 +175,6 @@ function renderTable({ animatedSequence = null, resetScroll = false } = {}) {
   wrap.scrollTop = scrollTop;
 }
 
-function renderMode() {
-  const comparison = mode === 'comparison';
-  document.querySelector('.lexicalis').classList.toggle('comparison-mode', comparison);
-  const headers = [...$('guesses-table').tHead.rows[0].cells].slice(2);
-  headers.forEach((header, index) => {
-    header.classList.toggle('numeric', comparison || index === 0);
-    if (comparison) {
-      const label = index === 0 ? 'Classique' : 'Sens';
-      header.textContent = label;
-      header.setAttribute('aria-label', `${label} : température et progression`);
-    } else {
-      const label = index === 0 ? 'Température' : 'Progression';
-      const compact = element('span', index === 0 ? 'Temp.' : 'Progr.', 'column-label-compact');
-      compact.setAttribute('aria-hidden', 'true');
-      header.replaceChildren(element('span', label, 'column-label-full'), compact);
-      header.setAttribute('aria-label', label);
-    }
-  });
-  $('guesses-table').caption.textContent = comparison ? 'Vos propositions : résultats Classique et Sens, triés selon le Classique' :
-    'Vos propositions et leurs proximités avec le mot mystère';
-  document.querySelector('#neighbors-section>p').textContent = comparison ?
-    'Les 1 000 voisins de chaque modèle, classés séparément.' : 'Les 1 000 mots les plus proches, classés selon leur proximité réelle.';
-  if ($('classic-neighbors-title')) $('classic-neighbors-title').hidden = !comparison;
-  if ($('semantic-neighbors-panel')) $('semantic-neighbors-panel').hidden = !comparison;
-  if (comparison) $('hint-button').title = 'Indice choisi selon le classement Classique.';
-  else $('hint-button').removeAttribute('title');
-}
-
-function renderNeighbors(id, entries) {
-  if (!$(id)) return;
-  const fragment = document.createDocumentFragment();
-  for (const neighbor of entries) {
-    const item = element('li');
-    item.append(element('b', neighbor.word), element('span', `${temperature(neighbor.temperature)} · ${neighbor.progression}/1 000`));
-    fragment.append(item);
-  }
-  $(id).replaceChildren(fragment);
-}
-
 function render({ animateLatest = false, resetScroll = false } = {}) {
   $('attempts').textContent = current.attempts;
   $('attempt-label').textContent = current.attempts > 1 ? 'essais' : 'essai';
@@ -260,11 +191,15 @@ function render({ animateLatest = false, resetScroll = false } = {}) {
       element('p', `${current.attempts} essai${current.attempts > 1 ? 's' : ''} et ${current.hints} indice${current.hints > 1 ? 's' : ''}.`)];
     if (current.outcome === 'given-up') result.unshift(element('span', 'Le mot mystère était…'));
     $('result').replaceChildren(...result);
-    renderNeighbors('neighbors', current.neighbors);
-    renderNeighbors('semantic-neighbors', current.semanticNeighbors || []);
+    const fragment = document.createDocumentFragment();
+    for (const neighbor of current.neighbors) {
+      const item = element('li');
+      item.append(element('b', neighbor.word), element('span', `${temperature(neighbor.temperature)} · ${neighbor.progression}/1 000`));
+      fragment.append(item);
+    }
+    $('neighbors').replaceChildren(fragment);
   } else {
-    renderNeighbors('neighbors', []);
-    renderNeighbors('semantic-neighbors', []);
+    $('neighbors').replaceChildren();
   }
   controls();
 }
@@ -315,51 +250,37 @@ function confirmAction(name) {
 async function initialize() {
   ready = false;
   busy = true;
-  if ($('game-mode')) $('game-mode').value = mode;
-  if ($('mode-description')) $('mode-description').textContent = mode === 'classic' ? 'Proximité par les contextes d’usage.' :
-    mode === 'semantic' ? 'Proximité enrichie par les relations de sens.' : 'Même mot, deux résultats. Tri et indices : Classique.';
-  renderMode();
-  current = { outcome: 'playing', entries: [], attempts: 0, hints: 0, neighbors: [] };
-  render({ resetScroll: true });
   controls();
   $('retry-button').hidden = true;
   clearInputError();
   showLoading('Chargement du dictionnaire…');
-  if (!worker) {
-    worker = new Worker(new URL('./worker.js?v=comparison-mode-1', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }) => {
-      if (data.progress) { showLoading(data.progress); return; }
-      const request = pending.get(data.id);
-      if (!request) return;
-      pending.delete(data.id);
-      if (data.error) request.reject(new Error(data.error));
-      else request.resolve(data.result);
-    };
-    worker.onerror = () => {
-      worker?.terminate();
-      worker = null;
-      const error = new Error('Le moteur du jeu n’a pas pu démarrer. Réessayez le chargement.');
-      for (const request of pending.values()) request.reject(error);
-      pending.clear();
-      ready = false;
-      busy = false;
-      controls();
-      showLoadError(error.message);
-    };
-  }
+  worker?.terminate();
+  worker = new Worker(new URL('./worker.js?v=classic-only-1', import.meta.url), { type: 'module' });
+  worker.onmessage = ({ data }) => {
+    if (data.progress) { showLoading(data.progress); return; }
+    const request = pending.get(data.id);
+    if (!request) return;
+    pending.delete(data.id);
+    if (data.error) request.reject(new Error(data.error));
+    else request.resolve(data.result);
+  };
+  worker.onerror = () => {
+    const error = new Error('Le moteur du jeu n’a pas pu démarrer. Réessayez le chargement.');
+    for (const request of pending.values()) request.reject(error);
+    pending.clear();
+    ready = false;
+    busy = false;
+    controls();
+    showLoadError(error.message);
+  };
   try {
     const manifestUrl = new URL(globalThis.LEXICALIS_CONFIG?.manifestUrl || '../data/manifest.json', import.meta.url).href;
-    const result = await call('init', { manifestUrl, mode, snapshot: snapshot || saved[mode]?.game || null,
-      seedSnapshot: mode === 'comparison' ? comparisonSeed : null });
+    const result = await call('init', { manifestUrl, snapshot: snapshot || saved?.game || null });
     current = result.state;
     snapshot = result.snapshot;
     $('lexique-credit').hidden = !result.credits?.lexique;
     const spellingCredit = $('grammalecte-credit');
     if (spellingCredit) spellingCredit.hidden = !result.credits?.grammalecte;
-    if ($('wolf-credit')) $('wolf-credit').hidden = !result.credits?.wolf;
-    if ($('semantic-option')) $('semantic-option').disabled = !result.semanticAvailable;
-    if ($('comparison-option')) $('comparison-option').disabled = !result.semanticAvailable;
-    if (mode === 'comparison') comparisonSeed = null;
     ready = true;
     persist();
     render();
@@ -386,13 +307,4 @@ $('new-button').addEventListener('click', () => confirmAction('new'));
 $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
 $('cancel-confirm').addEventListener('click', () => $('confirm-dialog').close());
 $('retry-button').addEventListener('click', () => void initialize());
-$('game-mode')?.addEventListener('change', () => {
-  const nextMode = $('game-mode').value;
-  if (busy || !Object.hasOwn(storageKeys, nextMode)) return;
-  if (nextMode === 'comparison' && !saved.comparison?.game && snapshot) comparisonSeed = snapshot;
-  mode = nextMode;
-  snapshot = null;
-  $('word-input').value = '';
-  void initialize();
-});
 void initialize();
