@@ -1,4 +1,5 @@
 // Reference engine: Float32 storage, double-precision accumulation, exact ranking.
+import { semanticScores } from './semantic.js?v=semantic-mode-1';
 export function normalizeWord(value) {
   return String(value).normalize('NFC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase('fr');
 }
@@ -14,7 +15,7 @@ export function randomIndex(length, draw = () => crypto.getRandomValues(new Uint
 export class GameError extends Error {}
 
 export class Game {
-  constructor({ id, words, vectors, dimensions, targets, spaceId = null, legacyVocabulary = null }, draw) {
+  constructor({ id, words, vectors, dimensions, targets, spaceId = null, legacyVocabulary = null, semanticRecipe = null }, draw) {
     if (!id || !Number.isInteger(dimensions) || dimensions < 1 || !Array.isArray(words) || words.length < 2 ||
         !(vectors instanceof Float32Array) || vectors.length !== words.length * dimensions ||
         !Array.isArray(targets) || !targets.length || new Set(words).size !== words.length ||
@@ -24,6 +25,7 @@ export class Game {
     this.id = id;
     this.spaceId = spaceId;
     this.legacyVocabulary = legacyVocabulary;
+    this.semanticRecipe = semanticRecipe;
     this.words = words;
     this.vectors = vectors;
     this.dimensions = dimensions;
@@ -39,9 +41,10 @@ export class Game {
     snapshot = this.migrateSnapshot(snapshot);
     const valid = this.validSnapshot(snapshot);
     this.target = valid ? snapshot.target : this.targets[randomIndex(this.targets.length, this.draw)];
-    this.scores = new Float64Array(this.words.length);
+    this.scores = this.semanticRecipe ? semanticScores(this.vectors, this.dimensions, this.target, this.semanticRecipe) :
+      new Float64Array(this.words.length);
     const offset = this.target * this.dimensions;
-    for (let i = 0; i < this.words.length; i++) {
+    for (let i = 0; !this.semanticRecipe && i < this.words.length; i++) {
       let dot = 0;
       const base = i * this.dimensions;
       for (let d = 0; d < this.dimensions; d++) dot += this.vectors[base + d] * this.vectors[offset + d];

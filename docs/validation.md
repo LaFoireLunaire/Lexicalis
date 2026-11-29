@@ -1,6 +1,6 @@
-# Validation — données réelles, 26 novembre 2026
+# Validation — données réelles et parcours de jeu
 
-## Résultat
+## État initial — 26 novembre 2026
 
 Le jeu est opérationnel dans l’environnement cloud avec le **modèle original demandé**, sans substitution, réduction de dimensions ou quantification :
 
@@ -115,11 +115,25 @@ Validation : **22 tests Python**, **18 tests du moteur**, **38 contrôles d’in
 
 Les mesures proviennent du serveur local cloud, sans mesure de débit Internet ni appareil physique. Ce filtre ne constitue pas une révision humaine exhaustive : certaines flexions rares et certains homographes de noms propres peuvent rester jouables. Les données du correcteur et sa notice sont publiées séparément sous MPL 2.0 ; les crédits et la licence complète sont accessibles depuis le pied de page.
 
-## Restant à vérifier au déploiement
+## Deux modes — 29 novembre 2026
+
+Le mode **Classique** garde l’export `e43c03d27a94564b3a9dc812`, les mêmes vecteurs, températures, mots jouables et mystères. Le mode **Sens (expérimental)** ajoute l’identité `9af2edde36a8979c09b91402`. Il effectue une étape de lissage avec WOLF et les flexions non ambiguës de Lexique, sur les mêmes vecteurs partagés. Sa recette de **1 238 212 octets** relie directement **9 841 mots**, dont **2 203 des 5 006 mystères**. Les [règles et limites](mode-sens.md) et le [rapport comparatif](references/semantic-mode.json) sont conservés dans le dépôt.
+
+La chaîne de préparation utilisée par l’environnement et GitHub Pages a été exécutée entièrement : source WOLF et licence épinglées et vérifiées, export classique inchangé, puis complément reproductible. Le mode classique reste le choix initial, et une sauvegarde distincte est conservée pour chaque mode.
+
+Les **23 tests du moteur** et **25 tests Python** passent. Les nouveaux contrôles comparent le calcul creux aux cosinus des vecteurs modifiés explicitement, vérifient toutes les normes contre les vecteurs originaux avant la mise en cache, l’isolation des identités, la sélection des relations et la conservation des assets classiques. Les **38 contrôles d’interface**, **10 contrôles du cache** et **6 scénarios de reprise du vocabulaire** passent toujours.
+
+Les **10 parcours dédiés aux modes**, dans de vrais Workers et IndexedDB, vérifient les bascules, les deux sauvegardes, les essais, les indices, la dernière ligne, la victoire, le cache du complément, la réparation d’une corruption, le retour au Classique après une erreur, le stockage refusé et un ancien HTML encore en cache. Le sélecteur n’entraîne pas de débordement à 320, 390 et 1 440 px.
+
+Sur les vraies données, ordinateur et mobile émulé reproduisent les scores du moteur Node, reprennent les deux parties et permettent une victoire dans Sens sans modifier Classique. Une actualisation du mode Sens redemande le manifeste, mais ne redemande ni les vecteurs ni le complément après mise en cache. Les mesures locales consignées dans le rapport comprennent le contrôle initial complet des normes ; elles ne représentent ni un téléphone physique ni un téléchargement Internet.
+
+Les 21 paires comparatives montrent des améliorations sur certains synonymes et des limites persistantes : « voiture / automobile » passe de 46,99 à 75,75, « chien / animal » passe de 50,08 à 48,22 et « chaud / froid » reste à 75,98. Cet échantillon descriptif ne prouve pas une meilleure qualité globale et ne constitue pas une nouvelle référence Cémantix.
+
+## Vérifications hors des parcours automatisés
 
 - Un **appareil Android physique**, son clavier, la mémoire disponible, le débit réel et la fluidité.
 - L’hébergement statique HTTPS, ses en-têtes CORS et `frame-ancestors`, ainsi que le téléchargement initial volumineux.
 - L’intégration au vrai thème de `https://lafoirelunaire.blogspot.com/`, la hauteur de l’iframe et la disponibilité du stockage tiers. Aucune page du blog n’a été modifiée ou publiée ici.
 - Une validation de fidélité sur d’autres parties terminées et une révision/enrichissement du vocabulaire pour réduire les exclusions lexicales. Ne pas assimiler l’accord de 39 températures à une identité globale des classements.
 
-L’instance actuelle a été validée. Les nouvelles données et instructions doivent être incluses dans la prochaine publication de l’environnement pour figer cet état enrichi ; leur restauration dans une nouvelle tâche n’a pas encore été testée.
+La commande de préparation actuelle reconstruit les deux modes. Les originaux et exports restent ignorés par Git ; une nouvelle tâche doit réutiliser les données de l’environnement ou exécuter la chaîne de préparation documentée.

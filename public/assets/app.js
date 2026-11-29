@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
-const storageKey = 'lexicalis.save.v1';
+const storageKeys = { classic: 'lexicalis.save.v1', semantic: 'lexicalis.save.semantic.v1' };
+const modeStorageKey = 'lexicalis.mode.v1';
 const formatter = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let worker;
 let nextId = 0;
@@ -9,11 +10,19 @@ let snapshot;
 let busy = false;
 let ready = false;
 let saveWarning = '';
-let saved;
-try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); }
-catch (error) { saveWarning = error.name === 'SyntaxError'
-  ? 'La sauvegarde n’a pas pu être lue : une nouvelle partie commence.'
-  : 'La sauvegarde locale est indisponible dans ce navigateur.'; }
+function readSaved(key, plain = false) {
+  try {
+    const value = localStorage.getItem(key);
+    return plain ? value : JSON.parse(value || 'null');
+  } catch (error) {
+    saveWarning = error.name === 'SyntaxError'
+      ? 'La sauvegarde n’a pas pu être lue : une nouvelle partie commence.'
+      : 'La sauvegarde locale est indisponible dans ce navigateur.';
+    return null;
+  }
+}
+let mode = $('game-mode') && readSaved(modeStorageKey, true) === 'semantic' ? 'semantic' : 'classic';
+const saved = Object.fromEntries(Object.entries(storageKeys).map(([name, key]) => [name, readSaved(key)]));
 function announce(text = '') {
   $('announcer').textContent = text;
 }
@@ -58,6 +67,7 @@ function controls() {
   $('hint-button').disabled = !playing || busy;
   $('give-up-button').disabled = !playing || busy;
   $('give-up-button').hidden = finished;
+  if ($('game-mode')) $('game-mode').disabled = busy;
   $('guess-form').setAttribute('aria-busy', String(busy));
 }
 
@@ -71,8 +81,10 @@ function call(action, payload = {}) {
 
 function persist() {
   if (!snapshot) return;
+  saved[mode] = { game: snapshot };
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ game: snapshot }));
+    localStorage.setItem(storageKeys[mode], JSON.stringify(saved[mode]));
+    localStorage.setItem(modeStorageKey, mode);
   } catch { saveWarning = 'La sauvegarde locale est indisponible. Gardez cette page ouverte pour conserver la partie.'; }
 }
 
@@ -242,37 +254,47 @@ function confirmAction(name) {
 async function initialize() {
   ready = false;
   busy = true;
+  if ($('game-mode')) $('game-mode').value = mode;
+  if ($('mode-description')) $('mode-description').textContent = mode === 'classic' ? 'Proximité par les contextes d’usage.' :
+    'Proximité enrichie par les relations de sens.';
+  current = { outcome: 'playing', entries: [], attempts: 0, hints: 0, neighbors: [] };
+  render({ resetScroll: true });
   controls();
   $('retry-button').hidden = true;
   clearInputError();
   showLoading('Chargement du dictionnaire…');
-  worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=expanded-vocabulary-1', import.meta.url), { type: 'module' });
-  worker.onmessage = ({ data }) => {
-    if (data.progress) { showLoading(data.progress); return; }
-    const request = pending.get(data.id);
-    if (!request) return;
-    pending.delete(data.id);
-    if (data.error) request.reject(new Error(data.error));
-    else request.resolve(data.result);
-  };
-  worker.onerror = () => {
-    const error = new Error('Le moteur du jeu n’a pas pu démarrer. Réessayez le chargement.');
-    for (const request of pending.values()) request.reject(error);
-    pending.clear();
-    ready = false;
-    busy = false;
-    controls();
-    showLoadError(error.message);
-  };
+  if (!worker) {
+    worker = new Worker(new URL('./worker.js?v=semantic-mode-1', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => {
+      if (data.progress) { showLoading(data.progress); return; }
+      const request = pending.get(data.id);
+      if (!request) return;
+      pending.delete(data.id);
+      if (data.error) request.reject(new Error(data.error));
+      else request.resolve(data.result);
+    };
+    worker.onerror = () => {
+      worker?.terminate();
+      worker = null;
+      const error = new Error('Le moteur du jeu n’a pas pu démarrer. Réessayez le chargement.');
+      for (const request of pending.values()) request.reject(error);
+      pending.clear();
+      ready = false;
+      busy = false;
+      controls();
+      showLoadError(error.message);
+    };
+  }
   try {
     const manifestUrl = new URL(globalThis.LEXICALIS_CONFIG?.manifestUrl || '../data/manifest.json', import.meta.url).href;
-    const result = await call('init', { manifestUrl, snapshot: snapshot || saved?.game || null });
+    const result = await call('init', { manifestUrl, mode, snapshot: snapshot || saved[mode]?.game || null });
     current = result.state;
     snapshot = result.snapshot;
     $('lexique-credit').hidden = !result.credits?.lexique;
     const spellingCredit = $('grammalecte-credit');
     if (spellingCredit) spellingCredit.hidden = !result.credits?.grammalecte;
+    if ($('wolf-credit')) $('wolf-credit').hidden = !result.credits?.wolf;
+    if ($('semantic-option')) $('semantic-option').disabled = !result.semanticAvailable;
     ready = true;
     persist();
     render();
@@ -299,4 +321,11 @@ $('new-button').addEventListener('click', () => confirmAction('new'));
 $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
 $('cancel-confirm').addEventListener('click', () => $('confirm-dialog').close());
 $('retry-button').addEventListener('click', () => void initialize());
+$('game-mode')?.addEventListener('change', () => {
+  if (busy || !['classic', 'semantic'].includes($('game-mode').value)) return;
+  mode = $('game-mode').value;
+  snapshot = null;
+  $('word-input').value = '';
+  void initialize();
+});
 void initialize();

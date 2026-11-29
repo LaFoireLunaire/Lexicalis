@@ -20,7 +20,7 @@ body {
   color:var(--ink);
   line-height:1.6
 }
-button,input {
+button,input,select {
   font:inherit
 }
 button,a,input,summary {
@@ -33,7 +33,7 @@ button:disabled {
   cursor:wait;
   opacity:.45
 }
-button:focus-visible,a:focus-visible,summary:focus-visible {
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible {
   outline:2px solid var(--gold);
   outline-offset:5px
 }
@@ -751,4 +751,27 @@ input[aria-invalid="true"] {
   .col-temperature {
     width:30%;
   }
+}
+
+.mode-picker {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  padding:16px 0;
+  font-size:14px
+}
+.mode-picker label {color:var(--muted)}
+.mode-picker select {
+  max-width:100%;
+  padding:8px 12px;
+  color:var(--ink);
+  background:var(--panel);
+  border:1px solid #465260;
+  border-radius:8px;
+  cursor:pointer
+}
+#mode-description {color:var(--muted)}
+@media(max-width:680px) {
+  #mode-description {flex-basis:100%;font-size:13px}
 }

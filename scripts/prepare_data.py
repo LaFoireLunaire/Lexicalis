@@ -248,6 +248,7 @@ def main():
     parser.add_argument('--supplemental-dictionary', type=Path, help='Préfixe des fichiers français .aff/.dic vérifiés.')
     parser.add_argument('--lexical-overrides', type=Path, help='Ajouts et exclusions persistants du complément lexical.')
     parser.add_argument('--classic-vocabulary', action='store_true', help='Exporter uniquement le socle Lexique, sans complément.')
+    parser.add_argument('--without-semantic', action='store_true', help='Préparer uniquement les données classiques, sans le mode Sens.')
     parser.add_argument('--dimensions', type=int, default=500)
     parser.add_argument('--min-frequency', type=float, default=5)
     parser.add_argument('--min-targets', type=int, default=2000)
@@ -267,6 +268,11 @@ def main():
                       dimensions=args.dimensions, min_frequency=args.min_frequency,
                       min_targets=args.min_targets, min_words=args.min_words, source_url=args.source_url,
                       supplemental=supplemental, progress=lambda message: print(message, flush=True))
+    if args.lexique and not args.classic_vocabulary and not args.without_semantic:
+        from prepare_semantic import prepare
+        semantic = prepare(args.output, args.lexique.parent / 'wolf-1.0b4.xml', args.lexique,
+                           args.lexique.parent / 'WOLF-LICENSE.txt')
+        print(f"Mode Sens {semantic['id']} : {semantic['coverage']['linkedMysteries']} mystères reliés.", flush=True)
     print(f"Export {manifest['id']} : {manifest['count']} mots, {manifest['targetCount']} mystères, "
           f"{manifest['dimensions']} dimensions.")
 

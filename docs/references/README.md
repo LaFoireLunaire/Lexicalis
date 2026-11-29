@@ -1,5 +1,7 @@
 # Références Cémantix fournies par le propriétaire
 
+`semantic-mode.json` décrit le prototype Sens du 29 novembre 2026, ses 21 paires choisies avant calcul, ses premiers voisins, sa couverture, les contrôles des deux sauvegardes et les mesures réelles locales. Il compare deux variantes de Lexicalis ; ce n’est pas une nouvelle référence Cémantix ni un benchmark humain de qualité sémantique. Voir la [méthode et les limites](../mode-sens.md).
+
 `cemantix-virtuel.csv` transcrit les **39 lignes entièrement visibles** d’une capture de partie terminée fournie dans la conversation le 26 novembre 2026. Le mot trouvé est **virtuel**. La date de l’édition de Cémantix n’est pas confirmée par la capture du jeu.
 
 La première colonne numérique de la capture est le numéro d’essai ; elle n’est pas utilisée dans la comparaison. Les températures affichées à deux décimales sont transcrites avec un point décimal dans le CSV. La progression est le nombre à droite de la température. La ligne « carte », partiellement coupée en bas de l’image, est volontairement omise.

@@ -1,0 +1,1563 @@
+{
+  "classicId": "e43c03d27a94564b3a9dc812",
+  "semanticId": "9af2edde36a8979c09b91402",
+  "words": 84700,
+  "mysteries": 5006,
+  "coverage": {
+    "sourceSynsets": 117658,
+    "reviewedPlayableLemmas": 7052,
+    "wolfLinkedWords": 4899,
+    "linkedWords": 9841,
+    "directedEdges": 27724,
+    "linkedMysteries": 2203
+  },
+  "additionalRuntimeBytes": 1238212,
+  "pairs": [
+    {
+      "target": "voiture",
+      "proposal": "automobile",
+      "relation": "synonymes",
+      "classic": {
+        "word": "automobile",
+        "temperature": 46.987290776125015,
+        "progression": 967
+      },
+      "semantic": {
+        "word": "automobile",
+        "temperature": 75.74944755543028,
+        "progression": 998
+      }
+    },
+    {
+      "target": "vélo",
+      "proposal": "bicyclette",
+      "relation": "synonymes",
+      "classic": {
+        "word": "bicyclette",
+        "temperature": 69.85685583289425,
+        "progression": 999
+      },
+      "semantic": {
+        "word": "bicyclette",
+        "temperature": 88.38103639407888,
+        "progression": 999
+      }
+    },
+    {
+      "target": "maison",
+      "proposal": "habitation",
+      "relation": "synonymes",
+      "classic": {
+        "word": "habitation",
+        "temperature": 38.367752322420614,
+        "progression": 941
+      },
+      "semantic": {
+        "word": "habitation",
+        "temperature": 61.12064851259165,
+        "progression": 995
+      }
+    },
+    {
+      "target": "médecin",
+      "proposal": "docteur",
+      "relation": "synonymes",
+      "classic": {
+        "word": "docteur",
+        "temperature": 42.93801912754726,
+        "progression": 937
+      },
+      "semantic": {
+        "word": "docteur",
+        "temperature": 72.16488919462246,
+        "progression": 997
+      }
+    },
+    {
+      "target": "bateau",
+      "proposal": "navire",
+      "relation": "synonymes",
+      "classic": {
+        "word": "navire",
+        "temperature": 61.64467390392042,
+        "progression": 995
+      },
+      "semantic": {
+        "word": "navire",
+        "temperature": 78.27561206010309,
+        "progression": 995
+      }
+    },
+    {
+      "target": "content",
+      "proposal": "heureux",
+      "relation": "sens proches",
+      "classic": {
+        "word": "heureux",
+        "temperature": 55.26400892044169,
+        "progression": 993
+      },
+      "semantic": {
+        "word": "heureux",
+        "temperature": 55.26400891624466,
+        "progression": 993
+      }
+    },
+    {
+      "target": "triste",
+      "proposal": "malheureux",
+      "relation": "sens proches",
+      "classic": {
+        "word": "malheureux",
+        "temperature": 60.89594107517169,
+        "progression": 997
+      },
+      "semantic": {
+        "word": "malheureux",
+        "temperature": 60.89594119061138,
+        "progression": 995
+      }
+    },
+    {
+      "target": "acheter",
+      "proposal": "acquérir",
+      "relation": "sens proches",
+      "classic": {
+        "word": "acquérir",
+        "temperature": 14.208147169972754,
+        "progression": null
+      },
+      "semantic": {
+        "word": "acquérir",
+        "temperature": 16.9864937456747,
+        "progression": null
+      }
+    },
+    {
+      "target": "acheter",
+      "proposal": "vendre",
+      "relation": "antonymes",
+      "classic": {
+        "word": "vendre",
+        "temperature": 73.73963062700109,
+        "progression": 999
+      },
+      "semantic": {
+        "word": "vendre",
+        "temperature": 76.00881101528817,
+        "progression": 996
+      }
+    },
+    {
+      "target": "chien",
+      "proposal": "animal",
+      "relation": "catégorie",
+      "classic": {
+        "word": "animal",
+        "temperature": 50.08328530063784,
+        "progression": 960
+      },
+      "semantic": {
+        "word": "animal",
+        "temperature": 48.21514573300555,
+        "progression": 914
+      }
+    },
+    {
+      "target": "chat",
+      "proposal": "félin",
+      "relation": "catégorie",
+      "classic": {
+        "word": "félin",
+        "temperature": 57.48342632535752,
+        "progression": 994
+      },
+      "semantic": {
+        "word": "félin",
+        "temperature": 62.9751998913409,
+        "progression": 994
+      }
+    },
+    {
+      "target": "cheval",
+      "proposal": "animal",
+      "relation": "catégorie",
+      "classic": {
+        "word": "animal",
+        "temperature": 34.36236014822688,
+        "progression": 836
+      },
+      "semantic": {
+        "word": "animal",
+        "temperature": 38.59516356322795,
+        "progression": 867
+      }
+    },
+    {
+      "target": "café",
+      "proposal": "tasse",
+      "relation": "association d’usage",
+      "classic": {
+        "word": "tasse",
+        "temperature": 53.2506886489533,
+        "progression": 994
+      },
+      "semantic": {
+        "word": "tasse",
+        "temperature": 50.7212344928566,
+        "progression": 983
+      }
+    },
+    {
+      "target": "boire",
+      "proposal": "verre",
+      "relation": "association d’usage",
+      "classic": {
+        "word": "verre",
+        "temperature": 49.18773492980842,
+        "progression": 970
+      },
+      "semantic": {
+        "word": "verre",
+        "temperature": 50.81021671706459,
+        "progression": 954
+      }
+    },
+    {
+      "target": "lire",
+      "proposal": "livre",
+      "relation": "association d’usage",
+      "classic": {
+        "word": "livre",
+        "temperature": 44.85555095933474,
+        "progression": 989
+      },
+      "semantic": {
+        "word": "livre",
+        "temperature": 40.18211103238088,
+        "progression": 975
+      }
+    },
+    {
+      "target": "dormir",
+      "proposal": "lit",
+      "relation": "association d’usage",
+      "classic": {
+        "word": "lit",
+        "temperature": 57.52267378064816,
+        "progression": 984
+      },
+      "semantic": {
+        "word": "lit",
+        "temperature": 55.34687798216138,
+        "progression": 984
+      }
+    },
+    {
+      "target": "chaud",
+      "proposal": "froid",
+      "relation": "antonymes",
+      "classic": {
+        "word": "froid",
+        "temperature": 75.98355189548197,
+        "progression": 999
+      },
+      "semantic": {
+        "word": "froid",
+        "temperature": 75.98355191543043,
+        "progression": 999
+      }
+    },
+    {
+      "target": "ouvrir",
+      "proposal": "fermer",
+      "relation": "antonymes",
+      "classic": {
+        "word": "fermer",
+        "temperature": 54.729002293867254,
+        "progression": 996
+      },
+      "semantic": {
+        "word": "fermer",
+        "temperature": 57.206826941066964,
+        "progression": 984
+      }
+    },
+    {
+      "target": "haut",
+      "proposal": "bas",
+      "relation": "antonymes",
+      "classic": {
+        "word": "bas",
+        "temperature": 62.7459035410248,
+        "progression": 999
+      },
+      "semantic": {
+        "word": "bas",
+        "temperature": 59.56098677768247,
+        "progression": 997
+      }
+    },
+    {
+      "target": "avocat",
+      "proposal": "justice",
+      "relation": "polysémie",
+      "classic": {
+        "word": "justice",
+        "temperature": 45.92343087968499,
+        "progression": 980
+      },
+      "semantic": {
+        "word": "justice",
+        "temperature": 51.450774473030506,
+        "progression": 983
+      }
+    },
+    {
+      "target": "avocat",
+      "proposal": "fruit",
+      "relation": "polysémie",
+      "classic": {
+        "word": "fruit",
+        "temperature": -1.4922352361329034,
+        "progression": null
+      },
+      "semantic": {
+        "word": "fruit",
+        "temperature": -1.947087378264272,
+        "progression": null
+      }
+    }
+  ],
+  "neighborhoods": [
+    {
+      "target": "voiture",
+      "classic": [
+        {
+          "word": "bagnole",
+          "temperature": 61.637488327737586,
+          "progression": 999
+        },
+        {
+          "word": "rouler",
+          "temperature": 60.43911748004827,
+          "progression": 998
+        },
+        {
+          "word": "véhicule",
+          "temperature": 59.849288874453464,
+          "progression": 997
+        },
+        {
+          "word": "décapotable",
+          "temperature": 59.44446305352389,
+          "progression": 996
+        },
+        {
+          "word": "portière",
+          "temperature": 55.93924958781431,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "auto",
+          "temperature": 77.96967945191746,
+          "progression": 999
+        },
+        {
+          "word": "automobile",
+          "temperature": 75.74944755543028,
+          "progression": 998
+        },
+        {
+          "word": "véhicule",
+          "temperature": 63.76964248077115,
+          "progression": 997
+        },
+        {
+          "word": "bagnole",
+          "temperature": 61.51488854189724,
+          "progression": 996
+        },
+        {
+          "word": "décapotable",
+          "temperature": 59.660473072902,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "vélo",
+      "classic": [
+        {
+          "word": "bicyclette",
+          "temperature": 69.85685583289425,
+          "progression": 999
+        },
+        {
+          "word": "cycliste",
+          "temperature": 65.39631284646896,
+          "progression": 998
+        },
+        {
+          "word": "pédaler",
+          "temperature": 61.16928602608556,
+          "progression": 997
+        },
+        {
+          "word": "vélos",
+          "temperature": 56.07028456946013,
+          "progression": 996
+        },
+        {
+          "word": "trottinette",
+          "temperature": 54.059243044326244,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "bicyclette",
+          "temperature": 88.38103639407888,
+          "progression": 999
+        },
+        {
+          "word": "vélos",
+          "temperature": 86.7177721235821,
+          "progression": 998
+        },
+        {
+          "word": "cycliste",
+          "temperature": 66.03112825726959,
+          "progression": 997
+        },
+        {
+          "word": "pédaler",
+          "temperature": 60.27103909677652,
+          "progression": 996
+        },
+        {
+          "word": "bicyclettes",
+          "temperature": 58.55258371590274,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "maison",
+      "classic": [
+        {
+          "word": "appartement",
+          "temperature": 56.651304879036026,
+          "progression": 999
+        },
+        {
+          "word": "jardin",
+          "temperature": 53.327295275555166,
+          "progression": 998
+        },
+        {
+          "word": "maisonnette",
+          "temperature": 53.14343389231932,
+          "progression": 997
+        },
+        {
+          "word": "maisons",
+          "temperature": 52.87506430203557,
+          "progression": 996
+        },
+        {
+          "word": "bâtisse",
+          "temperature": 52.01361398780308,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "maisons",
+          "temperature": 80.02216042398898,
+          "progression": 999
+        },
+        {
+          "word": "appartement",
+          "temperature": 64.34451587280122,
+          "progression": 998
+        },
+        {
+          "word": "demeure",
+          "temperature": 63.19578357702766,
+          "progression": 997
+        },
+        {
+          "word": "maisonnette",
+          "temperature": 61.7725198227944,
+          "progression": 996
+        },
+        {
+          "word": "habitation",
+          "temperature": 61.12064851259165,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "médecin",
+      "classic": [
+        {
+          "word": "médical",
+          "temperature": 66.47217627646135,
+          "progression": 999
+        },
+        {
+          "word": "praticien",
+          "temperature": 61.27005751819795,
+          "progression": 998
+        },
+        {
+          "word": "patient",
+          "temperature": 60.166036838149736,
+          "progression": 997
+        },
+        {
+          "word": "médecin-conseil",
+          "temperature": 58.381427446037605,
+          "progression": 996
+        },
+        {
+          "word": "malade",
+          "temperature": 57.99994463223695,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "médecins",
+          "temperature": 82.94325164872363,
+          "progression": 999
+        },
+        {
+          "word": "toubib",
+          "temperature": 76.58224222296198,
+          "progression": 998
+        },
+        {
+          "word": "docteur",
+          "temperature": 72.16488919462246,
+          "progression": 997
+        },
+        {
+          "word": "chirurgien",
+          "temperature": 68.98993071973179,
+          "progression": 996
+        },
+        {
+          "word": "médical",
+          "temperature": 66.19884948061339,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "bateau",
+      "classic": [
+        {
+          "word": "voilier",
+          "temperature": 72.81234041378464,
+          "progression": 999
+        },
+        {
+          "word": "embarcation",
+          "temperature": 67.2840540090512,
+          "progression": 998
+        },
+        {
+          "word": "hors-bord",
+          "temperature": 64.12207272404571,
+          "progression": 997
+        },
+        {
+          "word": "barque",
+          "temperature": 62.26093364375952,
+          "progression": 996
+        },
+        {
+          "word": "navire",
+          "temperature": 61.64467390392042,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "embarcation",
+          "temperature": 82.80229485523739,
+          "progression": 999
+        },
+        {
+          "word": "voilier",
+          "temperature": 80.93647855141484,
+          "progression": 998
+        },
+        {
+          "word": "canot",
+          "temperature": 79.76246235057758,
+          "progression": 997
+        },
+        {
+          "word": "bateaux",
+          "temperature": 79.35555745003505,
+          "progression": 996
+        },
+        {
+          "word": "navire",
+          "temperature": 78.27561206010309,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "content",
+      "classic": [
+        {
+          "word": "je",
+          "temperature": 59.89772511570571,
+          "progression": 999
+        },
+        {
+          "word": "vraiment",
+          "temperature": 57.66495122314623,
+          "progression": 998
+        },
+        {
+          "word": "voilà",
+          "temperature": 57.13296705348178,
+          "progression": 997
+        },
+        {
+          "word": "moi",
+          "temperature": 57.0444365947689,
+          "progression": 996
+        },
+        {
+          "word": "ravir",
+          "temperature": 56.473289772815725,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "je",
+          "temperature": 59.8977250435029,
+          "progression": 999
+        },
+        {
+          "word": "vraiment",
+          "temperature": 57.66495121594518,
+          "progression": 998
+        },
+        {
+          "word": "voilà",
+          "temperature": 57.13296705231475,
+          "progression": 997
+        },
+        {
+          "word": "moi",
+          "temperature": 57.044436375535035,
+          "progression": 996
+        },
+        {
+          "word": "ravir",
+          "temperature": 56.4732896769087,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "triste",
+      "classic": [
+        {
+          "word": "pleurer",
+          "temperature": 68.0589879838475,
+          "progression": 999
+        },
+        {
+          "word": "tristesse",
+          "temperature": 66.4508721945897,
+          "progression": 998
+        },
+        {
+          "word": "malheureux",
+          "temperature": 60.89594107517169,
+          "progression": 997
+        },
+        {
+          "word": "attrister",
+          "temperature": 59.38173970165358,
+          "progression": 996
+        },
+        {
+          "word": "tristement",
+          "temperature": 58.36383598423913,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "tristesse",
+          "temperature": 71.54963113347009,
+          "progression": 999
+        },
+        {
+          "word": "pleurer",
+          "temperature": 69.29702218902908,
+          "progression": 998
+        },
+        {
+          "word": "malheur",
+          "temperature": 64.85774650253153,
+          "progression": 997
+        },
+        {
+          "word": "pleure",
+          "temperature": 62.20629597943466,
+          "progression": 996
+        },
+        {
+          "word": "malheureux",
+          "temperature": 60.89594119061138,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "acheter",
+      "classic": [
+        {
+          "word": "vendre",
+          "temperature": 73.73963062700109,
+          "progression": 999
+        },
+        {
+          "word": "revendre",
+          "temperature": 66.21172329287299,
+          "progression": 998
+        },
+        {
+          "word": "payer",
+          "temperature": 53.25549899661151,
+          "progression": 997
+        },
+        {
+          "word": "achète",
+          "temperature": 52.19318605653248,
+          "progression": 996
+        },
+        {
+          "word": "achat",
+          "temperature": 49.66873351075016,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "achète",
+          "temperature": 81.46113038371901,
+          "progression": 999
+        },
+        {
+          "word": "achetez",
+          "temperature": 79.90822848314092,
+          "progression": 998
+        },
+        {
+          "word": "acheté",
+          "temperature": 77.43910286696008,
+          "progression": 997
+        },
+        {
+          "word": "vendre",
+          "temperature": 76.00881101528817,
+          "progression": 996
+        },
+        {
+          "word": "achetée",
+          "temperature": 75.05647765732724,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "chien",
+      "classic": [
+        {
+          "word": "chiens",
+          "temperature": 80.2889052924617,
+          "progression": 999
+        },
+        {
+          "word": "chienne",
+          "temperature": 70.99000926289067,
+          "progression": 998
+        },
+        {
+          "word": "toutou",
+          "temperature": 65.66604311011615,
+          "progression": 997
+        },
+        {
+          "word": "aboyer",
+          "temperature": 64.32173104221368,
+          "progression": 996
+        },
+        {
+          "word": "cocker",
+          "temperature": 61.49486109006565,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "chienne",
+          "temperature": 92.0546453308145,
+          "progression": 999
+        },
+        {
+          "word": "chiens",
+          "temperature": 80.1790187550241,
+          "progression": 998
+        },
+        {
+          "word": "carlin",
+          "temperature": 79.86671150402833,
+          "progression": 997
+        },
+        {
+          "word": "chiennes",
+          "temperature": 75.05254513261141,
+          "progression": 996
+        },
+        {
+          "word": "caniche",
+          "temperature": 71.36985612911646,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "chat",
+      "classic": [
+        {
+          "word": "minou",
+          "temperature": 63.3468680089557,
+          "progression": 999
+        },
+        {
+          "word": "matou",
+          "temperature": 62.65874621632754,
+          "progression": 998
+        },
+        {
+          "word": "chatte",
+          "temperature": 59.22409301535513,
+          "progression": 997
+        },
+        {
+          "word": "miauler",
+          "temperature": 59.09050000467614,
+          "progression": 996
+        },
+        {
+          "word": "chaton",
+          "temperature": 58.88820652466443,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "matou",
+          "temperature": 88.10477377222945,
+          "progression": 999
+        },
+        {
+          "word": "chatte",
+          "temperature": 85.63406850970816,
+          "progression": 998
+        },
+        {
+          "word": "chats",
+          "temperature": 82.56549071257382,
+          "progression": 997
+        },
+        {
+          "word": "chattes",
+          "temperature": 72.3814749104864,
+          "progression": 996
+        },
+        {
+          "word": "minou",
+          "temperature": 67.55243550639943,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "cheval",
+      "classic": [
+        {
+          "word": "chevaux",
+          "temperature": 78.35709668497961,
+          "progression": 999
+        },
+        {
+          "word": "cavalier",
+          "temperature": 66.66172821321582,
+          "progression": 998
+        },
+        {
+          "word": "jument",
+          "temperature": 61.384342899447205,
+          "progression": 997
+        },
+        {
+          "word": "pur-sang",
+          "temperature": 60.42287042628547,
+          "progression": 996
+        },
+        {
+          "word": "poney",
+          "temperature": 57.149128526870285,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "chevaux",
+          "temperature": 92.59468321936846,
+          "progression": 999
+        },
+        {
+          "word": "cavalier",
+          "temperature": 70.31958506234785,
+          "progression": 998
+        },
+        {
+          "word": "peste",
+          "temperature": 69.88193400810236,
+          "progression": 997
+        },
+        {
+          "word": "cavalière",
+          "temperature": 64.79617225164912,
+          "progression": 996
+        },
+        {
+          "word": "équin",
+          "temperature": 63.498659223894,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "café",
+      "classic": [
+        {
+          "word": "thé",
+          "temperature": 59.74509876196832,
+          "progression": 999
+        },
+        {
+          "word": "bar",
+          "temperature": 58.38295462632773,
+          "progression": 998
+        },
+        {
+          "word": "bistrot",
+          "temperature": 56.597273705862165,
+          "progression": 997
+        },
+        {
+          "word": "siroter",
+          "temperature": 56.266038777029856,
+          "progression": 996
+        },
+        {
+          "word": "troquet",
+          "temperature": 54.599442131360746,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "cafés",
+          "temperature": 88.00581443801065,
+          "progression": 999
+        },
+        {
+          "word": "expresso",
+          "temperature": 77.60358702101273,
+          "progression": 998
+        },
+        {
+          "word": "bar",
+          "temperature": 65.00822136850847,
+          "progression": 997
+        },
+        {
+          "word": "thés",
+          "temperature": 61.49866947914153,
+          "progression": 996
+        },
+        {
+          "word": "thé",
+          "temperature": 61.302653806861144,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "boire",
+      "classic": [
+        {
+          "word": "buvez",
+          "temperature": 65.50540847954242,
+          "progression": 999
+        },
+        {
+          "word": "manger",
+          "temperature": 64.04910069857488,
+          "progression": 998
+        },
+        {
+          "word": "gorgée",
+          "temperature": 58.794874504995754,
+          "progression": 997
+        },
+        {
+          "word": "siroter",
+          "temperature": 56.76498734863148,
+          "progression": 996
+        },
+        {
+          "word": "saoul",
+          "temperature": 56.07884551490757,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "buvez",
+          "temperature": 86.80113456980152,
+          "progression": 999
+        },
+        {
+          "word": "boive",
+          "temperature": 80.09336591816138,
+          "progression": 998
+        },
+        {
+          "word": "buvons",
+          "temperature": 78.94979831803971,
+          "progression": 997
+        },
+        {
+          "word": "boivent",
+          "temperature": 71.41899544371091,
+          "progression": 996
+        },
+        {
+          "word": "manger",
+          "temperature": 66.73078700174995,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "lire",
+      "classic": [
+        {
+          "word": "suite",
+          "temperature": 69.32098533295115,
+          "progression": 999
+        },
+        {
+          "word": "lecture",
+          "temperature": 57.445076568327515,
+          "progression": 998
+        },
+        {
+          "word": "relire",
+          "temperature": 51.388988677597446,
+          "progression": 997
+        },
+        {
+          "word": "commentaire",
+          "temperature": 48.745920283311186,
+          "progression": 996
+        },
+        {
+          "word": "voici",
+          "temperature": 47.404407966122164,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "lisez",
+          "temperature": 82.18763121233864,
+          "progression": 999
+        },
+        {
+          "word": "lisons",
+          "temperature": 74.89767147676844,
+          "progression": 998
+        },
+        {
+          "word": "lisent",
+          "temperature": 69.81987058404117,
+          "progression": 997
+        },
+        {
+          "word": "suite",
+          "temperature": 64.04135386261315,
+          "progression": 996
+        },
+        {
+          "word": "lecture",
+          "temperature": 56.71068229597231,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "dormir",
+      "classic": [
+        {
+          "word": "endormir",
+          "temperature": 74.57278316328869,
+          "progression": 999
+        },
+        {
+          "word": "coucher",
+          "temperature": 71.06931575697566,
+          "progression": 998
+        },
+        {
+          "word": "réveiller",
+          "temperature": 66.91769219110951,
+          "progression": 997
+        },
+        {
+          "word": "recoucher",
+          "temperature": 66.10552698515188,
+          "progression": 996
+        },
+        {
+          "word": "nuit",
+          "temperature": 65.79662394548032,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "endormir",
+          "temperature": 74.57278304030015,
+          "progression": 999
+        },
+        {
+          "word": "coucher",
+          "temperature": 71.06931559173997,
+          "progression": 998
+        },
+        {
+          "word": "réveiller",
+          "temperature": 66.91769231178469,
+          "progression": 997
+        },
+        {
+          "word": "recoucher",
+          "temperature": 66.10552706429655,
+          "progression": 996
+        },
+        {
+          "word": "ronfler",
+          "temperature": 61.62220541915392,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "chaud",
+      "classic": [
+        {
+          "word": "froid",
+          "temperature": 75.98355189548197,
+          "progression": 999
+        },
+        {
+          "word": "réchauffer",
+          "temperature": 66.59523856690046,
+          "progression": 998
+        },
+        {
+          "word": "chaleur",
+          "temperature": 60.20509529601452,
+          "progression": 997
+        },
+        {
+          "word": "humide",
+          "temperature": 60.15776106531264,
+          "progression": 996
+        },
+        {
+          "word": "frisquet",
+          "temperature": 58.19686965836208,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "froid",
+          "temperature": 75.98355191543043,
+          "progression": 999
+        },
+        {
+          "word": "réchauffer",
+          "temperature": 69.51889293794548,
+          "progression": 998
+        },
+        {
+          "word": "chauffer",
+          "temperature": 61.31578304642791,
+          "progression": 997
+        },
+        {
+          "word": "chaleur",
+          "temperature": 60.2050954731567,
+          "progression": 996
+        },
+        {
+          "word": "humide",
+          "temperature": 59.91975213959605,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "ouvrir",
+      "classic": [
+        {
+          "word": "ouverture",
+          "temperature": 61.90459091374515,
+          "progression": 999
+        },
+        {
+          "word": "ouvert",
+          "temperature": 58.041227346627224,
+          "progression": 998
+        },
+        {
+          "word": "ouvrer",
+          "temperature": 55.15159380634147,
+          "progression": 997
+        },
+        {
+          "word": "fermer",
+          "temperature": 54.729002293867254,
+          "progression": 996
+        },
+        {
+          "word": "porte",
+          "temperature": 53.41123036587945,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "ouvre",
+          "temperature": 70.92650934050346,
+          "progression": 999
+        },
+        {
+          "word": "ouvrez",
+          "temperature": 70.37032006387648,
+          "progression": 998
+        },
+        {
+          "word": "ouvres",
+          "temperature": 69.31841493866462,
+          "progression": 997
+        },
+        {
+          "word": "ouvrent",
+          "temperature": 69.10849063369166,
+          "progression": 996
+        },
+        {
+          "word": "ouvris",
+          "temperature": 66.2760853242667,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "haut",
+      "classic": [
+        {
+          "word": "bas",
+          "temperature": 62.7459035410248,
+          "progression": 999
+        },
+        {
+          "word": "page",
+          "temperature": 39.0922392103694,
+          "progression": 998
+        },
+        {
+          "word": "haute",
+          "temperature": 37.25721336878073,
+          "progression": 997
+        },
+        {
+          "word": "au-dessus",
+          "temperature": 35.784875226077716,
+          "progression": 996
+        },
+        {
+          "word": "gamme",
+          "temperature": 35.41410307641274,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "hautes",
+          "temperature": 68.6008506553514,
+          "progression": 999
+        },
+        {
+          "word": "hauts",
+          "temperature": 67.29755727232453,
+          "progression": 998
+        },
+        {
+          "word": "bas",
+          "temperature": 59.56098677768247,
+          "progression": 997
+        },
+        {
+          "word": "sommet",
+          "temperature": 59.01137731861254,
+          "progression": 996
+        },
+        {
+          "word": "cime",
+          "temperature": 57.47054823084246,
+          "progression": 995
+        }
+      ]
+    },
+    {
+      "target": "avocat",
+      "classic": [
+        {
+          "word": "barreau",
+          "temperature": 63.63803165493066,
+          "progression": 999
+        },
+        {
+          "word": "avoué",
+          "temperature": 63.260455583386424,
+          "progression": 998
+        },
+        {
+          "word": "avocats",
+          "temperature": 63.09394901631927,
+          "progression": 997
+        },
+        {
+          "word": "bâtonnier",
+          "temperature": 60.75854849019523,
+          "progression": 996
+        },
+        {
+          "word": "pénaliste",
+          "temperature": 58.257493365529164,
+          "progression": 995
+        }
+      ],
+      "semantic": [
+        {
+          "word": "avocats",
+          "temperature": 83.2506710438073,
+          "progression": 999
+        },
+        {
+          "word": "avocate",
+          "temperature": 82.35243402936267,
+          "progression": 998
+        },
+        {
+          "word": "magistrate",
+          "temperature": 62.89968738439312,
+          "progression": 997
+        },
+        {
+          "word": "barreau",
+          "temperature": 62.77986411584406,
+          "progression": 996
+        },
+        {
+          "word": "avoué",
+          "temperature": 61.73545573530262,
+          "progression": 995
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Échantillon descriptif choisi avant la comparaison ; aucun jugement humain ni preuve de qualité globale.",
+    "Couverture lexicale partielle ; les homographes et les antonymes peuvent rester proches.",
+    "Une étape de lissage lexical à 35 %, sans prétendre implémenter le rétroajustement itératif complet."
+  ],
+  "preparedAt": "2026-11-29",
+  "semanticConfiguration": {
+    "schemaVersion": 1,
+    "id": "9af2edde36a8979c09b91402",
+    "baseDataId": "e43c03d27a94564b3a9dc812",
+    "spaceId": "e0f9e8da7898a74d51b97eab",
+    "file": "lexicalRelations",
+    "source": {
+      "name": "WOLF — Wordnet Libre du Français",
+      "version": "1.0b4",
+      "authors": "Benoît Sagot, Darja Fišer et contributeurs",
+      "license": "CECILL-C",
+      "url": "http://alpage.inria.fr/~sagot/wolf.html",
+      "revision": "549d10a0275d1b789272d57217a2e378e803e15a",
+      "mirror": "https://github.com/sufianj/WolfApi/tree/549d10a0275d1b789272d57217a2e378e803e15a",
+      "files": {
+        "xml": {
+          "name": "wolf-1.0b4.xml",
+          "url": "https://raw.githubusercontent.com/sufianj/WolfApi/549d10a0275d1b789272d57217a2e378e803e15a/wolf-1.0b4.xml",
+          "sha256": "479c8be9a1a8667a57da9887aecca76136631c4223fd744e6713cb40f31fa4ee"
+        },
+        "license": {
+          "name": "WOLF-LICENSE.txt",
+          "revision": "406bf83b3c507a3d1f26e88252d5d66893fd36bf",
+          "repository": "https://github.com/omwn/omw-data/tree/406bf83b3c507a3d1f26e88252d5d66893fd36bf/wns/fra",
+          "url": "https://raw.githubusercontent.com/omwn/omw-data/406bf83b3c507a3d1f26e88252d5d66893fd36bf/wns/fra/LICENSE",
+          "sha256": "3cc8a6f74249a041a4ae4ce708bdfeff8fa7e9cd0b97ef7d3fab139087f73e51"
+        }
+      }
+    },
+    "method": "wolf-lexical-smoothing-v1",
+    "mix": 0.35,
+    "maximumNeighbors": 32,
+    "minimumOriginalCosine": 0.05,
+    "relations": {
+      "synonym": 1.0,
+      "hypernym": 0.2,
+      "similar_to": 0.5,
+      "inflection": 0.75
+    },
+    "sensePolicy": "ManVal*OK ou au moins deux sources ; ManVal*AN exclu ; casse et accents conservés.",
+    "coverage": {
+      "sourceSynsets": 117658,
+      "reviewedPlayableLemmas": 7052,
+      "wolfLinkedWords": 4899,
+      "linkedWords": 9841,
+      "directedEdges": 27724,
+      "linkedMysteries": 2203
+    },
+    "scoring": "100 × cosinus des vecteurs lissés ; recette creuse et normes Float64, vecteurs originaux partagés.",
+    "experimental": true
+  },
+  "validation": {
+    "engineTests": 23,
+    "pythonTests": 25,
+    "interfaceChecks": 38,
+    "cacheChecks": 10,
+    "legacyUpgradeChecks": 6,
+    "modeChecks": {
+      "checks": 10,
+      "cases": [
+        "Ancienne sauvegarde classique reprise ; aucun complément lexical téléchargé en mode Classique",
+        "Mode Sens : score différent, indice distinct, identité et sauvegarde indépendantes ; mêmes vecteurs en mémoire",
+        "Allers-retours : essais, indices, sélection et scores de chaque mode conservés sans nouvelle requête",
+        "Actualisation : mode sélectionné et partie repris ; caches natifs des vecteurs et du complément réutilisés",
+        "Cache lexical corrompu : réparation isolée, sauvegardes et cache classique préservés",
+        "Victoire et nouvelle partie Sens : le mode Classique reste en cours avec ses essais et indices",
+        "Sélecteur utilisable sans débordement horizontal à 320, 390 et 1 440 px",
+        "Complément indisponible ou corrompu : retour au Classique possible et reprise Sens après correction",
+        "Stockage local refusé : les deux parties restent jouables et séparées en mémoire pendant la session",
+        "Ancien HTML conservé en cache : le nouveau code permet encore de reprendre le Classique"
+      ],
+      "fixtureOnly": true,
+      "realWorkerAndIndexedDB": true
+    },
+    "realModes": {
+      "classicId": "e43c03d27a94564b3a9dc812",
+      "semanticId": "9af2edde36a8979c09b91402",
+      "words": 84700,
+      "mysteries": 5006,
+      "additionalRuntimeBytes": 1238212,
+      "results": [
+        {
+          "device": "desktop",
+          "coldClassicMs": 3714,
+          "firstSemanticMs": 821,
+          "warmSemanticMs": 968,
+          "requestCounts": {
+            "core": 3,
+            "lexical": 1,
+            "manifests": 2
+          },
+          "nodeScoresMatch": true,
+          "classicSaveUnchanged": true,
+          "semanticWon": true,
+          "cacheReloadDataFetches": 0
+        },
+        {
+          "device": "mobile-emulated",
+          "coldClassicMs": 2451,
+          "firstSemanticMs": 885,
+          "warmSemanticMs": 1023,
+          "requestCounts": {
+            "core": 3,
+            "lexical": 1,
+            "manifests": 2
+          },
+          "nodeScoresMatch": true,
+          "classicSaveUnchanged": true,
+          "semanticWon": true,
+          "cacheReloadDataFetches": 0
+        }
+      ],
+      "limitation": "Serveur local cloud ; mobile émulé avec CPU ×4, aucun appareil physique ni débit Internet mesuré."
+    },
+    "release": {
+      "archiveIntegrity": true,
+      "allInventoryHashesValid": true,
+      "projectSubpath": "/Lexicalis/",
+      "realDataDesktopAndMobile": true,
+      "separateOriginIframe": true,
+      "parentStylesIsolated": true,
+      "iframeGuessAccepted": true,
+      "iframeCrossSite": true,
+      "iframeCacheReload": true,
+      "iframeDataFetchesOnReload": 0,
+      "iframeManifestRechecked": true,
+      "iframeBothModes": true,
+      "iframeModesShareVectors": true,
+      "iframeIndependentSaves": true,
+      "horizontalOverflow": false,
+      "fullViewportIframe": true,
+      "themeColumnEscaped": true,
+      "compactHeaderAndRequestedRemovals": true,
+      "limit": "Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement."
+    },
+    "releaseInventory": {
+      "files": 26,
+      "totalBytes": 182450047
+    }
+  }
+}

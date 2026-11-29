@@ -109,6 +109,30 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.equal(requests.manifests - beforeReload.manifests, 1);
   assert.equal(await frame.locator('#attempts').innerText(), '1');
   assert.equal(await frame.locator('#last-guess-temperature').innerText(), lastTemperature);
+  if (dataManifest.semantic) {
+    const classicSave = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1'));
+    const beforeSemantic = { ...requests };
+    await frame.locator('#game-mode').selectOption('semantic');
+    await frame.locator('#word-input:enabled').waitFor();
+    assert.equal(await frame.locator('#attempts').innerText(), '0');
+    assert.equal(requests.assets - beforeSemantic.assets, 1); // The small recipe only.
+    await frame.locator('#word-input').fill('ordinateur');
+    await frame.locator('#guess-button').click();
+    await frame.locator('#guesses tr').waitFor();
+    const semanticTemperature = await frame.locator('#last-guess-temperature').innerText();
+    const beforeSemanticReload = { ...requests };
+    await page.reload();
+    await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+    assert.equal(await frame.locator('#game-mode').inputValue(), 'semantic');
+    assert.equal(await frame.locator('#last-guess-temperature').innerText(), semanticTemperature);
+    assert.equal(requests.assets - beforeSemanticReload.assets, 0);
+    assert.equal(requests.manifests - beforeSemanticReload.manifests, 1);
+    await frame.locator('#game-mode').selectOption('classic');
+    await frame.locator('#word-input:enabled').waitFor();
+    assert.equal(await frame.locator('#last-guess-temperature').innerText(), lastTemperature);
+    assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
+    assert.equal(requests.assets - beforeSemanticReload.assets, 0);
+  }
   assert.equal(await page.locator('#lexicalis-blogger-frame').evaluate(node => node.parentNode === document.body), true);
   for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
@@ -137,6 +161,8 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     realDataDesktopAndMobile: true, separateOriginIframe: true, parentStylesIsolated: true,
     iframeGuessAccepted: true, iframeCrossSite: true, iframeCacheReload: true,
     iframeDataFetchesOnReload: 0, iframeManifestRechecked: true,
+    iframeBothModes: Boolean(dataManifest.semantic), iframeModesShareVectors: Boolean(dataManifest.semantic),
+    iframeIndependentSaves: Boolean(dataManifest.semantic),
     horizontalOverflow: false, fullViewportIframe: true,
     themeColumnEscaped: true, compactHeaderAndRequestedRemovals: true,
     limit: 'Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement.' };

@@ -11,7 +11,7 @@ La préparation locale est terminée. Le propriétaire a choisi un **code public
 - `docs/blogger.html` et `dist/release/blogger.html` contiennent le bloc à coller dans Blogger.
 - `dist/release/release.json` décrit les fichiers, leurs empreintes et l’identifiant du jeu exporté.
 
-L’archive ne contient ni le modèle original de 2 Go, ni dépendances de développement, ni fichiers de compte ou de configuration privée. Elle contient les 84 700 vecteurs normalisés nécessaires au navigateur, le vocabulaire historique pour la reprise des sauvegardes et les sources/attributions du filtre lexical complémentaire. Les données et les archives restent ignorées par Git.
+L’archive ne contient ni le modèle original de 2 Go, ni dépendances de développement, ni fichiers de compte ou de configuration privée. Elle contient les 84 700 vecteurs normalisés nécessaires au navigateur, le vocabulaire historique pour la reprise des sauvegardes et les sources/attributions du filtre lexical complémentaire et du mode Sens. Les données et les archives restent ignorées par Git.
 
 ## 1. Préparer le dépôt GitHub
 
@@ -38,7 +38,7 @@ Pour relancer une publication sans nouveau commit, ouvrir **Actions → Publier 
 
 ### Pourquoi les données ne sont pas ajoutées au dépôt
 
-Le binaire web fait **161,55 Mio**, au-dessus de la limite habituelle de 100 Mio par fichier dans GitHub. Le workflow le génère pendant la construction, puis envoie **un artefact Pages**, et non un commit de données. Le site publié fait environ 174 Mo, sous la limite de 1 Go de GitHub Pages.
+Le binaire web fait **161,55 Mio**, au-dessus de la limite habituelle de 100 Mio par fichier dans GitHub. Le workflow le génère pendant la construction, puis envoie **un artefact Pages**, et non un commit de données. Le site publié fait environ 183 Mo, sous la limite de 1 Go de GitHub Pages.
 
 GitHub Pages documente aussi une limite souple de bande passante de 100 Go/mois : ce volume correspond à environ 580 téléchargements complets du dictionnaire actuel. Les nombreuses parties jouées après un chargement n’entraînent pas de nouveau téléchargement des vecteurs. Le cache IndexedDB conserve aussi les données pour les actualisations suivantes, tant que le navigateur l’autorise et que la version ne change pas. Pour un trafic important, prévoir un hébergement de données adapté ; ne pas promettre une capacité de trafic illimitée.
 
@@ -47,6 +47,8 @@ Sources officielles consultées : [limites GitHub Pages](https://docs.github.com
 ## 3. Vérifier le site déployé
 
 Ouvrir le lien de déploiement en HTTPS, attendre le dictionnaire, proposer un mot puis actualiser la page pour vérifier la reprise et la lecture du cache local. Seul le manifeste doit être redemandé parmi les fichiers de données si le cache est disponible. Vérifier aussi dans la page Blogger, puis sur un téléphone Android physique la saisie, le téléchargement et l’absence de dépassement horizontal. Le premier chargement de cette version crée le cache automatiquement ; le bloc Blogger existant peut garder la même URL.
+
+Le sélecteur propose Classique et Sens (expérimental), avec une partie sauvegardée pour chacun. Vérifier les deux sens de bascule. Le complément de 1,18 Mio est demandé uniquement lors du premier passage à Sens, puis mis en cache séparément ; les vecteurs classiques sont partagés. Les sources WOLF compressées sont publiées pour la reproductibilité, sans chargement au démarrage. Le bloc Blogger existant garde la même URL.
 
 Toutes les ressources du paquet utilisent des chemins relatifs compatibles avec `/Lexicalis/`. L’application, le Worker et les données sont servis depuis la même origine : aucune configuration CORS supplémentaire n’est nécessaire dans ce cas. Pour un hébergement de données externe, consulter les réglages de `public/config.js` dans le README.
 
@@ -84,4 +86,4 @@ Le constructeur refuse d’écraser une sortie existante afin de préserver vos 
 
 Le test vérifie le ZIP et toutes les empreintes, l’extrait sous `/Lexicalis/`, joue avec les vraies données sur ordinateur et mobile émulé, puis teste le bloc Blogger réellement généré depuis un autre site local, avec une colonne étroite transformée et des styles parents incompatibles. Il vérifie la reprise et l’absence de nouvelle requête de vecteurs après actualisation, y compris dans cette iframe. Le remplissage exact de la fenêtre est vérifié en 320 × 700, 390 × 844 et 1 440 × 900 pixels, ainsi que les éléments supprimés de l’interface. Il arrête ses serveurs temporaires et laisse les rapports dans `test-results/`.
 
-La syntaxe du workflow a été validée avec Actionlint 1.7.7, dont le binaire a été contrôlé contre les SHA-256 de sa release officielle. Les étapes Python correspondent à la chaîne de préparation déjà exécutée sur les vraies données. Le workflow a déjà réussi sur GitHub en mode manuel ; suivre la première publication automatique dans Actions pour confirmer le nouveau déclenchement.
+La syntaxe du workflow a été validée avec Actionlint 1.7.7, dont le binaire a été contrôlé contre les SHA-256 de sa release officielle. Les étapes Python correspondent à la chaîne de préparation déjà exécutée sur les vraies données. Le workflow est déclenché automatiquement sur `main` ; consulter le run du commit publié pour vérifier son résultat.

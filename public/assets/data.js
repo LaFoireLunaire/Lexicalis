@@ -1,4 +1,5 @@
 import { openDatasetCache, readDatasetCache, writeDatasetCache, deleteDatasetCache } from './cache.js';
+import { decodeSemanticRecipe, validateSemanticNorms } from './semantic.js?v=semantic-mode-1';
 
 // Increase this if the rules for accepting normalized datasets change.
 const VALIDATION_VERSION = 1;
@@ -32,7 +33,7 @@ async function checkAsset(buffer, record) {
   expect(actual === record.sha256, 'L’intégrité du dictionnaire n’a pas pu être vérifiée.');
 }
 
-function decodeDataset(manifest, buffers, checkNorms) {
+function decodeDataset(manifest, buffers, checkNorms, source) {
   const [wordBuffer, targetBuffer, vectorBuffer] = buffers;
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const words = JSON.parse(decoder.decode(wordBuffer));
@@ -64,6 +65,7 @@ function decodeDataset(manifest, buffers, checkNorms) {
   }
   expect(manifest.spaceId === undefined || /^[a-f0-9]{24}$/.test(manifest.spaceId));
   return { id: manifest.id, spaceId: manifest.spaceId || null, dimensions: manifest.dimensions, words, vectors, targets,
+    manifestUrl: source, semanticConfig: manifest.semantic || null, semanticRecord: manifest.files?.lexicalRelations,
     credits: { lexique: Boolean(manifest.lexique), grammalecte: Boolean(manifest.orthographicDictionary) } };
 }
 
@@ -114,7 +116,7 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
         // Integrity is checked even on local copies. Identical bytes were fully normalized
         // and validated before this atomic cache entry was committed.
         await Promise.all(records.map((record, i) => checkAsset(buffers[i], record)));
-        dataset = decodeDataset(manifest, buffers, false);
+        dataset = decodeDataset(manifest, buffers, false, source);
       } catch {
         await deleteDatasetCache(cache, source);
       }
@@ -128,7 +130,7 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
       return buffer;
     }));
     progress('Vérification des vecteurs…');
-    const dataset = decodeDataset(manifest, buffers, true);
+    const dataset = decodeDataset(manifest, buffers, true, source);
     // Only validated data can be cached. Quota/security/storage failures are optional.
     if (cache) {
       progress('Enregistrement de l’espace des mots…');
@@ -138,5 +140,45 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
   } finally {
     cache?.close();
     clearTimeout(timer);
+  }
+}
+
+export async function loadSemanticDataset(dataset, progress = () => {}) {
+  const config = dataset.semanticConfig;
+  expect(config?.schemaVersion === 1 && config.method === 'wolf-lexical-smoothing-v1' &&
+    config.baseDataId === dataset.id && /^[a-f0-9]{24}$/.test(config.id) && /^[a-f0-9]{24}$/.test(config.spaceId) &&
+    config.file === 'lexicalRelations', 'Le mode Sens est indisponible pour ces données. Vous pouvez choisir le mode Classique.');
+  const record = assetRecord(dataset.semanticRecord);
+  expect(record.bytes <= 32 * 1024 * 1024);
+  const source = dataset.manifestUrl + '#semantic';
+  const fingerprint = JSON.stringify([config.id, config.baseDataId, record]);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  const cache = await openDatasetCache();
+  function decode(buffer) { return decodeSemanticRecipe(buffer, dataset.words.length, dataset.dimensions); }
+  try {
+    progress('Préparation du mode Sens…');
+    const cached = await readDatasetCache(cache, source, fingerprint);
+    let recipe;
+    if (cached?.validationVersion === 1) {
+      try {
+        expect(cached.blobs?.length === 1 && cached.blobs[0] instanceof Blob);
+        const buffer = await cached.blobs[0].arrayBuffer();
+        await checkAsset(buffer, record);
+        recipe = decode(buffer);
+      } catch { await deleteDatasetCache(cache, source); }
+    }
+    if (!recipe) {
+      const buffer = await (await fetchOK(new URL(record.url, dataset.manifestUrl), { signal: controller.signal })).arrayBuffer();
+      await checkAsset(buffer, record);
+      recipe = decode(buffer);
+      validateSemanticNorms(dataset.vectors, dataset.dimensions, recipe);
+      await writeDatasetCache(cache, source, fingerprint, [buffer], 1);
+    }
+    return { ...dataset, id: config.id, spaceId: config.spaceId, semanticRecipe: recipe, legacyVocabulary: null,
+      credits: { ...dataset.credits, wolf: true } };
+  } finally {
+    clearTimeout(timer);
+    cache?.close();
   }
 }

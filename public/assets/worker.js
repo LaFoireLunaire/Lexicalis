@@ -1,15 +1,26 @@
-import { Game } from './engine.js?v=expanded-vocabulary-1';
-import { loadDataset } from './data.js?v=expanded-vocabulary-1';
+import { Game } from './engine.js?v=semantic-mode-1';
+import { loadDataset, loadSemanticDataset } from './data.js?v=semantic-mode-1';
 
 let game;
+let dataset;
+let semanticDataset;
 self.onmessage = async ({ data: message }) => {
   const { id, action, payload } = message;
   try {
     let result;
     if (action === 'init') {
-      const dataset = await loadDataset(payload.manifestUrl, text => self.postMessage({ progress: text }), payload.snapshot?.dataId);
-      game = new Game(dataset);
-      result = { ...game.start(payload.snapshot), credits: dataset.credits };
+      const progress = text => self.postMessage({ progress: text });
+      const needsLegacy = payload.mode !== 'semantic' && payload.snapshot && dataset &&
+        payload.snapshot.dataId !== dataset.id && payload.snapshot.spaceId !== dataset.spaceId && !dataset.legacyVocabulary;
+      if (!dataset || dataset.manifestUrl !== payload.manifestUrl || needsLegacy) {
+        dataset = await loadDataset(payload.manifestUrl, progress, payload.mode === 'semantic' ? null : payload.snapshot?.dataId);
+        semanticDataset = null;
+      }
+      if (payload.mode && !['classic', 'semantic'].includes(payload.mode)) throw new Error('Mode de jeu inconnu.');
+      if (payload.mode === 'semantic' && !semanticDataset) semanticDataset = await loadSemanticDataset(dataset, progress);
+      const selected = payload.mode === 'semantic' ? semanticDataset : dataset;
+      game = new Game(selected);
+      result = { ...game.start(payload.snapshot), credits: selected.credits, semanticAvailable: Boolean(dataset.semanticConfig) };
     } else {
       if (!game) throw new Error('Le dictionnaire est en cours de chargement.');
       switch (action) {
