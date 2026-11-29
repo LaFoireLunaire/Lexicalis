@@ -10,6 +10,7 @@ const root = path.resolve(import.meta.dirname, '../public');
 const count = 1005, dimensions = 500;
 const words = Array.from({ length: count }, (_, i) => `mot${i}`);
 words[0] = 'étoile'; words[1] = 'astre'; words[2] = 'lune';
+words[900] = 'électromécanicien';
 const vectors = Buffer.alloc(count * dimensions * 4);
 for (let i = 0; i < count; i++) {
   const angle = i === 1 ? Math.PI / 3 : i === 2 ? Math.PI / 2 : i * Math.PI / (count - 1);
@@ -81,7 +82,9 @@ async function context(denyStorage = false) {
   return { ctx, page };
 }
 const ready = page => page.locator('#word-input:enabled').waitFor();
-const save = (page, mode = 'classic') => page.evaluate(mode => localStorage.getItem(mode === 'classic' ? 'lexicalis.save.v1' : 'lexicalis.save.semantic.v1'), mode);
+const save = (page, mode = 'classic') => page.evaluate(mode => localStorage.getItem({
+  classic: 'lexicalis.save.v1', semantic: 'lexicalis.save.semantic.v1', comparison: 'lexicalis.save.comparison.v1',
+}[mode]), mode);
 async function choose(page, mode) {
   await page.locator('#game-mode:enabled').selectOption(mode);
   await ready(page);
@@ -106,6 +109,7 @@ try {
   assert.equal(await save(page), classicSave);
   assert.equal(requests.core, 3); assert.equal(requests.lexical, 1);
   await guess(page, 'astre');
+  const semanticTemperature = await page.locator('#last-guess-temperature').innerText();
   assert.notEqual(await page.locator('#last-guess-temperature').innerText(), classicTemperature);
   await page.locator('#hint-button').click(); await page.locator('#hint-count').filter({ hasText: '1' }).waitFor();
   const semanticSave = await save(page, 'semantic');
@@ -172,6 +176,92 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: 'test-results/modes-mobile.png', fullPage: true });
   cases.push('Sélecteur utilisable sans débordement horizontal à 320, 390 et 1 440 px');
+
+  const sourceClassic = await save(page), sourceSemantic = await save(page, 'semantic');
+  const beforeComparison = { ...requests };
+  await choose(page, 'comparison');
+  assert.equal(await page.locator('#attempts').innerText(), '1');
+  assert.equal(await page.locator('#hint-count').innerText(), '1');
+  assert.equal(await page.locator('#last-guess-classic-temperature').innerText(), classicTemperature);
+  assert.equal(await page.locator('#last-guess-semantic-temperature').innerText(), semanticTemperature);
+  assert.match(await page.locator('#mode-description').innerText(), /Tri et indices : Classique/);
+  assert.equal(await save(page), sourceClassic); assert.equal(await save(page, 'semantic'), sourceSemantic);
+  assert.deepEqual(requests, beforeComparison);
+  cases.push('Comparaison : copie de la partie ouverte, deux scores exacts sur le même mystère, sources et téléchargements préservés');
+
+  await guess(page, 'mot500');
+  assert.equal(await page.locator('#attempts').innerText(), '2');
+  await guess(page, 'mot1004');
+  assert.equal(await page.locator('#last-guess-classic-progression').innerText(), '—');
+  assert.equal(await page.locator('#last-guess-semantic-progression').innerText(), '—');
+  await guess(page, 'astre');
+  assert.equal(await page.locator('#attempts').innerText(), '3');
+  assert.equal(await page.locator('#last-guess-number').innerText(), '1');
+  assert.equal(await page.locator('.animate-progress').count(), 0);
+  assert.equal(await page.locator('#guesses tr').count(), 4);
+  cases.push('Deux températures et deux progressions par mot, un seul essai ; rappel sans renumérotation ni nouvelle animation');
+
+  const comparisonSave = await save(page, 'comparison');
+  await choose(page, 'semantic'); assert.equal(await page.locator('#attempts').innerText(), '0');
+  await choose(page, 'comparison'); assert.equal(await save(page, 'comparison'), comparisonSave);
+  const beforeComparisonReload = { ...requests };
+  await page.reload(); await ready(page);
+  assert.equal(await page.locator('#game-mode').inputValue(), 'comparison');
+  assert.equal(await save(page, 'comparison'), comparisonSave);
+  assert.equal(requests.core, beforeComparisonReload.core); assert.equal(requests.lexical, beforeComparisonReload.lexical);
+  assert.equal(requests.manifests, beforeComparisonReload.manifests + 1);
+  cases.push('Troisième sauvegarde et préférence reprises après bascule et actualisation, sans nouvelle requête de vecteurs ou de recette');
+
+  await guess(page, 'mot1004');
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => ({ page: document.documentElement.scrollWidth <= innerWidth,
+      cells: [...document.querySelectorAll('#last-guess-row td')].map(cell => ({ width: cell.clientWidth, content: cell.scrollWidth })),
+      table: document.querySelector('.table-wrap').scrollWidth <= document.querySelector('.table-wrap').clientWidth + 1 }));
+    assert.ok(layout.page && layout.table && layout.cells.every(cell => cell.content <= cell.width + 1), JSON.stringify({ width, layout }));
+  }
+  await page.screenshot({ path: 'test-results/comparison-desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await guess(page, 'électromécanicien');
+  await page.screenshot({ path: 'test-results/comparison-mobile.png', fullPage: true });
+  cases.push('Comparaison lisible à 320, 390 et 1 440 px : deux résultats visibles, températures négatives et mot long sans débordement');
+
+  await page.evaluate(() => {
+    const key = 'lexicalis.save.comparison.v1'; const saved = JSON.parse(localStorage.getItem(key));
+    for (let index = 20; index < 100; index++) saved.game.entries.push({ index, kind: 'guess' });
+    saved.game.lastSequence = 0; localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.reload(); await ready(page);
+  await page.locator('.table-wrap').evaluate(node => { node.scrollTop = 300; });
+  const scroll = await page.locator('.table-wrap').evaluate(node => node.scrollTop);
+  await guess(page, 'mot3');
+  assert.ok(Math.abs(await page.locator('.table-wrap').evaluate(node => node.scrollTop) - scroll) < 1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const beforeGuess = Number(await page.locator('#attempts').innerText());
+  await guess(page, 'mot4');
+  assert.equal(Number(await page.locator('#attempts').innerText()), beforeGuess + 1);
+  assert.ok((await page.locator('.animate-progress').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).animationName))).every(name => name === 'none'));
+  const matching = await page.evaluate(() => ({
+    last: [...document.querySelector('#last-guess-row tr').cells].map(cell => cell.textContent),
+    listed: [...document.querySelector('#guesses .guess-latest').cells].map(cell => cell.textContent),
+    widths: [...document.querySelector('#last-guess-row tr').cells].map((cell, i) =>
+      Math.abs(cell.getBoundingClientRect().width - document.querySelector('#guesses .guess-latest').cells[i].getBoundingClientRect().width)),
+  }));
+  assert.deepEqual(matching.last, matching.listed); assert.ok(matching.widths.every(value => value < 1));
+  cases.push('Long historique : défilement conservé, dernière ligne identique à la liste et réduction des mouvements pour les deux barres');
+
+  await guess(page, 'étoile'); await page.locator('#result').waitFor();
+  assert.equal(await page.locator('#neighbors li').count(), 1000);
+  assert.equal(await page.locator('#semantic-neighbors li').count(), 1000);
+  assert.equal(await save(page), sourceClassic); assert.equal(await save(page, 'semantic'), sourceSemantic);
+  await choose(page, 'classic');
+  await page.locator('#game-mode').selectOption('comparison'); await page.locator('#new-button:visible').waitFor();
+  assert.equal(await page.locator('#result strong').innerText(), 'étoile');
+  await page.locator('#new-button').click(); await ready(page);
+  assert.equal(await page.locator('#attempts').innerText(), '0');
+  assert.equal(await page.locator('#guesses tr').count(), 0);
+  assert.equal(await save(page), sourceClassic); assert.equal(await save(page, 'semantic'), sourceSemantic);
+  cases.push('Victoire : deux top 1 000 distincts ; nouvelle partie et retours entre modes ne remplacent aucune des deux parties sources');
   await ctx.close();
 
   const failure = await context();
@@ -186,7 +276,26 @@ try {
   brokenLexical = false;
   await choose(failure.page, 'semantic'); assert.equal(await failure.page.locator('#attempts').innerText(), '0');
   cases.push('Complément indisponible ou corrompu : retour au Classique possible et reprise Sens après correction');
+  await guess(failure.page, 'étoile'); await failure.page.locator('#result').waitFor();
+  const finishedSource = await save(failure.page, 'semantic');
+  await failure.page.locator('#game-mode').selectOption('comparison'); await failure.page.locator('#new-button:visible').waitFor();
+  assert.equal(await failure.page.locator('#result strong').innerText(), 'étoile');
+  assert.equal(await failure.page.locator('#semantic-neighbors li').count(), 1000);
+  assert.equal(await save(failure.page, 'semantic'), finishedSource);
+  cases.push('Premier accès depuis une partie Sens terminée : mystère, propositions et fin de partie copiés pour consulter les deux classements');
   await failure.ctx.close();
+
+  const retry = await context();
+  const retrySource = await save(retry.page); brokenLexical = true;
+  await retry.page.locator('#game-mode').selectOption('comparison'); await retry.page.locator('#retry-button').waitFor();
+  assert.equal(await save(retry.page, 'comparison'), null); assert.equal(await save(retry.page), retrySource);
+  brokenLexical = false;
+  await retry.page.locator('#retry-button').click(); await ready(retry.page);
+  assert.equal(await retry.page.locator('#attempts').innerText(), '1');
+  assert.equal(await retry.page.locator('#hint-count').innerText(), '1');
+  assert.equal(await retry.page.locator('#last-guess-classic-temperature').innerText(), classicTemperature);
+  cases.push('Erreur au premier chargement Comparaison : source intacte, copie conservée pour Réessayer, aucune partie créée à tort');
+  await retry.ctx.close();
 
   const denied = await context(true);
   await guess(denied.page, 'astre');
@@ -195,6 +304,10 @@ try {
   assert.equal(await denied.page.locator('#last-guess-word').innerText(), 'astre');
   assert.match(await denied.page.locator('#word-input').getAttribute('title'), /sauvegarde locale/);
   cases.push('Stockage local refusé : les deux parties restent jouables et séparées en mémoire pendant la session');
+  await choose(denied.page, 'comparison'); await guess(denied.page, 'mot3');
+  await choose(denied.page, 'semantic'); assert.equal(await denied.page.locator('#last-guess-word').innerText(), 'lune');
+  await choose(denied.page, 'comparison'); assert.equal(await denied.page.locator('#attempts').innerText(), '2');
+  cases.push('Stockage refusé : la troisième partie et ses résultats doubles restent indépendants en mémoire');
   await denied.ctx.close();
   const legacy = await context();
   await legacy.page.goto(url + '?legacy'); await ready(legacy.page);

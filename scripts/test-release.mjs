@@ -82,6 +82,20 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
     headless: true, args: ['--disable-features='] });
   const context = await browser.newContext({ ...devices['Pixel 7'] });
+  const iframeWords = JSON.parse(await readFile(path.join(temp, 'Lexicalis/data', dataManifest.files.vocabulary.url), 'utf8'));
+  const iframeTargets = JSON.parse(await readFile(path.join(temp, 'Lexicalis/data', dataManifest.files.targets.url), 'utf8'));
+  const iframeTarget = iframeTargets.find(index => iframeWords[index] !== 'ordinateur');
+  assert.ok(Number.isInteger(iframeTarget));
+  // A controlled real target avoids a random instant win on the test proposal.
+  await context.addInitScript(({ target, manifest }) => {
+    const seed = { schemaVersion: 1, target, entries: [], outcome: 'playing', lastSequence: null };
+    if (!localStorage.getItem('lexicalis.save.v1')) localStorage.setItem('lexicalis.save.v1', JSON.stringify({
+      game: { ...seed, dataId: manifest.id, spaceId: manifest.spaceId },
+    }));
+    if (manifest.semantic && !localStorage.getItem('lexicalis.save.semantic.v1')) localStorage.setItem('lexicalis.save.semantic.v1', JSON.stringify({
+      game: { ...seed, dataId: manifest.semantic.id, spaceId: manifest.semantic.spaceId },
+    }));
+  }, { target: iframeTarget, manifest: dataManifest });
   const page = await context.newPage();
   const errors = [];
   const requests = { manifests: 0, assets: 0 };
@@ -132,6 +146,22 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     assert.equal(await frame.locator('#last-guess-temperature').innerText(), lastTemperature);
     assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
     assert.equal(requests.assets - beforeSemanticReload.assets, 0);
+    const semanticSave = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.semantic.v1'));
+    await frame.locator('#game-mode').selectOption('comparison'); await frame.locator('#word-input:enabled').waitFor();
+    assert.equal(await frame.locator('#attempts').innerText(), '1');
+    assert.equal(await frame.locator('#last-guess-classic-temperature').innerText(), lastTemperature);
+    assert.equal(await frame.locator('#last-guess-semantic-temperature').innerText(), semanticTemperature);
+    assert.equal(requests.assets - beforeSemanticReload.assets, 0);
+    const beforeComparisonReload = { ...requests };
+    await page.reload(); await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+    assert.equal(await frame.locator('#game-mode').inputValue(), 'comparison');
+    assert.equal(await frame.locator('#last-guess-classic-temperature').innerText(), lastTemperature);
+    assert.equal(await frame.locator('#last-guess-semantic-temperature').innerText(), semanticTemperature);
+    assert.equal(requests.assets - beforeComparisonReload.assets, 0);
+    assert.equal(requests.manifests - beforeComparisonReload.manifests, 1);
+    assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
+    assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.semantic.v1')), semanticSave);
+    await frame.locator('#game-mode').selectOption('classic'); await frame.locator('#word-input:enabled').waitFor();
   }
   assert.equal(await page.locator('#lexicalis-blogger-frame').evaluate(node => node.parentNode === document.body), true);
   for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
@@ -163,6 +193,8 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     iframeDataFetchesOnReload: 0, iframeManifestRechecked: true,
     iframeBothModes: Boolean(dataManifest.semantic), iframeModesShareVectors: Boolean(dataManifest.semantic),
     iframeIndependentSaves: Boolean(dataManifest.semantic),
+    iframeComparisonMode: Boolean(dataManifest.semantic), iframeComparisonCopiesCurrentGame: Boolean(dataManifest.semantic),
+    iframeThreeSeparateSaves: Boolean(dataManifest.semantic),
     horizontalOverflow: false, fullViewportIframe: true,
     themeColumnEscaped: true, compactHeaderAndRequestedRemovals: true,
     limit: 'Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement.' };

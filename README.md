@@ -8,7 +8,7 @@ Le [cahier des charges](docs/specification.md) est conservé dans le dépôt. Mo
 
 ## Développement
 
-Le sélecteur **Mode de jeu** propose **Classique** et **Sens (expérimental)**. Le Classique reste le choix initial ; chaque mode garde sa partie et le dernier mode choisi est mémorisé. Le second partage les mêmes vecteurs et ajoute une recette lexicale WOLF d’environ **1,18 Mio**, chargée seulement quand il est choisi. Sa couverture et sa qualité sont partielles : voir la [méthode, les résultats et les limites](docs/mode-sens.md).
+Le sélecteur **Mode de jeu** propose **Classique**, **Sens (expérimental)** et **Comparaison**. Le Classique reste le choix initial ; chaque mode garde sa partie et le dernier mode choisi est mémorisé. Sens partage les mêmes vecteurs et ajoute une recette lexicale WOLF d’environ **1,18 Mio**, chargée seulement quand elle est nécessaire. Sa couverture et sa qualité sont partielles : voir la [méthode, les résultats et les limites](docs/mode-sens.md). [Comparaison](docs/mode-comparaison.md) reprend une copie de la partie ouverte lors de son premier accès, puis affiche les deux températures et progressions par mot dans une partie indépendante. Sa liste et ses indices suivent le Classique.
 
 Prérequis : Python 3.11+, NumPy 2.3.5 et Spylls 0.1.7 pour la préparation ; Node 22+ et npm pour les tests seulement. Le correcteur orthographique reste un outil de préparation : l’application publiée ne le télécharge pas, n’a aucune dépendance npm et n’a pas besoin d’étape de compilation.
 

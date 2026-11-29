@@ -89,7 +89,40 @@ try {
     assert.equal(await page.locator('#last-guess-temperature').innerText(), format(pair.classic.temperature));
     assert.equal(requests.core, 3); assert.equal(requests.lexical, 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const semanticSave = await page.evaluate(() => localStorage.getItem('lexicalis.save.semantic.v1'));
+    const comparisonStart = performance.now();
+    await page.locator('#game-mode').selectOption('comparison'); await page.locator('#word-input:enabled').waitFor();
+    const firstComparisonMs = Math.round(performance.now() - comparisonStart);
+    assert.equal(await page.locator('#last-guess-classic-temperature').innerText(), format(pair.classic.temperature));
+    assert.equal(await page.locator('#last-guess-semantic-temperature').innerText(), format(pair.semantic.temperature));
+    assert.equal(await page.locator('#attempts').innerText(), '1');
+    for (const model of ['classic', 'semantic']) {
+      const expected = pair[model];
+      const rank = await page.locator(`#last-guess-${model}-progression`).innerText();
+      assert.equal(rank.trim(), expected.progression === null ? '—' : String(expected.progression));
+    }
+    assert.equal(requests.core, 3); assert.equal(requests.lexical, 1);
+    await page.screenshot({ path: `test-results/comparison-real-${device}.png`, fullPage: true });
+    const beforeComparisonReload = { ...requests };
+    const comparisonReloadStart = performance.now();
+    await page.reload(); await page.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+    const warmComparisonMs = Math.round(performance.now() - comparisonReloadStart);
+    assert.equal(await page.locator('#game-mode').inputValue(), 'comparison');
+    assert.equal(await page.locator('#last-guess-classic-temperature').innerText(), format(pair.classic.temperature));
+    assert.equal(await page.locator('#last-guess-semantic-temperature').innerText(), format(pair.semantic.temperature));
+    assert.equal(requests.core, beforeComparisonReload.core); assert.equal(requests.lexical, beforeComparisonReload.lexical);
+    assert.equal(requests.manifests, beforeComparisonReload.manifests + 1);
+    await page.locator('#word-input').fill(pair.target); await page.locator('#guess-button').click();
+    await page.locator('#result').waitFor();
+    assert.equal(await page.locator('#neighbors li').count(), 1000);
+    assert.equal(await page.locator('#semantic-neighbors li').count(), 1000);
+    assert.equal(await page.evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
+    assert.equal(await page.evaluate(() => localStorage.getItem('lexicalis.save.semantic.v1')), semanticSave);
+    await page.locator('#game-mode').selectOption('classic'); await page.locator('#word-input:enabled').waitFor();
+    assert.equal(await page.locator('#last-guess-temperature').innerText(), format(pair.classic.temperature));
     results.push({ device, coldClassicMs, firstSemanticMs, warmSemanticMs, requestCounts: requests,
+      firstComparisonMs, warmComparisonMs, comparisonScoresAndRanksMatch: true,
+      comparisonWon: true, comparisonBothTop1000: true, threeSeparateSaves: true,
       nodeScoresMatch: true, classicSaveUnchanged: true, semanticWon: true, cacheReloadDataFetches: 0 });
     await context.close();
   }

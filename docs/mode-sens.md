@@ -1,6 +1,6 @@
 # Deux modes de proximité
 
-Le sélecteur au-dessus du panneau propose **Classique** et **Sens (expérimental)**. Le premier garde les calculs et les températures historiques. Le second combine le même espace frWaC avec des relations lexicales WOLF. Les deux acceptent les **84 700 mêmes propositions** et tirent parmi les **5 006 mêmes mots mystères**.
+Le sélecteur au-dessus du panneau propose **Classique**, **Sens (expérimental)** et un affichage [Comparaison](mode-comparaison.md) des deux modèles. Le premier garde les calculs et les températures historiques. Le second combine le même espace frWaC avec des relations lexicales WOLF. Les deux acceptent les **84 700 mêmes propositions** et tirent parmi les **5 006 mêmes mots mystères**.
 
 Chaque mode garde une partie indépendante. Passer à l’autre ne termine ni ne remplace la partie précédente. Le dernier mode choisi est mémorisé ; le Classique est le choix initial. Une ancienne sauvegarde reste dans le Classique, avec son mystère, ses essais, ses indices et sa dernière sélection. Une victoire ou une nouvelle partie dans Sens ne modifie pas le Classique.
 
@@ -68,4 +68,4 @@ node scripts/compare-modes.mjs
 node scripts/smoke-modes.mjs
 ```
 
-Les tests d’interface utilisent de petites données synthétiques isolées. La dernière commande utilise les vrais assets et vérifie les deux modes dans Chromium sur ordinateur et en émulation Pixel 7 avec CPU ×4 : scores identiques au moteur Node, sauvegardes indépendantes, victoire, retour au Classique et actualisation sans requête de données après mise en cache. Les temps locaux ne mesurent ni le débit Internet ni un téléphone physique.
+Les tests d’interface utilisent de petites données synthétiques isolées. La dernière commande utilise les vrais assets et vérifie les trois modes dans Chromium sur ordinateur et en émulation Pixel 7 avec CPU ×4 : scores identiques au moteur Node, sauvegardes indépendantes, victoire, retour au Classique et actualisation sans requête de données après mise en cache. Les temps locaux ne mesurent ni le débit Internet ni un téléphone physique.

@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const storageKeys = { classic: 'lexicalis.save.v1', semantic: 'lexicalis.save.semantic.v1' };
+const storageKeys = { classic: 'lexicalis.save.v1', semantic: 'lexicalis.save.semantic.v1', comparison: 'lexicalis.save.comparison.v1' };
 const modeStorageKey = 'lexicalis.mode.v1';
 const formatter = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let worker;
@@ -7,6 +7,7 @@ let nextId = 0;
 const pending = new Map();
 let current;
 let snapshot;
+let comparisonSeed = null;
 let busy = false;
 let ready = false;
 let saveWarning = '';
@@ -21,7 +22,8 @@ function readSaved(key, plain = false) {
     return null;
   }
 }
-let mode = $('game-mode') && readSaved(modeStorageKey, true) === 'semantic' ? 'semantic' : 'classic';
+const preferredMode = readSaved(modeStorageKey, true);
+let mode = $('game-mode') && [...$('game-mode').options].some(option => option.value === preferredMode) ? preferredMode : 'classic';
 const saved = Object.fromEntries(Object.entries(storageKeys).map(([name, key]) => [name, readSaved(key)]));
 function announce(text = '') {
   $('announcer').textContent = text;
@@ -108,11 +110,11 @@ function element(tag, text, className) {
   return node;
 }
 
-function progression(entry, animate = false) {
+function progression(entry, animate = false, label = 'Progression du mot') {
   const wrapper = element('div', undefined, 'progression');
   const track = element('span', undefined, 'progress-track');
   track.setAttribute('role', 'meter');
-  track.setAttribute('aria-label', 'Progression du mot');
+  track.setAttribute('aria-label', label);
   track.setAttribute('aria-valuemin', '0');
   track.setAttribute('aria-valuemax', '1000');
   track.setAttribute('aria-valuenow', String(entry.progression));
@@ -124,6 +126,24 @@ function progression(entry, animate = false) {
   track.append(fill);
   wrapper.append(track, element('span', entry.progression, 'progress-count'));
   return wrapper;
+}
+
+function comparisonScore(entry, model, animate, summary) {
+  const label = model === 'classic' ? 'Classique' : 'Sens';
+  const cell = element('td', undefined, 'comparison-score');
+  cell.dataset.model = model;
+  cell.style.setProperty('--temperature', heat(entry.temperature));
+  const score = element('span', temperature(entry.temperature), 'numeric temperature');
+  score.setAttribute('aria-label', `${label} : ${temperature(entry.temperature)}`);
+  const rank = element('div', undefined, 'comparison-rank');
+  if (entry.progression) rank.append(progression(entry, animate, `Progression ${label}`));
+  else { rank.textContent = '—'; rank.setAttribute('aria-label', `${label} : hors des 1 000 mots les plus proches`); }
+  if (summary) {
+    score.id = `last-guess-${model}-temperature`;
+    rank.id = `last-guess-${model}-progression`;
+  }
+  cell.append(score, rank);
+  return cell;
 }
 
 function guessRow(entry, { latest = false, animate = false, summary = false } = {}) {
@@ -139,6 +159,12 @@ function guessRow(entry, { latest = false, animate = false, summary = false } = 
     word.append(dot);
   }
   if (entry.kind === 'hint') word.append(element('span', ' · indice', 'hint-tag'));
+  if (summary) { number.id = 'last-guess-number'; word.id = 'last-guess-word'; }
+  if (mode === 'comparison') {
+    row.append(number, word, comparisonScore(entry, 'classic', animate, summary),
+      comparisonScore(entry.semantic, 'semantic', animate, summary));
+    return row;
+  }
   const score = element('td', temperature(entry.temperature), 'numeric temperature');
   const rank = element('td');
   if (entry.progression) rank.append(progression(entry, animate));
@@ -179,6 +205,45 @@ function renderTable({ animatedSequence = null, resetScroll = false } = {}) {
   wrap.scrollTop = scrollTop;
 }
 
+function renderMode() {
+  const comparison = mode === 'comparison';
+  document.querySelector('.lexicalis').classList.toggle('comparison-mode', comparison);
+  const headers = [...$('guesses-table').tHead.rows[0].cells].slice(2);
+  headers.forEach((header, index) => {
+    header.classList.toggle('numeric', comparison || index === 0);
+    if (comparison) {
+      const label = index === 0 ? 'Classique' : 'Sens';
+      header.textContent = label;
+      header.setAttribute('aria-label', `${label} : température et progression`);
+    } else {
+      const label = index === 0 ? 'Température' : 'Progression';
+      const compact = element('span', index === 0 ? 'Temp.' : 'Progr.', 'column-label-compact');
+      compact.setAttribute('aria-hidden', 'true');
+      header.replaceChildren(element('span', label, 'column-label-full'), compact);
+      header.setAttribute('aria-label', label);
+    }
+  });
+  $('guesses-table').caption.textContent = comparison ? 'Vos propositions : résultats Classique et Sens, triés selon le Classique' :
+    'Vos propositions et leurs proximités avec le mot mystère';
+  document.querySelector('#neighbors-section>p').textContent = comparison ?
+    'Les 1 000 voisins de chaque modèle, classés séparément.' : 'Les 1 000 mots les plus proches, classés selon leur proximité réelle.';
+  if ($('classic-neighbors-title')) $('classic-neighbors-title').hidden = !comparison;
+  if ($('semantic-neighbors-panel')) $('semantic-neighbors-panel').hidden = !comparison;
+  if (comparison) $('hint-button').title = 'Indice choisi selon le classement Classique.';
+  else $('hint-button').removeAttribute('title');
+}
+
+function renderNeighbors(id, entries) {
+  if (!$(id)) return;
+  const fragment = document.createDocumentFragment();
+  for (const neighbor of entries) {
+    const item = element('li');
+    item.append(element('b', neighbor.word), element('span', `${temperature(neighbor.temperature)} · ${neighbor.progression}/1 000`));
+    fragment.append(item);
+  }
+  $(id).replaceChildren(fragment);
+}
+
 function render({ animateLatest = false, resetScroll = false } = {}) {
   $('attempts').textContent = current.attempts;
   $('attempt-label').textContent = current.attempts > 1 ? 'essais' : 'essai';
@@ -195,15 +260,11 @@ function render({ animateLatest = false, resetScroll = false } = {}) {
       element('p', `${current.attempts} essai${current.attempts > 1 ? 's' : ''} et ${current.hints} indice${current.hints > 1 ? 's' : ''}.`)];
     if (current.outcome === 'given-up') result.unshift(element('span', 'Le mot mystère était…'));
     $('result').replaceChildren(...result);
-    const fragment = document.createDocumentFragment();
-    for (const neighbor of current.neighbors) {
-      const item = element('li');
-      item.append(element('b', neighbor.word), element('span', `${temperature(neighbor.temperature)} · ${neighbor.progression}/1 000`));
-      fragment.append(item);
-    }
-    $('neighbors').replaceChildren(fragment);
+    renderNeighbors('neighbors', current.neighbors);
+    renderNeighbors('semantic-neighbors', current.semanticNeighbors || []);
   } else {
-    $('neighbors').replaceChildren();
+    renderNeighbors('neighbors', []);
+    renderNeighbors('semantic-neighbors', []);
   }
   controls();
 }
@@ -256,7 +317,8 @@ async function initialize() {
   busy = true;
   if ($('game-mode')) $('game-mode').value = mode;
   if ($('mode-description')) $('mode-description').textContent = mode === 'classic' ? 'Proximité par les contextes d’usage.' :
-    'Proximité enrichie par les relations de sens.';
+    mode === 'semantic' ? 'Proximité enrichie par les relations de sens.' : 'Même mot, deux résultats. Tri et indices : Classique.';
+  renderMode();
   current = { outcome: 'playing', entries: [], attempts: 0, hints: 0, neighbors: [] };
   render({ resetScroll: true });
   controls();
@@ -264,7 +326,7 @@ async function initialize() {
   clearInputError();
   showLoading('Chargement du dictionnaire…');
   if (!worker) {
-    worker = new Worker(new URL('./worker.js?v=semantic-mode-1', import.meta.url), { type: 'module' });
+    worker = new Worker(new URL('./worker.js?v=comparison-mode-1', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }) => {
       if (data.progress) { showLoading(data.progress); return; }
       const request = pending.get(data.id);
@@ -287,7 +349,8 @@ async function initialize() {
   }
   try {
     const manifestUrl = new URL(globalThis.LEXICALIS_CONFIG?.manifestUrl || '../data/manifest.json', import.meta.url).href;
-    const result = await call('init', { manifestUrl, mode, snapshot: snapshot || saved[mode]?.game || null });
+    const result = await call('init', { manifestUrl, mode, snapshot: snapshot || saved[mode]?.game || null,
+      seedSnapshot: mode === 'comparison' ? comparisonSeed : null });
     current = result.state;
     snapshot = result.snapshot;
     $('lexique-credit').hidden = !result.credits?.lexique;
@@ -295,6 +358,8 @@ async function initialize() {
     if (spellingCredit) spellingCredit.hidden = !result.credits?.grammalecte;
     if ($('wolf-credit')) $('wolf-credit').hidden = !result.credits?.wolf;
     if ($('semantic-option')) $('semantic-option').disabled = !result.semanticAvailable;
+    if ($('comparison-option')) $('comparison-option').disabled = !result.semanticAvailable;
+    if (mode === 'comparison') comparisonSeed = null;
     ready = true;
     persist();
     render();
@@ -322,8 +387,10 @@ $('rules-button').addEventListener('click', () => $('rules-dialog').showModal())
 $('cancel-confirm').addEventListener('click', () => $('confirm-dialog').close());
 $('retry-button').addEventListener('click', () => void initialize());
 $('game-mode')?.addEventListener('change', () => {
-  if (busy || !['classic', 'semantic'].includes($('game-mode').value)) return;
-  mode = $('game-mode').value;
+  const nextMode = $('game-mode').value;
+  if (busy || !Object.hasOwn(storageKeys, nextMode)) return;
+  if (nextMode === 'comparison' && !saved.comparison?.game && snapshot) comparisonSeed = snapshot;
+  mode = nextMode;
   snapshot = null;
   $('word-input').value = '';
   void initialize();

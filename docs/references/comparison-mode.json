@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-29",
+  "classicId": "e43c03d27a94564b3a9dc812",
+  "semanticId": "9af2edde36a8979c09b91402",
+  "comparisonId": "comparison:e43c03d27a94564b3a9dc812:9af2edde36a8979c09b91402",
+  "words": 84700,
+  "mysteries": 5006,
+  "example": {
+    "target": "voiture",
+    "proposal": "automobile",
+    "relation": "synonymes",
+    "classic": {
+      "word": "automobile",
+      "temperature": 46.987290776125015,
+      "progression": 967
+    },
+    "semantic": {
+      "word": "automobile",
+      "temperature": 75.74944755543028,
+      "progression": 998
+    }
+  },
+  "rules": {
+    "sameTarget": true,
+    "singleHistory": true,
+    "listOrder": "classic",
+    "hints": "classic",
+    "firstEntryCopiesOpenGame": true,
+    "ownSave": "lexicalis.save.comparison.v1"
+  },
+  "tests": {
+    "engine": 29,
+    "python": 25,
+    "interface": 38,
+    "cache": 10,
+    "legacyUpgrade": 6,
+    "modes": {
+      "checks": 19,
+      "cases": [
+        "Ancienne sauvegarde classique reprise ; aucun complément lexical téléchargé en mode Classique",
+        "Mode Sens : score différent, indice distinct, identité et sauvegarde indépendantes ; mêmes vecteurs en mémoire",
+        "Allers-retours : essais, indices, sélection et scores de chaque mode conservés sans nouvelle requête",
+        "Actualisation : mode sélectionné et partie repris ; caches natifs des vecteurs et du complément réutilisés",
+        "Cache lexical corrompu : réparation isolée, sauvegardes et cache classique préservés",
+        "Victoire et nouvelle partie Sens : le mode Classique reste en cours avec ses essais et indices",
+        "Sélecteur utilisable sans débordement horizontal à 320, 390 et 1 440 px",
+        "Comparaison : copie de la partie ouverte, deux scores exacts sur le même mystère, sources et téléchargements préservés",
+        "Deux températures et deux progressions par mot, un seul essai ; rappel sans renumérotation ni nouvelle animation",
+        "Troisième sauvegarde et préférence reprises après bascule et actualisation, sans nouvelle requête de vecteurs ou de recette",
+        "Comparaison lisible à 320, 390 et 1 440 px : deux résultats visibles, températures négatives et mot long sans débordement",
+        "Long historique : défilement conservé, dernière ligne identique à la liste et réduction des mouvements pour les deux barres",
+        "Victoire : deux top 1 000 distincts ; nouvelle partie et retours entre modes ne remplacent aucune des deux parties sources",
+        "Complément indisponible ou corrompu : retour au Classique possible et reprise Sens après correction",
+        "Premier accès depuis une partie Sens terminée : mystère, propositions et fin de partie copiés pour consulter les deux classements",
+        "Erreur au premier chargement Comparaison : source intacte, copie conservée pour Réessayer, aucune partie créée à tort",
+        "Stockage local refusé : les deux parties restent jouables et séparées en mémoire pendant la session",
+        "Stockage refusé : la troisième partie et ses résultats doubles restent indépendants en mémoire",
+        "Ancien HTML conservé en cache : le nouveau code permet encore de reprendre le Classique"
+      ],
+      "fixtureOnly": true,
+      "realWorkerAndIndexedDB": true
+    }
+  },
+  "realModes": {
+    "classicId": "e43c03d27a94564b3a9dc812",
+    "semanticId": "9af2edde36a8979c09b91402",
+    "words": 84700,
+    "mysteries": 5006,
+    "additionalRuntimeBytes": 1238212,
+    "results": [
+      {
+        "device": "desktop",
+        "coldClassicMs": 3938,
+        "firstSemanticMs": 842,
+        "warmSemanticMs": 1387,
+        "requestCounts": {
+          "core": 3,
+          "lexical": 1,
+          "manifests": 3
+        },
+        "firstComparisonMs": 834,
+        "warmComparisonMs": 1442,
+        "comparisonScoresAndRanksMatch": true,
+        "comparisonWon": true,
+        "comparisonBothTop1000": true,
+        "threeSeparateSaves": true,
+        "nodeScoresMatch": true,
+        "classicSaveUnchanged": true,
+        "semanticWon": true,
+        "cacheReloadDataFetches": 0
+      },
+      {
+        "device": "mobile-emulated",
+        "coldClassicMs": 2652,
+        "firstSemanticMs": 885,
+        "warmSemanticMs": 1519,
+        "requestCounts": {
+          "core": 3,
+          "lexical": 1,
+          "manifests": 3
+        },
+        "firstComparisonMs": 864,
+        "warmComparisonMs": 2071,
+        "comparisonScoresAndRanksMatch": true,
+        "comparisonWon": true,
+        "comparisonBothTop1000": true,
+        "threeSeparateSaves": true,
+        "nodeScoresMatch": true,
+        "classicSaveUnchanged": true,
+        "semanticWon": true,
+        "cacheReloadDataFetches": 0
+      }
+    ],
+    "limitation": "Serveur local cloud ; mobile émulé avec CPU ×4, aucun appareil physique ni débit Internet mesuré."
+  },
+  "release": {
+    "archiveIntegrity": true,
+    "allInventoryHashesValid": true,
+    "projectSubpath": "/Lexicalis/",
+    "realDataDesktopAndMobile": true,
+    "separateOriginIframe": true,
+    "parentStylesIsolated": true,
+    "iframeGuessAccepted": true,
+    "iframeCrossSite": true,
+    "iframeCacheReload": true,
+    "iframeDataFetchesOnReload": 0,
+    "iframeManifestRechecked": true,
+    "iframeBothModes": true,
+    "iframeModesShareVectors": true,
+    "iframeIndependentSaves": true,
+    "iframeComparisonMode": true,
+    "iframeComparisonCopiesCurrentGame": true,
+    "iframeThreeSeparateSaves": true,
+    "horizontalOverflow": false,
+    "fullViewportIframe": true,
+    "themeColumnEscaped": true,
+    "compactHeaderAndRequestedRemovals": true,
+    "limit": "Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement."
+  },
+  "releaseInventory": {
+    "files": 27,
+    "totalBytes": 182458455
+  },
+  "limitations": [
+    "Serveur local cloud et Chromium ; Pixel 7 émulé avec CPU ×4, aucun appareil physique ni débit Internet mesuré.",
+    "Le classement Sens conserve la couverture et les limites du modèle expérimental déjà publié."
+  ]
+}

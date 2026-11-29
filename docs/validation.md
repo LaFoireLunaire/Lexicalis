@@ -129,6 +129,14 @@ Sur les vraies données, ordinateur et mobile émulé reproduisent les scores du
 
 Les 21 paires comparatives montrent des améliorations sur certains synonymes et des limites persistantes : « voiture / automobile » passe de 46,99 à 75,75, « chien / animal » passe de 50,08 à 48,22 et « chaud / froid » reste à 75,98. Cet échantillon descriptif ne prouve pas une meilleure qualité globale et ne constitue pas une nouvelle référence Cémantix.
 
+## Mode Comparaison — 29 novembre 2026
+
+Le troisième mode affiche les températures et progressions des deux modèles pour le même mystère et un seul historique. Son premier accès copie la partie ouverte sans modifier la source ; il conserve ensuite sa propre sauvegarde. Les données Classique `e43c03d27a94564b3a9dc812` et Sens `9af2edde36a8979c09b91402` restent inchangées. Aucun nouveau vecteur ni complément n’est nécessaire. Voir le [fonctionnement](mode-comparaison.md) et le [rapport de validation](references/comparison-mode.json).
+
+Les **29 tests du moteur**, **25 tests Python**, **38 contrôles d’interface**, **10 contrôles du cache**, **6 scénarios de migration** et **19 parcours dédiés aux modes** passent. Les nouveaux contrôles couvrent la copie depuis Classique ou Sens, les états terminés, les doublons, les indices communs, les trois sauvegardes, le chargement défaillant avec copie conservée pour Réessayer, la réduction des mouvements, le défilement sur un long historique, les températures négatives et les largeurs de 320 à 1 440 px.
+
+Les parcours sur les vrais assets, sur ordinateur et mobile émulé, retrouvent les deux températures et rangs du moteur Node pour la même proposition. Ils reprennent le troisième mode après actualisation et gagnent sans modifier les sources, puis consultent ses deux listes de 1 000 voisins. Les bascules et actualisations n’ajoutent aucune requête de vecteurs ni de recette lorsque les caches sont disponibles. Le paquet complet, son inventaire et ses empreintes passent ; l’iframe sur un autre site local confirme les mêmes résultats et les trois sauvegardes indépendantes.
+
 ## Vérifications hors des parcours automatisés
 
 - Un **appareil Android physique**, son clavier, la mémoire disponible, le débit réel et la fluidité.

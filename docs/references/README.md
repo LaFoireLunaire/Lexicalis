@@ -1,5 +1,7 @@
 # Références Cémantix fournies par le propriétaire
 
+`comparison-mode.json` conserve la validation du troisième mode Comparaison : scores et rangs des deux modèles sur la même cible, copie initiale sans modifier les parties sources, sauvegardes et cache, affichage mobile et iframe. Aucun modèle ni vocabulaire supplémentaire n’est créé. Voir le [fonctionnement du mode Comparaison](../mode-comparaison.md).
+
 `semantic-mode.json` décrit le prototype Sens du 29 novembre 2026, ses 21 paires choisies avant calcul, ses premiers voisins, sa couverture, les contrôles des deux sauvegardes et les mesures réelles locales. Il compare deux variantes de Lexicalis ; ce n’est pas une nouvelle référence Cémantix ni un benchmark humain de qualité sémantique. Voir la [méthode et les limites](../mode-sens.md).
 
 `cemantix-virtuel.csv` transcrit les **39 lignes entièrement visibles** d’une capture de partie terminée fournie dans la conversation le 26 novembre 2026. Le mot trouvé est **virtuel**. La date de l’édition de Cémantix n’est pas confirmée par la capture du jeu.

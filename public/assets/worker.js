@@ -1,5 +1,6 @@
-import { Game } from './engine.js?v=semantic-mode-1';
-import { loadDataset, loadSemanticDataset } from './data.js?v=semantic-mode-1';
+import { Game } from './engine.js?v=comparison-mode-1';
+import { ComparisonGame } from './comparison.js?v=comparison-mode-1';
+import { loadDataset, loadSemanticDataset } from './data.js?v=comparison-mode-1';
 
 let game;
 let dataset;
@@ -9,18 +10,20 @@ self.onmessage = async ({ data: message }) => {
   try {
     let result;
     if (action === 'init') {
+      const mode = payload.mode || 'classic';
+      if (!['classic', 'semantic', 'comparison'].includes(mode)) throw new Error('Mode de jeu inconnu.');
       const progress = text => self.postMessage({ progress: text });
-      const needsLegacy = payload.mode !== 'semantic' && payload.snapshot && dataset &&
+      const needsLegacy = mode === 'classic' && payload.snapshot && dataset &&
         payload.snapshot.dataId !== dataset.id && payload.snapshot.spaceId !== dataset.spaceId && !dataset.legacyVocabulary;
       if (!dataset || dataset.manifestUrl !== payload.manifestUrl || needsLegacy) {
-        dataset = await loadDataset(payload.manifestUrl, progress, payload.mode === 'semantic' ? null : payload.snapshot?.dataId);
+        dataset = await loadDataset(payload.manifestUrl, progress, mode === 'classic' ? payload.snapshot?.dataId : null);
         semanticDataset = null;
       }
-      if (payload.mode && !['classic', 'semantic'].includes(payload.mode)) throw new Error('Mode de jeu inconnu.');
-      if (payload.mode === 'semantic' && !semanticDataset) semanticDataset = await loadSemanticDataset(dataset, progress);
-      const selected = payload.mode === 'semantic' ? semanticDataset : dataset;
-      game = new Game(selected);
-      result = { ...game.start(payload.snapshot), credits: selected.credits, semanticAvailable: Boolean(dataset.semanticConfig) };
+      if (mode !== 'classic' && !semanticDataset) semanticDataset = await loadSemanticDataset(dataset, progress);
+      const selected = mode !== 'classic' ? semanticDataset : dataset;
+      game = mode === 'comparison' ? new ComparisonGame(dataset, semanticDataset) : new Game(selected);
+      result = { ...game.start(payload.snapshot, payload.seedSnapshot), credits: selected.credits,
+        semanticAvailable: Boolean(dataset.semanticConfig) };
     } else {
       if (!game) throw new Error('Le dictionnaire est en cours de chargement.');
       switch (action) {
