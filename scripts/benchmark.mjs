@@ -16,8 +16,9 @@ async function asset(key) {
 }
 const [vocabulary, targetsBuffer, vectorBuffer] = await Promise.all(['vocabulary', 'targets', 'vectors'].map(asset));
 const words = JSON.parse(vocabulary), targets = JSON.parse(targetsBuffer);
+const ranking = manifest.files.ranking ? JSON.parse(await asset('ranking')) : null;
 const vectorArray = new Float32Array(vectorBuffer.buffer, vectorBuffer.byteOffset, vectorBuffer.length / 4);
-const game = new Game({ id: manifest.id, words, targets, vectors: vectorArray, dimensions: manifest.dimensions });
+const game = new Game({ id: manifest.id, words, targets, ranking, vectors: vectorArray, dimensions: manifest.dimensions });
 const loaded = performance.now();
 game.start();
 const scored = performance.now();

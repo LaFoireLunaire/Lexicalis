@@ -17,13 +17,16 @@ for (let i = 0; i < count; i++) {
   vectors.writeFloatLE(Math.cos(angle), i * dimensions * 4);
   vectors.writeFloatLE(Math.sin(angle), i * dimensions * 4 + 4);
 }
-const buffers = { vocabulary: Buffer.from(JSON.stringify(words)), targets: Buffer.from('[0]'), vectors };
+const buffers = { vocabulary: Buffer.from(JSON.stringify(words)), targets: Buffer.from('[0]'), vectors,
+  ranking: Buffer.from(JSON.stringify(Array.from({ length: count - 1 }, (_, i) => i === 0 ? 0 : i + 1))) };
+const assetCount = Object.keys(buffers).length;
 let dataId = 'CACHE-TEST-FIXTURE-v1';
 let badNetwork = false;
 let workerPolicy = 'normal';
 const requests = { manifests: 0, assets: 0 };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const manifest = () => ({ schemaVersion: 1, id: dataId, dimensions, count, targetCount: 1,
+  rankedCount: JSON.parse(buffers.ranking).length,
   dtype: 'float32-le', normalized: true,
   files: Object.fromEntries(Object.entries(buffers).map(([name, bytes]) => [name,
     { url: name, bytes: bytes.length, sha256: digest(bytes) }])) });
@@ -119,13 +122,14 @@ async function storage(page, mutation = null) {
 try {
   const main = await context();
   await ready(main.page);
-  assert.equal(requests.assets, 3);
-  assert.equal((await storage(main.page)).validationVersion, 1);
+  assert.equal(requests.assets, assetCount);
+  assert.equal((await storage(main.page)).validationVersion, 2);
   await main.page.locator('#word-input').fill('astre');
   await main.page.locator('#guess-button').click();
   await main.page.locator('#last-guess-row tr').waitFor();
   const firstScore = await main.page.locator('#last-guess-temperature').innerText();
-  cases.push('Premier chargement : trois ressources téléchargées et cache validé écrit');
+  assert.equal(await main.page.locator('#last-guess-progression').innerText(), '—');
+  cases.push('Premier chargement : quatre ressources téléchargées, classement séparé et cache validé écrit');
 
   const beforeWarm = { ...requests };
   badNetwork = true;
@@ -173,10 +177,20 @@ try {
   badNetwork = false;
   cases.push('Retrait des modes : anciennes préférences, sauvegardes et recette supprimées ; HTML ancien nettoyé, partie et cache Classique conservés sans téléchargement');
 
+  // A rank-only update must invalidate the cached pool even if id and vectors
+  // stay identical. The compatible saved guess receives its recalculated rank.
+  buffers.ranking = Buffer.from(JSON.stringify(Array.from({ length: count }, (_, i) => i)));
+  const beforeRanking = requests.assets;
+  await ready(main.page, true);
+  assert.equal(requests.assets, beforeRanking + assetCount);
+  assert.equal(await main.page.locator('#last-guess-progression .progress-count').innerText(), '999');
+  assert.equal(await main.page.locator('#last-guess-temperature').innerText(), firstScore);
+  cases.push('Classement modifié seul : empreinte invalidée, progression recalculée et température conservée');
+
   await storage(main.page, 'corrupt');
   const beforeRepair = requests.assets;
   await ready(main.page, true);
-  assert.equal(requests.assets, beforeRepair + 3);
+  assert.equal(requests.assets, beforeRepair + assetCount);
   const repaired = requests.assets;
   await ready(main.page, true);
   assert.equal(requests.assets, repaired);
@@ -187,7 +201,7 @@ try {
   buffers.vectors.writeFloatLE(Math.sqrt(0.75), dimensions * 4 + 4);
   const beforeVersion = requests.assets;
   await ready(main.page, true);
-  assert.equal(requests.assets, beforeVersion + 3);
+  assert.equal(requests.assets, beforeVersion + assetCount);
   assert.equal(await main.page.locator('#attempts').innerText(), '0');
   await main.page.locator('#word-input').fill('astre');
   await main.page.locator('#guess-button').click();
@@ -199,15 +213,15 @@ try {
   buffers.vectors.writeFloatLE(1, dimensions * 4 + 4);
   const beforeNewHash = requests.assets;
   await ready(main.page, true);
-  assert.equal(requests.assets, beforeNewHash + 3);
+  assert.equal(requests.assets, beforeNewHash + assetCount);
   assert.equal(await main.page.locator('#last-guess-temperature').innerText(), '0,00 °C');
   cases.push('Empreinte modifiée avec même identifiant : aucune réutilisation de données périmées');
 
   await storage(main.page, 'obsolete-validator');
   const beforeValidator = requests.assets;
   await ready(main.page, true);
-  assert.equal(requests.assets, beforeValidator + 3);
-  assert.equal((await storage(main.page)).validationVersion, 1);
+  assert.equal(requests.assets, beforeValidator + assetCount);
+  assert.equal((await storage(main.page)).validationVersion, 2);
   cases.push('Version de validation obsolète : nouvelle validation complète');
   await main.context.close();
 
@@ -217,7 +231,7 @@ try {
     const before = requests.assets;
     await ready(restricted.page);
     await ready(restricted.page, true);
-    assert.equal(requests.assets, before + 6);
+    assert.equal(requests.assets, before + 2 * assetCount);
     if (policy === 'quota') assert.equal(await storage(restricted.page), null);
     cases.push(policy === 'denied' ? 'IndexedDB refusé dans le Worker : deux chargements réseau jouables' : 'Quota insuffisant : écriture refusée, jeu utilisable et aucune entrée partielle');
     await restricted.context.close();
@@ -233,7 +247,7 @@ try {
   badNetwork = false;
   await invalid.page.locator('#retry-button').click();
   await invalid.page.locator('#word-input:enabled').waitFor();
-  assert.equal((await storage(invalid.page)).validationVersion, 1);
+  assert.equal((await storage(invalid.page)).validationVersion, 2);
   cases.push('Réseau corrompu : jeu bloqué, cache vide, reprise après ressource corrigée');
   await invalid.context.close();
 
@@ -245,6 +259,17 @@ try {
   assert.equal(await storage(nonUnit.page), null);
   await nonUnit.context.close();
   cases.push('Vecteur non normalisé avec SHA-256 valide : refusé avant toute mise en cache');
+  buffers.vectors.writeFloatLE(0, dimensions * 4);
+  buffers.vectors.writeFloatLE(1, dimensions * 4 + 4);
+  for (const invalidRanking of [[0, 0], [1, 2], [0, count], [0, 1.5]]) {
+    buffers.ranking = Buffer.from(JSON.stringify(invalidRanking));
+    const invalid = await context();
+    await invalid.page.goto(url);
+    await invalid.page.locator('#retry-button').waitFor();
+    assert.equal(await storage(invalid.page), null);
+    await invalid.context.close();
+  }
+  cases.push('Classement avec SHA-256 valide mais doublons, cible absente ou indices invalides : refusé sans cache');
   assert.deepEqual(errors, []);
   const report = { checks: cases.length, cases, fixtureOnly: true, httpCache: 'no-store',
     indexedDB: 'natif', execution: 'Dedicated Web Workers Chromium', browser: await browser.version() };

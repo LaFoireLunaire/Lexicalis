@@ -14,11 +14,15 @@ export function randomIndex(length, draw = () => crypto.getRandomValues(new Uint
 export class GameError extends Error {}
 
 export class Game {
-  constructor({ id, words, vectors, dimensions, targets, spaceId = null, legacyVocabulary = null }, draw) {
+  constructor({ id, words, vectors, dimensions, targets, ranking = null, spaceId = null, legacyVocabulary = null }, draw) {
+    const ranked = Array.isArray(ranking) ? new Set(ranking) : null;
     if (!id || !Number.isInteger(dimensions) || dimensions < 1 || !Array.isArray(words) || words.length < 2 ||
         !(vectors instanceof Float32Array) || vectors.length !== words.length * dimensions ||
         !Array.isArray(targets) || !targets.length || new Set(words).size !== words.length ||
-        targets.some(i => !Number.isInteger(i) || i < 0 || i >= words.length)) {
+        targets.some(i => !Number.isInteger(i) || i < 0 || i >= words.length) ||
+        (ranking !== null && (!ranked || !ranking.length || ranked.size !== ranking.length ||
+          ranking.some(i => !Number.isInteger(i) || i < 0 || i >= words.length) ||
+          targets.some(i => !ranked.has(i))))) {
       throw new Error('Données de jeu incompatibles.');
     }
     this.id = id;
@@ -28,6 +32,7 @@ export class Game {
     this.vectors = vectors;
     this.dimensions = dimensions;
     this.targets = [...new Set(targets)];
+    this.ranking = ranking === null ? Array.from(words, (_, i) => i) : [...ranking];
     this.lookup = new Map(words.map((word, i) => [word, i]));
     this.draw = draw;
   }
@@ -49,7 +54,9 @@ export class Game {
     }
     this.scores[this.target] = 100;
     // The ordered vocabulary index is the tie breaker; never round scores here.
-    const order = Array.from(this.words, (_, i) => i);
+    // A compatible saved game can finish with an older mystery outside the new
+    // draw/ranking pools. Always reserve its own rank without drawing it again.
+    const order = this.ranking.includes(this.target) ? [...this.ranking] : [this.target, ...this.ranking];
     order.sort((a, b) => this.scores[b] - this.scores[a] ||
       (a === this.target ? -1 : b === this.target ? 1 : a - b));
     this.nearest = order.slice(0, Math.min(1000, order.length));
@@ -79,13 +86,15 @@ export class Game {
     } else return snapshot;
     if (typeof targetWord !== 'string' || !this.lookup.has(targetWord) ||
         words.some(word => typeof word !== 'string' || !this.lookup.has(word))) return snapshot;
-    return { ...snapshot, dataId: this.id, target: this.lookup.get(targetWord),
+    return { ...snapshot, dataId: this.id, spaceId: this.spaceId, target: this.lookup.get(targetWord),
       entries: snapshot.entries.map((entry, i) => ({ index: this.lookup.get(words[i]), kind: entry.kind })) };
   }
 
   validSnapshot(snapshot) {
     if (!snapshot || snapshot.schemaVersion !== 1 || snapshot.dataId !== this.id ||
-        !this.targets.includes(snapshot.target) || !Array.isArray(snapshot.entries) ||
+        !Number.isInteger(snapshot.target) || snapshot.target < 0 || snapshot.target >= this.words.length ||
+        (!this.targets.includes(snapshot.target) && !(this.spaceId && snapshot.spaceId === this.spaceId &&
+          snapshot.targetWord === this.words[snapshot.target])) || !Array.isArray(snapshot.entries) ||
         (snapshot.targetWord !== undefined && snapshot.targetWord !== this.words[snapshot.target]) ||
         !['playing', 'won', 'given-up'].includes(snapshot.outcome) ||
         snapshot.entries.length > this.words.length) return false;

@@ -54,7 +54,7 @@ try {
     await page.locator('#word-input:enabled').waitFor({ timeout: 180000 });
     const loadMs = performance.now() - started;
     const dataFetchesFirstLoad = requests.assets;
-    assert.equal(dataFetchesFirstLoad, 3);
+    assert.equal(dataFetchesFirstLoad, manifest.files.ranking ? 4 : 3);
     assert.equal(await page.locator('#attempts').innerText(), '0');
     const sample = ['ordinateur', 'avatar', 'univers', 'jeu'].filter(word => words.includes(word) && word !== answer);
     let lastGuessMs;

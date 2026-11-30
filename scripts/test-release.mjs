@@ -106,7 +106,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await page.goto(`http://localhost:${blogServer.address().port}/`);
   const frame = page.frameLocator('iframe');
   await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
-  assert.equal(requests.assets, 3);
+  assert.equal(requests.assets, dataManifest.files.ranking ? 4 : 3);
   assert.equal(await frame.locator('#guesses-table').evaluate(node => getComputedStyle(node).display), 'table');
   assert.equal(await frame.locator('.mode-picker, #game-mode, #wolf-credit, #semantic-neighbors-panel').count(), 0);
   assert.ok(await frame.locator('html').evaluate(() => document.documentElement.scrollWidth <= innerWidth));

@@ -29,6 +29,21 @@ SPELLING_SOURCE = {
         'notice': {'remote': 'license', 'sha256': '0c785aebc7aae8aa00b8163e9b3219a8785a9900b71e85475204e48a5651ced4'},
     },
 }
+MORPHOLOGY_DIRECTORY = 'morphalou-3.1'
+MORPHOLOGY_REVISION = 'd60ff950b8129b3f17c6bfc054d6d8a3b4c030ce'
+MORPHOLOGY_ROOT = f'https://raw.githubusercontent.com/GuillaumePressiat/lemmatisr/{MORPHOLOGY_REVISION}/inst/'
+MORPHOLOGY_SOURCE = {
+    'name': 'Morphalou', 'version': '3.1', 'author': 'ATILF — CNRS et Université de Lorraine',
+    'url': 'https://hdl.handle.net/11403/morphalou/v3.1', 'license': 'LGPL-LR',
+    'revision': MORPHOLOGY_REVISION,
+    'repository': f'https://github.com/GuillaumePressiat/lemmatisr/tree/{MORPHOLOGY_REVISION}',
+    'transformation': 'CSV remis en forme par Guillaume Pressiat ; lemmes et flexions distingués, graphies conservées.',
+    'files': {
+        'source': {'remote': 'tidy_morphalou3.1.csv.gz', 'sha256': '0fad4fb3ad0418d60f94787251692144ebd6071f5032ee98bde72636e445da6e'},
+        'license': {'remote': 'licenceLGPLLR.txt', 'sha256': '301c33ad62b3a431975ecb325c3855b95a7c8bf6f2df9a7a4d479146c904193c'},
+        'notice': {'remote': 'LISEZ-MOI.html', 'sha256': '0c06f2a0c4f0fc7e2b9d4e2b0558d8d75735f1a59c315745e7dd46c6213c2853'},
+    },
+}
 
 
 def digest(path, algorithm='sha256'):
@@ -80,7 +95,7 @@ def download(url, destination, expected_checksum, authority, *, algorithm='md5',
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, default=Path('.cache/sources'))
-    parser.add_argument('--only', choices=['model', 'lexique', 'spelling', 'all'], default='all')
+    parser.add_argument('--only', choices=['model', 'lexique', 'spelling', 'morphology', 'all'], default='all')
     args = parser.parse_args()
     if args.only in ('all', 'model'):
         checksums = fetch_text(MODEL_CHECKSUMS)
@@ -97,6 +112,10 @@ def main():
             name = 'NOTICE.txt' if kind == 'notice' else f'fr.{kind}'
             download(SPELLING_ROOT + record['remote'], args.directory / SPELLING_DIRECTORY / name,
                      record['sha256'], SPELLING_SOURCE['repository'], algorithm='sha256', revision=SPELLING_REVISION)
+    if args.only in ('all', 'morphology'):
+        for record in MORPHOLOGY_SOURCE['files'].values():
+            download(MORPHOLOGY_ROOT + record['remote'], args.directory / MORPHOLOGY_DIRECTORY / record['remote'],
+                     record['sha256'], MORPHOLOGY_SOURCE['repository'], algorithm='sha256', revision=MORPHOLOGY_REVISION)
 
 
 if __name__ == '__main__':

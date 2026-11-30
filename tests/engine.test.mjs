@@ -235,3 +235,42 @@ test('new game clears state and hints', () => {
   assert.equal(fresh.state.answer, null);
   assert.equal(fresh.state.lastSequence, null);
 });
+
+test('accepted variants keep their temperatures but never occupy ranking or hint slots', () => {
+  const data = dataset(1005);
+  data.words[1] = 'étoiles';
+  data.ranking = Array.from({ length: 1004 }, (_, i) => i === 0 ? 0 : i + 1);
+  const game = started(data);
+  const variant = game.guess('étoiles').state.entries[0];
+  assert.ok(variant.temperature > 99);
+  assert.equal(variant.progression, null);
+  assert.equal(game.ranks[2], 999);
+  assert.ok(!game.nearest.includes(1));
+  for (let i = 0; i < 10; i++) {
+    assert.notEqual(game.hint().state.entries.at(-1).word, 'étoiles');
+  }
+  const restored = new Game(data).start(game.result().snapshot);
+  assert.ok(restored.restored);
+  assert.deepEqual(restored.state.entries[0], variant);
+});
+
+test('a compatible saved verb can finish even when future draws allow only nouns and adjectives', () => {
+  const data = { ...dataset(), spaceId: 'a'.repeat(24) };
+  data.words[1] = 'courir'; data.targets = [1];
+  const previous = started(data).guess('lune');
+  const next = { ...data, id: 'canonical', targets: [0], ranking: [0, 2, 3, 4] };
+  const game = new Game(next);
+  const restored = game.start(previous.snapshot);
+  assert.ok(restored.restored);
+  assert.equal(restored.state.attempts, 1);
+  assert.equal(game.wordInfo(1).progression, 1000);
+  assert.equal(game.guess('courir').state.outcome, 'won');
+  game.start();
+  assert.equal(game.target, 0);
+});
+
+test('invalid ranking pools and draw targets outside the pool are rejected', () => {
+  for (const ranking of [[], [0, 0], [0, -1], [0, 1005], [0, 0.5], [1, 2], {}]) {
+    assert.throws(() => new Game({ ...dataset(), ranking }), /incompatibles/);
+  }
+});

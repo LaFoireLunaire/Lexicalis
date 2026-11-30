@@ -22,6 +22,8 @@ def compare(manifest_path, reference_path, tolerance=0.011):
             raise ValueError('Intégrité des données exportées incorrecte.')
     words = json.loads((root / manifest['files']['vocabulary']['url']).read_text('utf-8'))
     lookup = {word: i for i, word in enumerate(words)}
+    ranking = (json.loads((root / manifest['files']['ranking']['url']).read_text('utf-8'))
+               if 'ranking' in manifest['files'] else list(range(len(words))))
     matrix = np.fromfile(root / manifest['files']['vectors']['url'], dtype='<f4').reshape(len(words), manifest['dimensions'])
     matrix = matrix.astype(np.float64)
     checks, failures = 0, []
@@ -44,7 +46,8 @@ def compare(manifest_path, reference_path, tolerance=0.011):
             if ti not in scores_by_target:
                 scores = np.clip(matrix @ matrix[ti] * 100, -100, 100)
                 scores[ti] = 100
-                order = sorted(range(len(words)), key=lambda i: (-scores[i], i != ti, i))[:1000]
+                pool = ranking if ti in ranking else [ti, *ranking]
+                order = sorted(pool, key=lambda i: (-scores[i], i != ti, i))[:1000]
                 ranks = {index: 1000 - position for position, index in enumerate(order)}
                 scores_by_target[ti] = scores, ranks
             scores, ranks = scores_by_target[ti]

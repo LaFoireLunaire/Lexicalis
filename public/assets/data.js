@@ -1,7 +1,7 @@
 import { openDatasetCache, readDatasetCache, writeDatasetCache, deleteDatasetCache } from './cache.js';
 
 // Increase this if the rules for accepting normalized datasets change.
-const VALIDATION_VERSION = 1;
+const VALIDATION_VERSION = 2;
 const ASSETS = ['vocabulary', 'targets', 'vectors'];
 
 function expect(condition, message = 'Données de jeu incompatibles ou endommagées.') {
@@ -37,11 +37,19 @@ function decodeDataset(manifest, buffers, checkNorms) {
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const words = JSON.parse(decoder.decode(wordBuffer));
   const targets = JSON.parse(decoder.decode(targetBuffer));
+  const ranking = manifest.files.ranking ? JSON.parse(decoder.decode(buffers[3])) : null;
   expect(Array.isArray(words) && words.length === manifest.count &&
     words.every(word => typeof word === 'string' && word && word === word.normalize('NFC').toLocaleLowerCase('fr')) &&
     new Set(words).size === words.length && Array.isArray(targets) && targets.length === manifest.targetCount &&
     targets.length >= 1 && new Set(targets).size === targets.length &&
     targets.every(index => Number.isInteger(index) && index >= 0 && index < words.length));
+  if (manifest.files.ranking) {
+    expect(Array.isArray(ranking) && ranking.length === manifest.rankedCount && ranking.length >= 1 &&
+      new Set(ranking).size === ranking.length &&
+      ranking.every(index => Number.isInteger(index) && index >= 0 && index < words.length));
+    const ranked = new Set(ranking);
+    expect(targets.every(index => ranked.has(index)));
+  }
   expect(vectorBuffer.byteLength === words.length * manifest.dimensions * 4);
   const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
   let vectors;
@@ -63,8 +71,9 @@ function decodeDataset(manifest, buffers, checkNorms) {
     }
   }
   expect(manifest.spaceId === undefined || /^[a-f0-9]{24}$/.test(manifest.spaceId));
-  return { id: manifest.id, spaceId: manifest.spaceId || null, dimensions: manifest.dimensions, words, vectors, targets,
-    credits: { lexique: Boolean(manifest.lexique), grammalecte: Boolean(manifest.orthographicDictionary) } };
+  return { id: manifest.id, spaceId: manifest.spaceId || null, dimensions: manifest.dimensions, words, vectors, targets, ranking,
+    credits: { lexique: Boolean(manifest.lexique), grammalecte: Boolean(manifest.orthographicDictionary),
+      morphalou: Boolean(manifest.morphology) } };
 }
 
 async function attachLegacyVocabulary(dataset, manifest, source, previousDataId, signal, progress) {
@@ -98,9 +107,12 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
       Number.isInteger(manifest.count) && manifest.count >= 1000 &&
       Number.isInteger(manifest.dimensions) && manifest.dimensions === 500 &&
       manifest.normalized === true && manifest.dtype === 'float32-le');
-    const records = ASSETS.map(name => assetRecord(manifest.files?.[name]));
+    expect(manifest.files?.ranking ? Number.isInteger(manifest.rankedCount) && manifest.rankedCount >= 1 &&
+      manifest.rankedCount <= manifest.count : manifest.rankedCount === undefined);
+    const names = manifest.files?.ranking ? [...ASSETS, 'ranking'] : ASSETS;
+    const records = names.map(name => assetRecord(manifest.files?.[name]));
     const fingerprint = JSON.stringify([VALIDATION_VERSION, 'blob-v1', manifest.schemaVersion, manifest.id, manifest.spaceId || null,
-      manifest.count, manifest.targetCount, manifest.dimensions, manifest.dtype, manifest.normalized,
+      manifest.count, manifest.targetCount, manifest.rankedCount ?? null, manifest.dimensions, manifest.dtype, manifest.normalized,
       ...records.map(record => [new URL(record.url, source).href, record.sha256, record.bytes])]);
     cache = await openDatasetCache();
     // Remove the retired optional recipe without invalidating the vector cache.
@@ -110,7 +122,7 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
       let dataset;
       try {
         progress('Lecture de l’espace des mots enregistré…');
-        expect(Array.isArray(cached.blobs) && cached.blobs.length === ASSETS.length &&
+        expect(Array.isArray(cached.blobs) && cached.blobs.length === names.length &&
           cached.blobs.every((blob, i) => blob instanceof Blob && blob.size === records[i].bytes));
         const buffers = await Promise.all(cached.blobs.map(blob => blob.arrayBuffer()));
         // Integrity is checked even on local copies. Identical bytes were fully normalized

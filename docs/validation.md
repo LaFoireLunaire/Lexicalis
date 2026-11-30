@@ -1,5 +1,8 @@
 # Validation — données réelles et parcours du jeu
 
+> État courant : le filtre lexical du 30 novembre 2026 est décrit dans [filtre-lexical.md](filtre-lexical.md), avec son [rapport](references/canonical-filter.json). Les sections précédentes ci-dessous conservent les mesures et comportements historiques de leurs versions.
+
+
 ## État initial — 26 novembre 2026
 
 Le jeu est opérationnel dans l’environnement cloud avec le **modèle original demandé**, sans substitution, réduction de dimensions ou quantification :
@@ -131,3 +134,13 @@ Les **18 tests du moteur**, **22 tests Python**, **38 contrôles d’interface**
 - Une validation de fidélité sur d’autres parties terminées et une révision/enrichissement du vocabulaire pour réduire les exclusions lexicales. Ne pas assimiler l’accord de 39 températures à une identité globale des classements.
 
 La chaîne de préparation documentée reconstruit les données du seul mode Classique. Les originaux et exports restent ignorés par Git et sont réutilisés ou régénérés dans une nouvelle tâche.
+
+## Filtre des formes de référence — 30 novembre 2026
+
+Le [rapport du filtre](references/canonical-filter.json) décrit l’export `729e14c930c1f43a0834957a` : **93 608 propositions**, **60 147 mots admissibles au classement** et **9 526 mystères**. Les 84 700 anciennes propositions et tous leurs vecteurs sont conservés bit pour bit. La sélection des futurs mystères est limitée aux noms singuliers et adjectifs masculins singuliers, avec un seuil de fréquence combinant films et livres.
+
+Le top « frappe » partage 956 mots avec les 1 000 fournis, contre 875 auparavant. Sur une population constante de 1 000 références, l’écart absolu moyen de progression (absence comptée à 0) passe de 56,765 à 23,515. Les 39 températures « virtuel » restent identiques au centième ; l’écart moyen de progression hors réponse passe de 70,816 à 38,974. Aucun filtre officiel ni identité globale du modèle n’est revendiqué.
+
+Validation : 21 tests moteur JavaScript, 24 tests Python, 38 contrôles navigateur sur fixtures, 13 contrôles de cache/intégrité et 6 scénarios de migration. Les vraies données ont été testées sur ordinateur et mobile émulé, puis dans le paquet extrait sous `/Lexicalis/` et une iframe d’origine distincte. Une ancienne partie réelle de format classique avec la réponse « courir », maintenant retirée des nouveaux tirages, est reprise avec son essai, gagnée et restaurée après rechargement. Les crédits Morphalou sont affichés.
+
+L’archive, ses CRC, ses SHA-256 et l’inventaire ont été vérifiés. Le paquet fait 204 481 600 octets, dont 187 216 000 octets de vecteurs. Le Worker ne télécharge que les quatre ressources de jeu, sans le CSV source Morphalou ; il ne redemande aucune de ces ressources après actualisation avec un cache valide. L’émulation mobile et l’iframe locale ne constituent pas un test sur un appareil Android physique ni une mesure du débit Internet du joueur.

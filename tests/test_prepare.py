@@ -1,5 +1,6 @@
 """Synthetic vectors are test fixtures only; never shipped as game data."""
 import gzip
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -10,11 +11,12 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from prepare_data import export, word2vec_rows, read_lexique
+from prepare_data import export, word2vec_rows, read_lexique, read_canonical_lexique
 from download_data import download, digest
 from lexical_filter import FrenchLexicon
 from compare_temperatures import compare
 from compare_source_model import compare_source
+from morphology import Morphology
 
 
 class PreparationTests(unittest.TestCase):
@@ -209,6 +211,73 @@ class PreparationTests(unittest.TestCase):
                 download('https://example.test/model', self.root / 'bad.bin', '0' * 32, 'https://example.test/sums')
         self.assertFalse((self.root / 'bad.bin').exists())
         self.assertFalse((self.root / 'bad.bin.part').exists())
+
+    def test_canonical_mysteries_require_number_gender_and_book_or_film_frequency(self):
+        path = self.root / 'canonical.tsv'
+        path.write_text('ortho\tlemme\tcgram\tgenre\tnombre\tfreqlemfilms2\tfreqlemlivres\n'
+                        'frappe\tfrappe\tNOM\tf\ts\t10\t10\n'
+                        'virtuel\tvirtuel\tADJ\tm\ts\t2.78\t2.16\n'
+                        'livre\tlivre\tNOM\tm\ts\t0.1\t3\n'
+                        'gens\tgens\tNOM\tm\tp\t100\t100\n'
+                        'femme\tfemme\tNOM\tf\ts\t100\t100\n'
+                        'féminine\tféminine\tADJ\tf\ts\t100\t100\n'
+                        'courir\tcourir\tVER\t\t\t100\t100\n'
+                        'jamais\tjamais\tADV\t\t\t100\t100\n'
+                        'rares\trare\tADJ\t\tp\t0.1\t0.1\n')
+        lemmas, targets = read_canonical_lexique(path, 2)
+        self.assertEqual(targets, {'frappe', 'virtuel', 'livre', 'femme'})
+        self.assertTrue({'courir', 'jamais', 'rare'}.issubset(lemmas))
+
+    def test_morphology_preserves_guesses_but_separates_lemmas_ranking_and_new_mysteries(self):
+        source_rows = [('étoile', [3, 4, 0]), ('étoiles', [3, 4, 0]), ('courir', [1, 0, 0]),
+                       ('virtuel', [0, 1, 0]), ('virtuelle', [0, 1, 0]), ('blog', [0, 0, 1]),
+                       ('blogs', [0, 0, 1]), ('nouveau', [1, 1, 0]), ('http', [1, 0, 1])]
+        self.model.write_bytes(f'{len(source_rows)} 3\n'.encode() + b'\n'.join(
+            w.encode() + b' ' + np.array(v, dtype='<f4').tobytes() for w, v in source_rows))
+        lexique = self.root / 'canonical.tsv'
+        lexique.write_text('ortho\tlemme\tcgram\tgenre\tnombre\tfreqlemfilms2\tfreqlemlivres\n'
+                           'étoile\tétoile\tNOM\tf\ts\t15\t15\n'
+                           'étoiles\tétoile\tNOM\tf\tp\t15\t15\n'
+                           'courir\tcourir\tVER\t\t\t15\t15\n'
+                           'virtuel\tvirtuel\tADJ\tm\ts\t2.78\t2.16\n'
+                           'virtuelle\tvirtuel\tADJ\tf\ts\t2.78\t2.16\n')
+        prefix = self.root / 'fr'
+        prefix.with_suffix('.aff').write_text('SET UTF-8\nSFX S Y 1\nSFX S 0 s [^s]\n')
+        prefix.with_suffix('.dic').write_text('1\nblog/S\n')
+        spelling_source = {'name': 'TEST-ONLY', 'files': {kind: {'sha256': digest(prefix.with_suffix('.' + kind))}
+                                                       for kind in ('aff', 'dic')}}
+        morphology_path = self.root / 'morphology'
+        morphology_path.mkdir()
+        source = morphology_path / 'test.csv.gz'
+        with gzip.open(source, 'wt') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(['forme_lemmatise', 'forme_flechie', 'CATÉGORIE'])
+            writer.writerows([['blog', 'blogs', 'Nom commun'], ['nouveau', 'nouveaux', 'Adjectif qualificatif'],
+                              ['Paris', 'Paris', 'Nom propre'], ['http', 'http', 'Nom commun']])
+        for name in ['license.txt', 'notice.html']:
+            (morphology_path / name).write_text('TEST FIXTURE ONLY')
+        morphology_source = {'name': 'TEST-ONLY', 'files': {kind: {'remote': name, 'sha256': digest(morphology_path / name)}
+                            for kind, name in [('source', 'test.csv.gz'), ('license', 'license.txt'), ('notice', 'notice.html')]}}
+        morphology = Morphology(morphology_path, source=morphology_source)
+        self.assertNotIn('Paris', morphology.lemmas)
+        self.assertIn('blogs', morphology.forms)
+        overrides = self.root / 'overrides.json'
+        overrides.write_text(json.dumps({'schemaVersion': 1, 'additions': {}, 'exclusions': {'http': 'Fragment Web.'}}))
+        manifest = export(self.model, self.root / 'canonical-output', lexique=lexique,
+                          lexique_sha256=digest(lexique), expected_sha256=digest(self.model), dimensions=3,
+                          min_frequency=2, min_words=1, min_targets=1, morphology=morphology,
+                          supplemental=FrenchLexicon(prefix, overrides, source=spelling_source))
+        output = self.root / 'canonical-output'
+        def read(name):
+            return json.loads((output / manifest['files'][name]['url']).read_text())
+        words = read('vocabulary')
+        self.assertEqual(set(words), {w for w, v in source_rows} - {'http'})
+        self.assertEqual({words[i] for i in read('ranking')}, {'blog', 'courir', 'virtuel', 'étoile'})
+        self.assertEqual({words[i] for i in read('targets')}, {'virtuel', 'étoile'})
+        self.assertEqual(manifest['rankedCount'], 4)
+        # Original vectors are retained even for the accepted, unranked variants.
+        vectors = np.fromfile(output / manifest['files']['vectors']['url'], dtype='<f4').reshape(-1, 3)
+        np.testing.assert_array_equal(vectors[words.index('étoile')], vectors[words.index('étoiles')])
 
 
 if __name__ == '__main__':

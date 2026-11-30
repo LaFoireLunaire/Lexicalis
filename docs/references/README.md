@@ -23,3 +23,7 @@ Le rapport historique `virtuel-filtered-vocabulary.json` distingue l’export in
 `vocabulary-expansion.json` conserve les contrôles du 28 novembre 2026 : passage de 61 091 à 84 700 propositions, 5 006 mystères inchangés, comparaison bit pour bit de tous les anciens vecteurs et validation des 39 paires sur le nouveau vocabulaire. Les anciens trois mots manquants sont désormais présents. Les températures sont identiques au centième et les 38 rangs non triviaux restent différents de Cémantix. Le rapport inclut la provenance du correcteur, ses empreintes, les exemples acceptés/refusés, les contrôles de migration et les mesures locales du nouveau paquet.
 
 `classic-only.json` conserve les contrôles du retour au seul mode Classique du 29 novembre 2026 : identité et ressources inchangées, suppression des variantes et nettoyage de leurs données de navigateur avec conservation de la partie classique et de son cache.
+
+## Top 1 000 « frappe » — 30 novembre 2026
+
+`cemantix-frappe.txt` transcrit exactement les 1 000 mots distincts fournis par le propriétaire, réponse comprise, dans leur ordre. La date et le numéro de la partie ne sont pas confirmés. Le fichier ne fournit pas de températures serveur. Son SHA-256 est `63b77649896c08b1668bd932a17450d8ecab7afd7724c171a4a3abfc842bb44b`. Il sert uniquement à la comparaison hors ligne, jamais à générer les vecteurs, les rangs ou une liste blanche. Les résultats du filtre publié sont conservés dans `canonical-filter.json` et expliqués dans [le document du filtre](../filtre-lexical.md).
