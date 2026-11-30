@@ -69,6 +69,12 @@ export function readDatasetCache(database, manifestUrl, fingerprint) {
   return transaction(database, 'readonly', store => store.index('identity').get([manifestUrl, fingerprint]));
 }
 
+export function readPreviousDatasetCache(database, manifestUrl) {
+  // Blobs are read lazily. Reuse an unchanged resource only after its size and
+  // SHA-256 match the new manifest; never treat an old dataset as the new one.
+  return transaction(database, 'readonly', store => store.get(manifestUrl));
+}
+
 export function writeDatasetCache(database, manifestUrl, fingerprint, buffers, validationVersion) {
   // One entry per source URL: a successful update replaces its previous version atomically.
   return transaction(database, 'readwrite', store => store.put({

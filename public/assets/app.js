@@ -255,7 +255,7 @@ async function initialize() {
   clearInputError();
   showLoading('Chargement du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=strict-forms-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=mystery-calibration-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) { showLoading(data.progress); return; }
     const request = pending.get(data.id);
@@ -283,6 +283,8 @@ async function initialize() {
     if (spellingCredit) spellingCredit.hidden = !result.credits?.grammalecte;
     const morphologyCredit = $('morphalou-credit');
     if (morphologyCredit) morphologyCredit.hidden = !result.credits?.morphalou;
+    const frequencyCredit = $('frequency-credit');
+    if (frequencyCredit) frequencyCredit.hidden = !result.credits?.frequencies;
     ready = true;
     persist();
     render();

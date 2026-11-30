@@ -27,3 +27,7 @@ Le rapport historique `virtuel-filtered-vocabulary.json` distingue l’export in
 ## Top 1 000 « frappe » — 30 novembre 2026
 
 `cemantix-frappe.txt` transcrit exactement les 1 000 mots distincts fournis par le propriétaire, réponse comprise, dans leur ordre. La date et le numéro de la partie ne sont pas confirmés. Le fichier ne fournit pas de températures serveur. Son SHA-256 est `63b77649896c08b1668bd932a17450d8ecab7afd7724c171a4a3abfc842bb44b`. Il sert uniquement à la comparaison hors ligne, jamais à générer les vecteurs, les rangs ou une liste blanche. Les résultats du filtre publié sont conservés dans `canonical-filter.json` et expliqués dans [le document du filtre](../filtre-lexical.md).
+
+## Historique de mots mystères — 30 novembre 2026
+
+`cemantix-mysteries.txt` transcrit les 101 mots distincts fournis par le propriétaire, `frappe` compris. Présentée comme les 100 derniers mots, la liste regroupe `frappe` et `casque` dans sa première cellule. Aucune date d’édition n’est déduite de son ordre. Elle comporte notamment 12 infinitifs, des homographes lexicalisés et des graphies invariables. Elle sert à mesurer la couverture du tirage après préparation, jamais de liste blanche. Le rapport figure dans `mystery-calibration.json`.

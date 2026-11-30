@@ -17,6 +17,7 @@ from lexical_filter import FrenchLexicon
 from compare_temperatures import compare
 from compare_source_model import compare_source
 from morphology import Morphology
+from frequency_filter import FrenchFrequencies
 
 
 class PreparationTests(unittest.TestCase):
@@ -212,21 +213,42 @@ class PreparationTests(unittest.TestCase):
         self.assertFalse((self.root / 'bad.bin').exists())
         self.assertFalse((self.root / 'bad.bin.part').exists())
 
-    def test_canonical_mysteries_require_number_gender_and_book_or_film_frequency(self):
+    def test_mysteries_include_invariant_spellings_infinitives_and_complementary_frequency(self):
         path = self.root / 'canonical.tsv'
-        path.write_text('ortho\tlemme\tcgram\tgenre\tnombre\tfreqlemfilms2\tfreqlemlivres\n'
+        path.write_text('ortho\tlemme\tcgram\tgenre\tnombre\tfreqlemfilms2\tfreqlemlivres\tinfover\n'
                         'frappe\tfrappe\tNOM\tf\ts\t10\t10\n'
                         'virtuel\tvirtuel\tADJ\tm\ts\t2.78\t2.16\n'
                         'livre\tlivre\tNOM\tm\ts\t0.1\t3\n'
                         'gens\tgens\tNOM\tm\tp\t100\t100\n'
                         'femme\tfemme\tNOM\tf\ts\t100\t100\n'
                         'féminine\tféminine\tADJ\tf\ts\t100\t100\n'
-                        'courir\tcourir\tVER\t\t\t100\t100\n'
+                        'courir\tcourir\tVER\t\t\t100\t100\tinf;\n'
+                        'couraient\tcourir\tVER\t\t\t100\t100\tind:imp:3p;\n'
+                        'palais\tpalais\tNOM\tm\t\t10\t10\n'
+                        'confus\tconfus\tADJ\tm\t\t10\t10\n'
+                        'acquis\tacquis\tADJ\tm\t\t10\t10\n'
+                        'technique\ttechnique\tNOM\tf\ts\t0.1\t0.1\n'
                         'jamais\tjamais\tADV\t\t\t100\t100\n'
                         'rares\trare\tADJ\t\tp\t0.1\t0.1\n')
         lemmas, targets = read_canonical_lexique(path, 2)
-        self.assertEqual(targets, {'frappe', 'virtuel', 'livre', 'femme'})
+        self.assertEqual(targets, {'frappe', 'virtuel', 'livre', 'femme', 'courir', 'palais', 'confus', 'acquis'})
         self.assertTrue({'courir', 'jamais', 'rare'}.issubset(lemmas))
+        class Frequencies:
+            def common(self, word):
+                return word == 'technique'
+        _, supplemented = read_canonical_lexique(path, 2, frequencies=Frequencies())
+        self.assertEqual(supplemented, targets | {'technique'})
+
+    def test_pinned_multicorpus_frequencies_handle_technical_words_without_changing_the_vectors(self):
+        frequencies = FrenchFrequencies()
+        self.assertTrue(frequencies.common('sémantique'))
+        self.assertTrue(frequencies.common('stabilisation'))
+        self.assertFalse(frequencies.common('zzlexicalisfictionzz'))
+        self.assertEqual(frequencies.metadata()['version'], '3.1.1')
+        self.assertEqual(frequencies.metadata()['dataLicense'], 'CC BY-SA 4.0')
+        with patch('frequency_filter.version', return_value='unverified'):
+            with self.assertRaisesRegex(ValueError, 'reproductible'):
+                FrenchFrequencies()
 
     def test_morphology_preserves_guesses_but_separates_lemmas_ranking_and_new_mysteries(self):
         source_rows = [('étoile', [3, 4, 0]), ('étoiles', [3, 4, 0]), ('courir', [1, 0, 0]),
@@ -235,10 +257,10 @@ class PreparationTests(unittest.TestCase):
         self.model.write_bytes(f'{len(source_rows)} 3\n'.encode() + b'\n'.join(
             w.encode() + b' ' + np.array(v, dtype='<f4').tobytes() for w, v in source_rows))
         lexique = self.root / 'canonical.tsv'
-        lexique.write_text('ortho\tlemme\tcgram\tgenre\tnombre\tfreqlemfilms2\tfreqlemlivres\n'
+        lexique.write_text('ortho\tlemme\tcgram\tgenre\tnombre\tfreqlemfilms2\tfreqlemlivres\tinfover\n'
                            'étoile\tétoile\tNOM\tf\ts\t15\t15\n'
                            'étoiles\tétoile\tNOM\tf\tp\t15\t15\n'
-                           'courir\tcourir\tVER\t\t\t15\t15\n'
+                           'courir\tcourir\tVER\t\t\t15\t15\tinf;\n'
                            'virtuel\tvirtuel\tADJ\tm\ts\t2.78\t2.16\n'
                            'virtuelle\tvirtuel\tADJ\tf\ts\t2.78\t2.16\n')
         prefix = self.root / 'fr'
@@ -273,7 +295,7 @@ class PreparationTests(unittest.TestCase):
         words = read('vocabulary')
         self.assertEqual(set(words), {w for w, v in source_rows} - {'http'})
         self.assertEqual({words[i] for i in read('ranking')}, {'blog', 'courir', 'virtuel', 'étoile'})
-        self.assertEqual({words[i] for i in read('targets')}, {'virtuel', 'étoile'})
+        self.assertEqual({words[i] for i in read('targets')}, {'virtuel', 'étoile', 'courir'})
         self.assertEqual(manifest['rankedCount'], 4)
         self.assertEqual(manifest['acceptedCount'], 4)
         self.assertEqual(manifest['inputPolicy'], 'ranking-v1')

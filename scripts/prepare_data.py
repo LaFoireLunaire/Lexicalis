@@ -18,6 +18,7 @@ import numpy as np
 from download_data import MODEL_NAME, MODEL_URL, LEXIQUE_URL, SPELLING_DIRECTORY, MORPHOLOGY_DIRECTORY, digest
 from lexical_filter import FrenchLexicon, WORD
 from morphology import Morphology
+from frequency_filter import FrenchFrequencies
 
 LEGACY_TARGET_POS = {'NOM', 'VER', 'ADJ', 'ADV'}
 
@@ -63,17 +64,18 @@ def read_lexique(path, min_frequency):
     return playable, targets
 
 
-def read_canonical_lexique(path, min_frequency):
-    """Keep all lemma categories for ranking; draw common singular nouns/adjectives.
+def read_canonical_lexique(path, min_frequency, *, frequencies=None):
+    """Draw common reference nouns, adjectives and infinitive verbs.
 
     A feminine noun is a valid answer. An adjective must have a masculine or
-    invariant reading. Combining film and book frequencies avoids a film-only
-    bias; no Cémantix result or hand-picked temperature enters this selection.
+    invariant reading. Empty number fields can represent invariant spelling
+    (palais, confus); explicitly plural entries remain excluded. Multi-corpus
+    frequencies supplement films/books without any historical-answer whitelist.
     """
     lemmas, targets = set(), set()
     with path.open(encoding='utf-8-sig', newline='') as stream:
         reader = csv.DictReader(stream, delimiter='\t')
-        required = {'ortho', 'lemme', 'cgram', 'genre', 'nombre', 'freqlemfilms2', 'freqlemlivres'}
+        required = {'ortho', 'lemme', 'cgram', 'genre', 'nombre', 'infover', 'freqlemfilms2', 'freqlemlivres'}
         if not required.issubset(reader.fieldnames or []):
             raise ValueError('Colonnes Lexique manquantes pour la sélection des formes de référence.')
         for row in reader:
@@ -84,9 +86,11 @@ def read_canonical_lexique(path, min_frequency):
                 lemmas.add(lemma)
             frequency = max(float((row[key] or '0').replace(',', '.'))
                             for key in ('freqlemfilms2', 'freqlemlivres'))
-            category = pos == 'NOM' or pos == 'ADJ' and row['genre'] in {'m', ''}
-            if (word == lemma and WORD.fullmatch(word) and category and row['nombre'] == 's'
-                    and 4 <= len(word) <= 16 and frequency >= min_frequency
+            nominal = row['nombre'] in {'s', ''} and (pos == 'NOM' or pos == 'ADJ' and row['genre'] in {'m', ''})
+            infinitive = pos == 'VER' and 'inf' in (row['infover'] or '').split(';')
+            common = frequency >= min_frequency or bool(frequencies and frequencies.common(word))
+            if (word == lemma and WORD.fullmatch(word) and (nominal or infinitive)
+                    and 4 <= len(word) <= 16 and common
                     and not any(mark in word for mark in ("'", '’', '-'))):
                 targets.add(word)
     return lemmas, targets
@@ -126,7 +130,7 @@ def word2vec_rows(path, dimensions):
 
 def export(model, output, *, lexique=None, targets_file=None, expected_sha256=None,
            lexique_sha256=None, dimensions=500, min_frequency=5, min_targets=2000,
-           min_words=1000, source_url=MODEL_URL, supplemental=None, morphology=None, progress=None):
+           min_words=1000, source_url=MODEL_URL, supplemental=None, morphology=None, frequencies=None, progress=None):
     provenance = verify_input(model, expected_sha256)
     if lexique:
         lexique_provenance = verify_input(lexique, lexique_sha256)
@@ -135,7 +139,7 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         if morphology:
             if not supplemental:
                 raise ValueError('Le classement lexical nécessite le complément orthographique.')
-            canonical, candidates = read_canonical_lexique(lexique, min_frequency)
+            canonical, candidates = read_canonical_lexique(lexique, min_frequency, frequencies=frequencies)
     elif targets_file:
         allowed = None
         candidates = {normalize(word) for word in targets_file.read_text('utf-8').splitlines() if word.strip()}
@@ -144,6 +148,8 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         raise ValueError('Fournir --lexique ou une liste --targets révisée manuellement.')
     if morphology and not lexique:
         raise ValueError('Morphalou nécessite --lexique.')
+    if frequencies and not morphology:
+        raise ValueError('Les fréquences complémentaires nécessitent le classement des formes de référence.')
     if supplemental and not lexique:
         raise ValueError('Le complément lexical nécessite le socle Lexique pour conserver les mots mystères.')
     if supplemental and supplemental.exclusions.keys() & allowed:
@@ -248,6 +254,10 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
             'Modifications : sélection de lemmes minuscules NFC possédant un vecteur original ; '
             'classement distinct des propositions, exclusion des flexions connues sans lecture canonique retenue.\n'
             'Les sources, la documentation et la licence sont redistribuées sans modification.\n').encode(), 'txt')
+    if frequencies:
+        for kind, path in frequencies.inputs.items():
+            name = {'source': 'frequencySource', 'license': 'frequencyCodeLicense', 'notice': 'frequencyNotice'}[kind]
+            write_asset(name, path.read_bytes(), 'msgpack.gz' if kind == 'source' else 'txt')
     profile = ('canonical-ranking-v1' if morphology else 'lexique383+grammalecte-classique-v1' if supplemental
                else 'lexique383' if lexique else 'orthographic')
     configuration = {'files': files, 'dimensions': dimensions, 'filter': profile}
@@ -298,11 +308,11 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
             rankedWords=len(rankable),
             playableWords=len(rankable), storedWords=len(words),
             minimumLemmaFrequency=min_frequency, mysteryFrequency='max(freqlemfilms2, freqlemlivres)',
-            mysteryCategories=['NOM singulier', 'ADJ masculin singulier ou invariant'],
+            mysteryCategories=['NOM singulier ou graphie invariable', 'ADJ masculin singulier ou invariant', 'VER infinitif'],
             description='Vecteurs historiques conservés pour la reprise des parties ; '
                         'propositions et classement limités aux lemmes Lexique, ajouts révisés '
                         'et complément hors flexions connues ; '
-                        'nouveaux mystères : noms singuliers et adjectifs masculins singuliers courants.',
+                        'mystères : noms et adjectifs de référence au singulier ou de graphie invariable, verbes à l’infinitif.',
             rankingPolicy='Lemmes Lexique et ajouts révisés ; complément orthographique absent des formes Lexique, '
                           'sauf flexions Morphalou sans lemme de même graphie. Les lemmes Morphalou seuls '
                           'restent stockés sans être automatiquement admis à la saisie ni au classement.')
@@ -310,6 +320,14 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
             manifest['assetLicenses'][name] = 'LGPL-LR'
         manifest['assetLicenses']['vocabulary'] = 'CC BY-SA 4.0 ; contributions Morphalou sous LGPL-LR'
         manifest['assetLicenses']['ranking'] = 'CC BY-SA 4.0 ; contributions Morphalou sous LGPL-LR'
+    if frequencies:
+        manifest['frequencyLexicon'] = frequencies.metadata()
+        manifest['filtering'].update(
+            mysteryFrequency='max(freqlemfilms2, freqlemlivres) >= minimumLemmaFrequency '
+                             'OU zipf_frequency(mot, fr, large) >= minimumZipf',
+            minimumZipf=frequencies.minimum_zipf)
+        manifest['assetLicenses'].update(frequencySource='CC BY-SA 4.0', frequencyNotice='CC BY-SA 4.0',
+                                         frequencyCodeLicense='Apache-2.0')
     temporary = output / 'manifest.json.tmp'
     temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     temporary.replace(output / 'manifest.json')
@@ -331,6 +349,7 @@ def main():
     parser.add_argument('--classic-vocabulary', action='store_true', help='Exporter uniquement le socle Lexique, sans complément.')
     parser.add_argument('--dimensions', type=int, default=500)
     parser.add_argument('--min-frequency', type=float, default=None)
+    parser.add_argument('--min-zipf', type=float, default=3.0)
     parser.add_argument('--min-targets', type=int, default=2000)
     parser.add_argument('--min-words', type=int, default=1000)
     args = parser.parse_args()
@@ -340,16 +359,19 @@ def main():
         parser.error('Le complément lexical nécessite --lexique.')
     supplemental = None
     morphology = None
+    frequencies = None
     if args.lexique and not args.classic_vocabulary:
         prefix = args.supplemental_dictionary or args.lexique.parent / SPELLING_DIRECTORY / 'fr'
         overrides = args.lexical_overrides or Path(__file__).resolve().parents[1] / 'config/vocabulary-overrides.json'
         supplemental = FrenchLexicon(prefix, overrides)
         morphology = Morphology(args.morphology_directory or args.lexique.parent / MORPHOLOGY_DIRECTORY)
+        frequencies = FrenchFrequencies(args.min_zipf)
     manifest = export(args.model, args.output, lexique=args.lexique, targets_file=args.targets,
                       expected_sha256=args.expected_sha256, lexique_sha256=args.lexique_sha256,
                       dimensions=args.dimensions, min_frequency=args.min_frequency if args.min_frequency is not None else 2 if morphology else 5,
                       min_targets=args.min_targets, min_words=args.min_words, source_url=args.source_url,
-                      supplemental=supplemental, morphology=morphology, progress=lambda message: print(message, flush=True))
+                      supplemental=supplemental, morphology=morphology, frequencies=frequencies,
+                      progress=lambda message: print(message, flush=True))
     print(f"Export {manifest['id']} : {manifest['count']} mots, {manifest['targetCount']} mystères, "
           f"{manifest['dimensions']} dimensions.")
 

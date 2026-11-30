@@ -23,10 +23,11 @@ const assetCount = Object.keys(buffers).length;
 let dataId = 'CACHE-TEST-FIXTURE-v1';
 let strictPolicyPublished = false;
 let badNetwork = false;
+let badTargets = false;
 let workerPolicy = 'normal';
 const requests = { manifests: 0, assets: 0 };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const manifest = () => ({ schemaVersion: 1, id: dataId, dimensions, count, targetCount: 1,
+const manifest = () => ({ schemaVersion: 1, id: dataId, dimensions, count, targetCount: JSON.parse(buffers.targets).length,
   rankedCount: JSON.parse(buffers.ranking).length,
   ...(strictPolicyPublished ? { inputPolicy: 'ranking-v1', acceptedCount: JSON.parse(buffers.ranking).length } : {}),
   dtype: 'float32-le', normalized: true,
@@ -44,6 +45,7 @@ const server = createServer(async (req, res) => {
     requests.assets++;
     const bytes = Buffer.from(buffers[pathname.slice(6)]);
     if (badNetwork && pathname === '/data/vectors') bytes[0] ^= 1;
+    if (badTargets && pathname === '/data/targets') bytes[0] ^= 1;
     res.end(bytes); return;
   }
   try {
@@ -194,7 +196,7 @@ try {
   buffers.ranking = Buffer.from(JSON.stringify(Array.from({ length: count }, (_, i) => i)));
   const beforeRanking = requests.assets;
   await ready(main.page, true);
-  assert.equal(requests.assets, beforeRanking + assetCount);
+  assert.equal(requests.assets, beforeRanking + 1);
   assert.equal(await main.page.locator('#last-guess-progression .progress-count').innerText(), '999');
   assert.equal(await main.page.locator('#last-guess-temperature').innerText(), firstScore);
   await main.page.locator('#word-input').fill('astres');
@@ -220,7 +222,7 @@ try {
   buffers.vectors.writeFloatLE(Math.sqrt(0.75), dimensions * 4 + 4);
   const beforeVersion = requests.assets;
   await ready(main.page, true);
-  assert.equal(requests.assets, beforeVersion + assetCount);
+  assert.equal(requests.assets, beforeVersion + 1);
   assert.equal(await main.page.locator('#attempts').innerText(), '0');
   await main.page.locator('#word-input').fill('astre');
   await main.page.locator('#guess-button').click();
@@ -232,7 +234,7 @@ try {
   buffers.vectors.writeFloatLE(1, dimensions * 4 + 4);
   const beforeNewHash = requests.assets;
   await ready(main.page, true);
-  assert.equal(requests.assets, beforeNewHash + assetCount);
+  assert.equal(requests.assets, beforeNewHash + 1);
   assert.equal(await main.page.locator('#last-guess-temperature').innerText(), '0,00 °C');
   cases.push('Empreinte modifiée avec même identifiant : aucune réutilisation de données périmées');
 
@@ -242,6 +244,28 @@ try {
   assert.equal(requests.assets, beforeValidator + assetCount);
   assert.equal((await storage(main.page)).validationVersion, 2);
   cases.push('Version de validation obsolète : nouvelle validation complète');
+
+  const beforeTargetsCache = await storage(main.page);
+  const beforeTargetsSave = await main.page.evaluate(() => localStorage.getItem('lexicalis.save.v1'));
+  const beforeTargetsRequests = requests.assets;
+  buffers.targets = Buffer.from('[0,3]');
+  badTargets = true;
+  await main.page.reload();
+  await main.page.locator('#retry-button').waitFor();
+  assert.match(await main.page.locator('#retry-button').getAttribute('title'), /intégrité/);
+  assert.equal(requests.assets, beforeTargetsRequests + 1);
+  assert.deepEqual(await storage(main.page), beforeTargetsCache);
+  assert.equal(await main.page.evaluate(() => localStorage.getItem('lexicalis.save.v1')), beforeTargetsSave);
+  badTargets = false;
+  await main.page.locator('#retry-button').click();
+  await main.page.locator('#word-input:enabled').waitFor();
+  assert.equal(requests.assets, beforeTargetsRequests + 2);
+  assert.equal(await main.page.locator('#last-guess-temperature').innerText(), '0,00 °C');
+  assert.notEqual((await storage(main.page)).fingerprint, beforeTargetsCache.fingerprint);
+  const afterTargetsRequests = requests.assets;
+  await ready(main.page, true);
+  assert.equal(requests.assets, afterTargetsRequests);
+  cases.push('Mots mystères modifiés seuls : une petite liste téléchargée ; vecteurs conservés, ancien cache et sauvegarde préservés en cas de fichier corrompu');
   await main.context.close();
 
   for (const policy of ['denied', 'quota']) {

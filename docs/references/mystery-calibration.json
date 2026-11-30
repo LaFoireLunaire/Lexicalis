@@ -1,0 +1,515 @@
+{
+  "date": "2026-11-30",
+  "dataId": "cf54af6148419d77a5d01e4f",
+  "previousDataId": "729e14c930c1f43a0834957a",
+  "reference": {
+    "dataId": "cf54af6148419d77a5d01e4f",
+    "referenceWords": 101,
+    "referenceSha256": "d0faf8bd128987fce1310f97237b6e51a8a4f79b08bf45204d705d221d5528f2",
+    "acceptedReferenceWords": 101,
+    "eligibleMysteries": 101,
+    "missingFromDraw": [],
+    "refusedGuesses": [],
+    "drawPoolSize": 16143,
+    "note": "Historique transmis par le propriétaire ; dates et numéros de parties non vérifiés. Une couverture complète ne prouve pas une identité avec le filtre officiel."
+  },
+  "before": {
+    "dataId": "729e14c930c1f43a0834957a",
+    "referenceWords": 101,
+    "referenceSha256": "d0faf8bd128987fce1310f97237b6e51a8a4f79b08bf45204d705d221d5528f2",
+    "acceptedReferenceWords": 101,
+    "eligibleMysteries": 79,
+    "missingFromDraw": [
+      "continental",
+      "palais",
+      "confus",
+      "recruter",
+      "forum",
+      "entrevoir",
+      "crédibilité",
+      "renverser",
+      "planifier",
+      "orienter",
+      "équité",
+      "acquis",
+      "célébrer",
+      "assimiler",
+      "réformer",
+      "paralyser",
+      "sémantique",
+      "épuiser",
+      "teneur",
+      "plaider",
+      "stabilisation",
+      "couronner"
+    ],
+    "refusedGuesses": [],
+    "drawPoolSize": 9526,
+    "note": "Historique transmis par le propriétaire ; dates et numéros de parties non vérifiés. Une couverture complète ne prouve pas une identité avec le filtre officiel."
+  },
+  "newlyEligible": {
+    "continental": {
+      "reason": "fréquence multi-corpus complémentaire",
+      "lexique": [
+        {
+          "lemme": "continental",
+          "cgram": "ADJ",
+          "genre": "m",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "0.71",
+          "freqlemlivres": "1.22"
+        },
+        {
+          "lemme": "continental",
+          "cgram": "NOM",
+          "genre": "m",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "1.00",
+          "freqlemlivres": "0.34"
+        }
+      ],
+      "wordfreqZipf": 3.55
+    },
+    "palais": {
+      "reason": "graphie invariable",
+      "lexique": [
+        {
+          "lemme": "palais",
+          "cgram": "NOM",
+          "genre": "m",
+          "nombre": "",
+          "infover": "",
+          "freqlemfilms2": "29.55",
+          "freqlemlivres": "58.72"
+        }
+      ],
+      "wordfreqZipf": 4.7
+    },
+    "confus": {
+      "reason": "graphie invariable",
+      "lexique": [
+        {
+          "lemme": "confus",
+          "cgram": "ADJ",
+          "genre": "m",
+          "nombre": "",
+          "infover": "",
+          "freqlemfilms2": "11.02",
+          "freqlemlivres": "37.23"
+        }
+      ],
+      "wordfreqZipf": 3.75
+    },
+    "recruter": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "recruter",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "7.45",
+          "freqlemlivres": "6.15"
+        }
+      ],
+      "wordfreqZipf": 3.96
+    },
+    "forum": {
+      "reason": "fréquence multi-corpus complémentaire",
+      "lexique": [
+        {
+          "lemme": "forum",
+          "cgram": "NOM",
+          "genre": "m",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "1.40",
+          "freqlemlivres": "1.08"
+        }
+      ],
+      "wordfreqZipf": 4.39
+    },
+    "entrevoir": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "entrevoir",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "2.44",
+          "freqlemlivres": "29.53"
+        }
+      ],
+      "wordfreqZipf": 3.47
+    },
+    "crédibilité": {
+      "reason": "fréquence multi-corpus complémentaire",
+      "lexique": [
+        {
+          "lemme": "crédibilité",
+          "cgram": "NOM",
+          "genre": "f",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "1.89",
+          "freqlemlivres": "0.34"
+        }
+      ],
+      "wordfreqZipf": 3.94
+    },
+    "renverser": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "renverser",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "24.02",
+          "freqlemlivres": "39.46"
+        }
+      ],
+      "wordfreqZipf": 3.93
+    },
+    "planifier": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "planifier",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "8.15",
+          "freqlemlivres": "0.68"
+        }
+      ],
+      "wordfreqZipf": 3.53
+    },
+    "orienter": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "orienter",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "ind:pre:2p;inf;",
+          "freqlemfilms2": "3.91",
+          "freqlemlivres": "11.89"
+        }
+      ],
+      "wordfreqZipf": 3.8
+    },
+    "équité": {
+      "reason": "fréquence multi-corpus complémentaire",
+      "lexique": [
+        {
+          "lemme": "équité",
+          "cgram": "NOM",
+          "genre": "f",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "0.79",
+          "freqlemlivres": "1.49"
+        }
+      ],
+      "wordfreqZipf": 3.72
+    },
+    "acquis": {
+      "reason": "graphie invariable",
+      "lexique": [
+        {
+          "lemme": "acquis",
+          "cgram": "ADJ",
+          "genre": "m",
+          "nombre": "",
+          "infover": "",
+          "freqlemfilms2": "1.36",
+          "freqlemlivres": "6.28"
+        },
+        {
+          "lemme": "acquis",
+          "cgram": "NOM",
+          "genre": "m",
+          "nombre": "",
+          "infover": "",
+          "freqlemfilms2": "0.29",
+          "freqlemlivres": "1.69"
+        }
+      ],
+      "wordfreqZipf": 4.49
+    },
+    "célébrer": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "célébrer",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "17.50",
+          "freqlemlivres": "20.07"
+        }
+      ],
+      "wordfreqZipf": 4.05
+    },
+    "assimiler": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "assimiler",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "1.36",
+          "freqlemlivres": "8.38"
+        }
+      ],
+      "wordfreqZipf": 3.49
+    },
+    "réformer": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "réformer",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "1.52",
+          "freqlemlivres": "2.70"
+        }
+      ],
+      "wordfreqZipf": 3.77
+    },
+    "paralyser": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "paralyser",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "7.84",
+          "freqlemlivres": "13.99"
+        }
+      ],
+      "wordfreqZipf": 3.01
+    },
+    "sémantique": {
+      "reason": "fréquence multi-corpus complémentaire",
+      "lexique": [
+        {
+          "lemme": "sémantique",
+          "cgram": "ADJ",
+          "genre": "",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "0.05",
+          "freqlemlivres": "0.14"
+        },
+        {
+          "lemme": "sémantique",
+          "cgram": "NOM",
+          "genre": "f",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "0.29",
+          "freqlemlivres": "0.34"
+        }
+      ],
+      "wordfreqZipf": 3.61
+    },
+    "épuiser": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "épuiser",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "25.41",
+          "freqlemlivres": "33.11"
+        }
+      ],
+      "wordfreqZipf": 3.19
+    },
+    "teneur": {
+      "reason": "fréquence multi-corpus complémentaire",
+      "lexique": [
+        {
+          "lemme": "teneur",
+          "cgram": "NOM",
+          "genre": "",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "0.90",
+          "freqlemlivres": "1.35"
+        }
+      ],
+      "wordfreqZipf": 3.83
+    },
+    "plaider": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "plaider",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "11.46",
+          "freqlemlivres": "12.70"
+        }
+      ],
+      "wordfreqZipf": 3.56
+    },
+    "stabilisation": {
+      "reason": "fréquence multi-corpus complémentaire",
+      "lexique": [
+        {
+          "lemme": "stabilisation",
+          "cgram": "NOM",
+          "genre": "f",
+          "nombre": "s",
+          "infover": "",
+          "freqlemfilms2": "0.36",
+          "freqlemlivres": "0.41"
+        }
+      ],
+      "wordfreqZipf": 3.5
+    },
+    "couronner": {
+      "reason": "infinitif",
+      "lexique": [
+        {
+          "lemme": "couronner",
+          "cgram": "VER",
+          "genre": "",
+          "nombre": "",
+          "infover": "inf;",
+          "freqlemfilms2": "5.56",
+          "freqlemlivres": "14.86"
+        }
+      ],
+      "wordfreqZipf": 3.28
+    }
+  },
+  "reasonGroups": {
+    "fréquence multi-corpus complémentaire": [
+      "continental",
+      "forum",
+      "crédibilité",
+      "équité",
+      "sémantique",
+      "teneur",
+      "stabilisation"
+    ],
+    "graphie invariable": [
+      "palais",
+      "confus",
+      "acquis"
+    ],
+    "infinitif": [
+      "recruter",
+      "entrevoir",
+      "renverser",
+      "planifier",
+      "orienter",
+      "célébrer",
+      "assimiler",
+      "réformer",
+      "paralyser",
+      "épuiser",
+      "plaider",
+      "couronner"
+    ]
+  },
+  "drawPoolBefore": 9526,
+  "drawPoolAfter": 16143,
+  "previousDrawPoolPreserved": true,
+  "acceptedWords": 60147,
+  "vectorsWordsAndRankingFilesUnchanged": true,
+  "frequencyLexicon": {
+    "name": "wordfreq",
+    "version": "3.1.1",
+    "language": "fr",
+    "wordlist": "large",
+    "author": "Robyn Speer et contributeurs ; auteurs SUBTLEX et corpus cités dans la notice",
+    "url": "https://pypi.org/project/wordfreq/3.1.1/",
+    "citation": "https://doi.org/10.5281/zenodo.7199437",
+    "dataLicense": "CC BY-SA 4.0",
+    "codeLicense": "Apache-2.0",
+    "minimumZipf": 3.0,
+    "verification": "pinned-package-version-and-source-sha256",
+    "sha256": {
+      "source": "6f16cd80b9b66c5698ed002becea83ae30d0584c3205f1cf01714ad562c00c8b",
+      "license": "262b51ebd3e7e29d3e5b82cb1fceefcf0a0db5627f119d4ad85157adfb6e16fe",
+      "notice": "c9caa6d50dba4f1e848045dabbc5e6b4022a4c6d36b7a66808ee87ef81e67797"
+    },
+    "usage": "Critère complémentaire de fréquence des mystères ; aucun effet sur les vecteurs ou les rangs."
+  },
+  "realUpgrade": {
+    "realData": true,
+    "previousDataId": "729e14c930c1f43a0834957a",
+    "dataId": "cf54af6148419d77a5d01e4f",
+    "oldTargetPool": 9526,
+    "newTargetPool": 16143,
+    "sourceRequestsOnUpgrade": 1,
+    "coreDataRequestsOnUpgrade": 1,
+    "newTargetFileBytes": 95000,
+    "vectorRequestsOnUpgrade": 0,
+    "vectorBytesReused": 187216000,
+    "savedGameAndLastGuessPreserved": true,
+    "newInfinitiveAccepted": true,
+    "conjugatedFormStillRefused": true,
+    "warmReloadDataRequests": 0,
+    "frequencyCreditVisible": true,
+    "files": {
+      "/data/vocabulary-581b65dd6510cda0.json": 1,
+      "/data/targets-8686f05c179411d2.json": 1,
+      "/data/vectors-04017e36417f4a03.f32": 1,
+      "/data/ranking-8ba0ee13dbc8aaf6.json": 1,
+      "/data/targets-82dca6ecb932b57f.json": 1
+    }
+  },
+  "realDraws": {
+    "dataId": "cf54af6148419d77a5d01e4f",
+    "realData": true,
+    "drawnAndFound": [
+      "recruter",
+      "palais",
+      "confus",
+      "acquis",
+      "sémantique",
+      "stabilisation"
+    ],
+    "conjugatedFormRefusedWithoutAttempt": true
+  },
+  "limits": [
+    "101 réponses transmises par le propriétaire, dates et éditions non vérifiées.",
+    "Une couverture complète de cette liste ne prouve pas une identité avec le filtre Cémantix.",
+    "La fréquence wordfreq est une statistique multi-corpus, pas une identification du corpus ou des seuils du serveur Cémantix."
+  ],
+  "tests": {
+    "engine": 24,
+    "python": 25,
+    "browserFixtures": 38,
+    "cache": 15,
+    "saveMigration": 6,
+    "realReleaseDesktopAndMobile": true,
+    "separateOriginIframe": true,
+    "archiveAndInventoryVerified": true
+  }
+}

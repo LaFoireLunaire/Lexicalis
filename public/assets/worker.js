@@ -1,5 +1,5 @@
-import { Game } from './engine.js?v=strict-forms-1';
-import { loadDataset } from './data.js?v=strict-forms-1';
+import { Game } from './engine.js?v=mystery-calibration-1';
+import { loadDataset } from './data.js?v=mystery-calibration-1';
 
 let game;
 self.onmessage = async ({ data: message }) => {

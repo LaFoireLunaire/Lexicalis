@@ -30,20 +30,20 @@ Les indices proviennent exactement du même classement, sans dévoiler la répon
 
 La sélection s’appuie sur les lignes de Lexique remplissant toutes ces conditions :
 
-- Nom singulier, ou adjectif masculin singulier ou invariant.
+- Nom singulier ou de graphie invariable ; adjectif masculin singulier ou invariant ; verbe à l’infinitif explicitement identifié par Lexique.
 - Graphie égale au lemme, de 4 à 16 caractères, sans apostrophe ni trait d’union.
-- `max(freqlemfilms2, freqlemlivres) >= 2`.
+- `max(freqlemfilms2, freqlemlivres) >= 2`, ou fréquence wordfreq française large de Zipf ≥ 3 (environ une occurrence par million).
 - Présence dans le vocabulaire et dans le classement exportés.
 
-Une réponse peut être un nom féminin, comme `frappe`. Les verbes et adverbes restent des voisins et des propositions, mais ne sont plus tirés comme nouveaux mystères. Le seuil utilise à la fois les films et les livres : `virtuel`, exclu par l’ancien seuil films ≥ 5, peut désormais être choisi.
+Une réponse peut être un nom féminin, comme `frappe`. Les verbes à l’infinitif peuvent être tirés. Les conjugaisons restent refusées à la saisie ; les adverbes restent des voisins et des propositions, sans être ajoutés aux nouveaux mystères. Le seuil utilise à la fois les films et les livres : `virtuel`, exclu par l’ancien seuil films ≥ 5, peut désormais être choisi.
 
-Ce seuil est un choix explicite de Lexicalis pour varier les réponses courantes. La ressource officielle Cémantix ne publie pas son propre seuil de fréquence.
+Ces seuils sont des choix explicites de Lexicalis pour varier les réponses courantes et couvrir les usages techniques et web. La fréquence multi-corpus complète les livres et films sans abaisser globalement leur seuil. Les champs de nombre vides de Lexique sont admis pour les lemmes de référence, ce qui inclut notamment `palais`, `confus` et `acquis` ; les lignes explicitement plurielles restent exclues. La ressource officielle Cémantix ne publie pas son propre seuil de fréquence.
 
 ## Sauvegardes et cache
 
 Les sauvegardes du même espace vectoriel sont reprises par les noms des mots. Les essais, indices et dernière ligne sont conservés ; les rangs sont recalculés. Une ancienne forme exclue reste visible dans l’historique, mais ne peut plus être soumise à nouveau. Un ancien mot mystère qui sort de la nouvelle sélection reste jouable jusqu’au terme de sa partie, avec la progression 1 000. Il ne revient pas dans les nouveaux tirages.
 
-Le navigateur vérifie également les tailles, SHA-256, indices, doublons et appartenance des mystères au classement. La liste `ranking` fait partie du cache IndexedDB et de son empreinte. Le passage à la saisie stricte conserve les fichiers, leurs empreintes et la version du validateur : les vecteurs déjà en cache sont réutilisés. Une mise à jour ultérieure des fichiers nécessite leur téléchargement normal. Les trois ressources historiques restent lisibles pour les anciennes fixtures et les déploiements compatibles.
+Le navigateur vérifie également les tailles, SHA-256, indices, doublons et appartenance des mystères au classement. La liste `ranking` fait partie du cache IndexedDB et de son empreinte. Le passage à la saisie stricte conserve les fichiers, leurs empreintes et la version du validateur : les vecteurs déjà en cache sont réutilisés. Une mise à jour ultérieure ne télécharge que les fichiers modifiés : les blobs antérieurs dont les tailles et SHA-256 correspondent sont réutilisés et le nouvel ensemble est validé avant remplacement atomique du cache. Un échec de mise à jour préserve l’ancien cache et la sauvegarde. Les trois ressources historiques restent lisibles pour les anciennes fixtures et les déploiements compatibles.
 
 ## Sources reproductibles
 
@@ -55,7 +55,7 @@ La ressource est attribuée à l’ATILF, au CNRS et à l’Université de Lorra
 
 La préparation et la comparaison des classements sont enregistrées dans [canonical-filter.json](references/canonical-filter.json). Ce rapport précède le refus à la saisie ; ses nombres de mots acceptés décrivent l’ancienne politique. Les contrôles de saisie stricte sont dans [strict-forms.json](references/strict-forms.json).
 
-Export `729e14c930c1f43a0834957a` : **60 147 mots acceptés et retenus pour le classement**, **93 608 vecteurs stockés**, **9 526 mystères**. Les anciens vecteurs restent identiques bit pour bit pour la reprise des parties. Le champ `acceptedCount` indique le nombre de propositions autorisées ; `count` décrit le stockage.
+Export historique de la saisie stricte `729e14c930c1f43a0834957a` : **60 147 mots acceptés et retenus pour le classement**, **93 608 vecteurs stockés**, **9 526 mystères**. Les anciens vecteurs restent identiques bit pour bit pour la reprise des parties. Le champ `acceptedCount` indique le nombre de propositions autorisées ; `count` décrit le stockage.
 
 | Mesure | Avant | Après |
 | --- | ---: | ---: |
@@ -70,3 +70,13 @@ Les 956 mots communs ne signifient pas 956 rangs identiques : seulement 29 posit
 La référence « frappe » contient les 1 000 mots fournis par le propriétaire pour une partie terminée. Le modèle original reproduit leur ordre relatif, mais les ensembles retenus pour les classements diffèrent encore. Le fichier de référence est lu uniquement par le comparateur ; il n’intervient jamais dans la préparation des filtres ou des vecteurs.
 
 La référence « virtuel » contient 39 températures et progressions transcrites d’une capture plus ancienne. Les températures sont contrôlées au centième ; les écarts de progression restent rapportés. Ces deux références ne suffisent pas à identifier le filtre privé de Cémantix ni à prouver une identité globale des modèles.
+
+## Historique de mots mystères fourni le 30 novembre 2026
+
+La liste fournie contient 101 mots distincts en incluant `frappe`. L’ancienne sélection n’en retenait que 79, bien que les 101 soient déjà admis à la saisie. Elle omettait 12 infinitifs, trois graphies invariables au champ de nombre vide et sept termes sous le seuil films/livres. Elle contredit donc une lecture restrictive des règles publiées de Cémantix comme limitant les réponses aux seuls noms et adjectifs.
+
+La sélection est corrigée avec les catégories et fréquences ci-dessus, sans importer cet historique dans le générateur. L’historique sert uniquement au comparateur [compare_mysteries.py](../scripts/compare_mysteries.py). La fréquence complémentaire provient du fichier français large de wordfreq 3.1.1, SHA-256 `6f16cd80b9b66c5698ed002becea83ae30d0584c3205f1cf01714ad562c00c8b`. Les attributions complètes et le fichier source original sont inclus dans le paquet et le manifeste ; le navigateur ne les télécharge pas pendant une partie.
+
+L’export courant est `cf54af6148419d77a5d01e4f` : **16 143 réponses possibles**, avec les mêmes **60 147 mots admis** et les mêmes vecteurs/classements. Les **101 mots de référence** sont tirables, contre 79 auparavant. Les 9 526 anciens candidats restent tous tirables. Le [rapport détaillé](references/mystery-calibration.json) donne les 22 réintégrations et leurs raisons. Il ne prouve pas une identité avec le filtre officiel.
+
+La mise à jour des vraies données a été testée dans un Worker avec IndexedDB natif et cache HTTP désactivé : une seule liste de **95 000 octets** téléchargée, aucun retéléchargement des **187 216 000 octets** de vecteurs, sauvegarde et dernière proposition conservées. Les contrôles de taille et SHA-256 s’appliquent aux ressources réutilisées ; les normes sont vérifiées avant de valider la nouvelle entrée. Un fichier nouveau corrompu laisse l’ancien cache et la sauvegarde intacts.

@@ -1,4 +1,4 @@
-import { openDatasetCache, readDatasetCache, writeDatasetCache, deleteDatasetCache } from './cache.js';
+import { openDatasetCache, readDatasetCache, readPreviousDatasetCache, writeDatasetCache, deleteDatasetCache } from './cache.js?v=mystery-calibration-1';
 
 // Increase this if the rules for accepting normalized datasets change.
 const VALIDATION_VERSION = 2;
@@ -73,7 +73,7 @@ function decodeDataset(manifest, buffers, checkNorms) {
   expect(manifest.spaceId === undefined || /^[a-f0-9]{24}$/.test(manifest.spaceId));
   return { id: manifest.id, spaceId: manifest.spaceId || null, dimensions: manifest.dimensions, words, vectors, targets, ranking,
     credits: { lexique: Boolean(manifest.lexique), grammalecte: Boolean(manifest.orthographicDictionary),
-      morphalou: Boolean(manifest.morphology) } };
+      morphalou: Boolean(manifest.morphology), frequencies: Boolean(manifest.frequencyLexicon) } };
 }
 
 async function attachLegacyVocabulary(dataset, manifest, source, previousDataId, signal, progress) {
@@ -138,7 +138,19 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
       if (dataset) return await attachLegacyVocabulary(dataset, manifest, source, previousDataId, controller.signal, progress);
     }
     progress('Chargement de l’espace des mots…');
-    const buffers = await Promise.all(records.map(async record => {
+    // A mystery-list update should fetch that list, not the unchanged vector
+    // file. Only a different fingerprint may reuse prior, fully checked blobs.
+    // An invalid exact cache entry is repaired by the normal full download.
+    const previous = !cached ? await readPreviousDatasetCache(cache, source) : null;
+    const buffers = await Promise.all(records.map(async (record, index) => {
+      const blob = previous?.validationVersion === VALIDATION_VERSION && previous.blobs?.[index];
+      if (blob instanceof Blob && blob.size === record.bytes) {
+        try {
+          const buffer = await blob.arrayBuffer();
+          await checkAsset(buffer, record);
+          return buffer;
+        } catch { /* Changed or damaged resource: fetch the new, checked bytes. */ }
+      }
       const buffer = await (await fetchOK(new URL(record.url, source), { signal: controller.signal })).arrayBuffer();
       await checkAsset(buffer, record);
       return buffer;
