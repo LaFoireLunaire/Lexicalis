@@ -291,17 +291,21 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         manifest['assetLicenses']['legacyVocabulary'] = 'CC BY-SA 4.0'
     if morphology:
         manifest['rankedCount'] = len(rankable)
+        manifest['acceptedCount'] = len(rankable)
+        manifest['inputPolicy'] = 'ranking-v1'
         manifest['morphology'] = morphology.metadata()
         manifest['filtering'].update(
             rankedWords=len(rankable),
+            playableWords=len(rankable), storedWords=len(words),
             minimumLemmaFrequency=min_frequency, mysteryFrequency='max(freqlemfilms2, freqlemlivres)',
             mysteryCategories=['NOM singulier', 'ADJ masculin singulier ou invariant'],
-            description='Propositions Lexique/Grammalecte conservées et enrichies des lemmes Morphalou ; '
-                        'classement limité aux lemmes Lexique, ajouts révisés et complément hors flexions connues ; '
+            description='Vecteurs historiques conservés pour la reprise des parties ; '
+                        'propositions et classement limités aux lemmes Lexique, ajouts révisés '
+                        'et complément hors flexions connues ; '
                         'nouveaux mystères : noms singuliers et adjectifs masculins singuliers courants.',
             rankingPolicy='Lemmes Lexique et ajouts révisés ; complément orthographique absent des formes Lexique, '
                           'sauf flexions Morphalou sans lemme de même graphie. Les lemmes Morphalou seuls '
-                          'élargissent les propositions sans intégrer automatiquement le classement.')
+                          'restent stockés sans être automatiquement admis à la saisie ni au classement.')
         for name in ('morphologySource', 'morphologyLicense', 'morphologyNotice', 'morphologyModifications'):
             manifest['assetLicenses'][name] = 'LGPL-LR'
         manifest['assetLicenses']['vocabulary'] = 'CC BY-SA 4.0 ; contributions Morphalou sous LGPL-LR'

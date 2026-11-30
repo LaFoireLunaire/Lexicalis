@@ -33,6 +33,7 @@ export class Game {
     this.dimensions = dimensions;
     this.targets = [...new Set(targets)];
     this.ranking = ranking === null ? Array.from(words, (_, i) => i) : [...ranking];
+    this.accepted = ranked || new Set(this.ranking);
     this.lookup = new Map(words.map((word, i) => [word, i]));
     this.draw = draw;
   }
@@ -120,6 +121,11 @@ export class Game {
     if (!word) throw new GameError('Écrivez un mot pour commencer.');
     const index = this.lookup.get(word);
     if (index === undefined) throw new GameError('Ce mot n’est pas dans le dictionnaire du jeu. Vérifiez les accents.');
+    // Keep historical rows for save restoration, but refuse new submissions
+    // outside the reference vocabulary. A saved, retired mystery can finish.
+    if (!this.accepted.has(index) && index !== this.target) {
+      throw new GameError('Ce mot n’est pas admis. Proposez une forme de référence : singulier, masculin ou infinitif.');
+    }
     const existing = this.entries.findIndex(entry => entry.index === index);
     if (existing !== -1) {
       this.lastSequence = existing;

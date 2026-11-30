@@ -29,6 +29,7 @@ def compare_ranking(manifest_path, reference_path, target):
     ranking = (json.loads((root / manifest['files']['ranking']['url']).read_text())
                if 'ranking' in manifest['files'] else list(range(len(words))))
     ranked = set(ranking)
+    accepted = ranked if manifest.get('inputPolicy') == 'ranking-v1' else set(range(len(words)))
     matrix = np.fromfile(root / manifest['files']['vectors']['url'], dtype='<f4').reshape(len(words), manifest['dimensions'])
     matrix = matrix.astype(np.float64)
     ti = lookup[target]
@@ -43,7 +44,7 @@ def compare_ranking(manifest_path, reference_path, target):
     return {
         'dataId': manifest['id'], 'target': target, 'referenceWords': len(reference),
         'referenceSha256': hashlib.sha256(reference_path.read_bytes()).hexdigest(),
-        'acceptedReferenceWords': sum(word in lookup for word in reference),
+        'acceptedReferenceWords': sum(word in lookup and lookup[word] in accepted for word in reference),
         'rankableReferenceWords': sum(word in lookup and lookup[word] in ranked for word in reference),
         'top1000Overlap': len(shared), 'samePositions': sum(delta == 0 for delta in deltas),
         'meanAbsolutePositionDifferenceOnSharedWords': sum(abs(d) for d in deltas) / len(deltas),
@@ -51,7 +52,8 @@ def compare_ranking(manifest_path, reference_path, target):
             abs((1001 - position) - (1001 - ranks[word] if word in ranks else 0))
             for position, word in enumerate(reference, 1)) / len(reference),
         'missingFromVocabulary': [word for word in reference if word not in lookup],
-        'acceptedButNotRankable': [word for word in reference if word in lookup and lookup[word] not in ranked],
+        'acceptedButNotRankable': [word for word in reference if word in lookup and lookup[word] in accepted and lookup[word] not in ranked],
+        'refusedReferenceWords': [word for word in reference if word in lookup and lookup[word] not in accepted],
         'extraNeighbors': [words[index] for index in order if words[index] not in reference_set],
         'note': 'Ordre fourni par le propriétaire pour une partie terminée ; aucune température serveur déduite. '
                 'Les mots et rangs divergents sont rapportés sans modifier le filtre pour les forcer.',

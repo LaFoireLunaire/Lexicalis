@@ -142,7 +142,8 @@ def build(source, destination, site_url):
         (site / '.nojekyll').touch()
         inventory = {
             'dataId': manifest['id'], 'siteUrl': site_url,
-            'words': manifest['count'], 'mysteries': manifest['targetCount'], 'dimensions': 500,
+            'words': manifest.get('acceptedCount', manifest['count']), 'storedWords': manifest['count'],
+            'mysteries': manifest['targetCount'], 'dimensions': 500,
             'files': [{'path': p.relative_to(site).as_posix(), 'bytes': p.stat().st_size,
                        'sha256': sha256_file(p)} for p in sorted(site.rglob('*')) if p.is_file()],
             'publication': 'Préparé localement ; aucune publication en ligne effectuée par ce script.',

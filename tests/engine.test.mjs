@@ -236,22 +236,58 @@ test('new game clears state and hints', () => {
   assert.equal(fresh.state.lastSequence, null);
 });
 
-test('accepted variants keep their temperatures but never occupy ranking or hint slots', () => {
+test('inflected forms are refused without changing attempts, the last guess or the save', () => {
   const data = dataset(1005);
   data.words[1] = 'étoiles';
   data.ranking = Array.from({ length: 1004 }, (_, i) => i === 0 ? 0 : i + 1);
   const game = started(data);
-  const variant = game.guess('étoiles').state.entries[0];
-  assert.ok(variant.temperature > 99);
-  assert.equal(variant.progression, null);
+  const before = game.guess('lune');
+  assert.throws(() => game.guess('ÉTOILES'), /forme de référence/);
+  assert.deepEqual(game.result(), before);
   assert.equal(game.ranks[2], 999);
   assert.ok(!game.nearest.includes(1));
   for (let i = 0; i < 10; i++) {
     assert.notEqual(game.hint().state.entries.at(-1).word, 'étoiles');
   }
-  const restored = new Game(data).start(game.result().snapshot);
+  // Eligible words remain accepted even outside the nearest thousand.
+  const cold = game.guess(data.words.at(-1));
+  assert.equal(cold.state.entries.at(-1).progression, null);
+});
+
+test('historical inflected guesses survive restoration but cannot be proposed again', () => {
+  const data = dataset();
+  data.words[1] = 'étoiles';
+  const previous = started(data).guess('étoiles');
+  const ranking = Array.from({ length: data.words.length - 1 }, (_, i) => i === 0 ? 0 : i + 1);
+  const game = new Game({ ...data, ranking });
+  const restored = game.start(previous.snapshot);
   assert.ok(restored.restored);
-  assert.deepEqual(restored.state.entries[0], variant);
+  assert.equal(restored.state.entries[0].word, 'étoiles');
+  assert.equal(restored.state.entries[0].temperature, previous.state.entries[0].temperature);
+  assert.equal(restored.state.entries[0].attempt, 1);
+  assert.equal(restored.state.entries[0].progression, null);
+  assert.throws(() => game.guess('étoiles'), /forme de référence/);
+  assert.deepEqual(game.result().snapshot, restored.snapshot);
+});
+
+test('a saved retired mystery outside the accepted pool can still be found', () => {
+  const data = { ...dataset(), spaceId: 'a'.repeat(24), targets: [1] };
+  const previous = started(data).guess('lune');
+  const ranking = [0, 2, 3];
+  const game = new Game({ ...data, id: 'strict-admission', targets: [0], ranking });
+  assert.ok(game.start(previous.snapshot).restored);
+  assert.equal(game.guess(data.words[1]).state.outcome, 'won');
+});
+
+test('independent feminine nouns and reference words ending in s remain admissible', () => {
+  const data = dataset(5);
+  data.words = ['frappe', 'offensive', 'temps', 'jouée', 'attaquants'];
+  data.ranking = [0, 1, 2, 3];
+  const game = started(data);
+  for (const word of ['offensive', 'temps', 'jouée']) game.guess(word);
+  assert.equal(game.result().state.attempts, 3);
+  assert.throws(() => game.guess('attaquants'), /forme de référence/);
+  assert.equal(game.guess('frappe').state.outcome, 'won');
 });
 
 test('a compatible saved verb can finish even when future draws allow only nouns and adjectives', () => {

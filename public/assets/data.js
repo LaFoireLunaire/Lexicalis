@@ -109,6 +109,8 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
       manifest.normalized === true && manifest.dtype === 'float32-le');
     expect(manifest.files?.ranking ? Number.isInteger(manifest.rankedCount) && manifest.rankedCount >= 1 &&
       manifest.rankedCount <= manifest.count : manifest.rankedCount === undefined);
+    expect(manifest.inputPolicy === undefined || manifest.inputPolicy === 'ranking-v1' &&
+      Boolean(manifest.files?.ranking) && manifest.acceptedCount === manifest.rankedCount);
     const names = manifest.files?.ranking ? [...ASSETS, 'ranking'] : ASSETS;
     const records = names.map(name => assetRecord(manifest.files?.[name]));
     const fingerprint = JSON.stringify([VALIDATION_VERSION, 'blob-v1', manifest.schemaVersion, manifest.id, manifest.spaceId || null,

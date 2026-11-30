@@ -10,7 +10,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const publicRoot = path.join(root, 'public');
 const count = 1005, dimensions = 500;
 const words = Array.from({ length: count }, (_, i) => `mot${i}`);
-words[0] = 'étoile'; words[1] = 'astre';
+words[0] = 'étoile'; words[1] = 'astre'; words[2] = 'astres';
 const vectors = Buffer.alloc(count * dimensions * 4);
 for (let i = 0; i < count; i++) {
   const angle = i * Math.PI / (count - 1);
@@ -18,15 +18,17 @@ for (let i = 0; i < count; i++) {
   vectors.writeFloatLE(Math.sin(angle), i * dimensions * 4 + 4);
 }
 const buffers = { vocabulary: Buffer.from(JSON.stringify(words)), targets: Buffer.from('[0]'), vectors,
-  ranking: Buffer.from(JSON.stringify(Array.from({ length: count - 1 }, (_, i) => i === 0 ? 0 : i + 1))) };
+  ranking: Buffer.from(JSON.stringify(Array.from({ length: count }, (_, i) => i).filter(i => i !== 2))) };
 const assetCount = Object.keys(buffers).length;
 let dataId = 'CACHE-TEST-FIXTURE-v1';
+let strictPolicyPublished = false;
 let badNetwork = false;
 let workerPolicy = 'normal';
 const requests = { manifests: 0, assets: 0 };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const manifest = () => ({ schemaVersion: 1, id: dataId, dimensions, count, targetCount: 1,
   rankedCount: JSON.parse(buffers.ranking).length,
+  ...(strictPolicyPublished ? { inputPolicy: 'ranking-v1', acceptedCount: JSON.parse(buffers.ranking).length } : {}),
   dtype: 'float32-le', normalized: true,
   files: Object.fromEntries(Object.entries(buffers).map(([name, bytes]) => [name,
     { url: name, bytes: bytes.length, sha256: digest(bytes) }])) });
@@ -128,10 +130,20 @@ try {
   await main.page.locator('#guess-button').click();
   await main.page.locator('#last-guess-row tr').waitFor();
   const firstScore = await main.page.locator('#last-guess-temperature').innerText();
-  assert.equal(await main.page.locator('#last-guess-progression').innerText(), '—');
+  assert.equal(await main.page.locator('#last-guess-progression .progress-count').innerText(), '999');
+  const beforeRejected = await main.page.evaluate(() => localStorage.getItem('lexicalis.save.v1'));
+  await main.page.locator('#word-input').fill('astres');
+  await main.page.locator('#guess-button').click();
+  await main.page.waitForFunction(() => document.getElementById('word-input').validity.customError);
+  assert.match(await main.page.locator('#word-input').evaluate(node => node.validationMessage), /forme de référence/);
+  assert.equal(await main.page.locator('#attempts').innerText(), '1');
+  assert.equal(await main.page.locator('#last-guess-word').innerText(), 'astre');
+  assert.equal(await main.page.evaluate(() => localStorage.getItem('lexicalis.save.v1')), beforeRejected);
+  cases.push('Forme fléchie refusée par le Worker : validation native, essai et dernière ligne conservés, sauvegarde inchangée');
   cases.push('Premier chargement : quatre ressources téléchargées, classement séparé et cache validé écrit');
 
   const beforeWarm = { ...requests };
+  strictPolicyPublished = true;
   badNetwork = true;
   await ready(main.page, true);
   assert.equal(requests.assets, beforeWarm.assets);
@@ -139,7 +151,7 @@ try {
   assert.equal(await main.page.locator('#attempts').innerText(), '1');
   assert.equal(await main.page.locator('#last-guess-temperature').innerText(), firstScore);
   badNetwork = false;
-  cases.push('Actualisation : manifeste recontrôlé, zéro requête de données, partie et score repris');
+  cases.push('Actualisation et politique de saisie stricte : manifeste recontrôlé, zéro requête de données, partie et score repris');
 
   const originalSave = await main.page.evaluate(() => localStorage.getItem('lexicalis.save.v1'));
   const originalCache = await storage(main.page);
@@ -185,6 +197,13 @@ try {
   assert.equal(requests.assets, beforeRanking + assetCount);
   assert.equal(await main.page.locator('#last-guess-progression .progress-count').innerText(), '999');
   assert.equal(await main.page.locator('#last-guess-temperature').innerText(), firstScore);
+  await main.page.locator('#word-input').fill('astres');
+  await main.page.locator('#guess-button').click();
+  await main.page.waitForFunction(() => document.getElementById('attempts').textContent === '2');
+  assert.equal(await main.page.locator('#last-guess-progression .progress-count').innerText(), '998');
+  await main.page.locator('#word-input').fill('astre');
+  await main.page.locator('#guess-button').click();
+  await main.page.waitForFunction(() => document.getElementById('last-guess-word').textContent === 'astre');
   cases.push('Classement modifié seul : empreinte invalidée, progression recalculée et température conservée');
 
   await storage(main.page, 'corrupt');

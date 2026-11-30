@@ -1,5 +1,5 @@
-import { Game } from './engine.js?v=canonical-ranking-1';
-import { loadDataset } from './data.js?v=canonical-ranking-1';
+import { Game } from './engine.js?v=strict-forms-1';
+import { loadDataset } from './data.js?v=strict-forms-1';
 
 let game;
 self.onmessage = async ({ data: message }) => {

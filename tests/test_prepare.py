@@ -275,7 +275,10 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual({words[i] for i in read('ranking')}, {'blog', 'courir', 'virtuel', 'étoile'})
         self.assertEqual({words[i] for i in read('targets')}, {'virtuel', 'étoile'})
         self.assertEqual(manifest['rankedCount'], 4)
-        # Original vectors are retained even for the accepted, unranked variants.
+        self.assertEqual(manifest['acceptedCount'], 4)
+        self.assertEqual(manifest['inputPolicy'], 'ranking-v1')
+        self.assertEqual(manifest['filtering']['playableWords'], 4)
+        # Original vectors remain for historical rows, including refused forms.
         vectors = np.fromfile(output / manifest['files']['vectors']['url'], dtype='<f4').reshape(-1, 3)
         np.testing.assert_array_equal(vectors[words.index('étoile')], vectors[words.index('étoiles')])
 

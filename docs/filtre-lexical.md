@@ -1,10 +1,12 @@
 # Filtre lexical et rapprochement avec Cémantix
 
-Cette version conserve le modèle `frWac_no_postag_phrase_500_cbow_cut10.bin`, ses 500 dimensions et ses vecteurs normalisés Float32. Elle distingue trois ensembles : les propositions acceptées, les voisins classés et les mots mystères. Il reste un seul mode de jeu.
+Cette version conserve le modèle `frWac_no_postag_phrase_500_cbow_cut10.bin`, ses 500 dimensions et ses vecteurs normalisés Float32. Elle conserve un ensemble commun pour les propositions acceptées et les mots admissibles au classement, avec une sélection distincte pour les mots mystères. Il reste un seul mode de jeu.
 
 ## Propositions acceptées
 
-Le socle Lexique et les propositions déjà validées par Grammalecte sont conservés. Les formes comme les pluriels et conjugaisons gardent leur température et peuvent être proposées. Les lemmes minuscules de Morphalou 3.1, de trois caractères ou plus et possédant un vecteur original valide, élargissent le vocabulaire.
+Les nouvelles propositions doivent appartenir au vocabulaire de référence du fichier `ranking`. Les pluriels, féminins d’adjectifs et conjugaisons qui en ont été écartés sont maintenant refusés avant l’ajout d’un essai. La dernière proposition valide et la sauvegarde restent inchangées. Les noms féminins comme `frappe` ou `offensive`, les mots de référence terminés par s comme `temps`, et les lectures autonomes révisées comme `jouée` restent admis.
+
+Les anciens vecteurs sont conservés uniquement pour reprendre les parties et afficher les essais historiques. Il n’y a pas de suppression par suffixe, de conversion automatique au singulier ou de remplacement par un autre vecteur.
 
 Les caractères autorisés, accents et graphies restent inchangés. Les noms propres ne sont pas transformés en minuscules. Les exclusions révisées, notamment `http`, `https`, `nbsp` et `cedex`, restent prioritaires. Le modèle n’est ni remplacé ni modifié pour faire correspondre un exemple Cémantix.
 
@@ -18,9 +20,9 @@ Le fichier `ranking` contient les indices des mots pouvant participer au top 1 0
 2. Les ajouts manuels révisés.
 3. Le complément orthographique absent du socle Lexique, sauf si Morphalou le connaît uniquement comme forme fléchie sans lemme de même graphie.
 
-Cette politique conserve les infinitifs, les adverbes et les composés. Elle retire notamment des pluriels, féminins et conjugaisons qui occupaient des places supplémentaires. Lorsqu’une forme reste acceptée mais n’est pas sélectionnée pour le classement, elle conserve sa température et n’affiche pas de progression.
+Cette politique conserve les infinitifs, les adverbes et les composés. Elle retire notamment des pluriels, féminins et conjugaisons qui occupaient des places supplémentaires. Les formes non sélectionnées sont refusées à la saisie ; seules leurs lignes déjà enregistrées dans une ancienne partie conservent leur température et peuvent afficher une progression absente.
 
-Les lemmes ajoutés uniquement par Morphalou élargissent les propositions ; ils n’intègrent pas tous automatiquement le classement. L’essai d’une union intégrale des lexiques introduisait des variantes supplémentaires et donnait un résultat moins proche du top « frappe » que la sélection conservatrice. Morphalou sert donc aussi à reconnaître les flexions du complément, plutôt qu’à remplir sans distinction le classement.
+Les lemmes ajoutés uniquement par Morphalou restent dans le stockage de préparation ; ils ne sont pas automatiquement admis à la saisie ni au classement. L’essai d’une union intégrale des lexiques introduisait des variantes supplémentaires et donnait un résultat moins proche du top « frappe » que la sélection conservatrice. Morphalou sert donc aussi à reconnaître les flexions du complément, plutôt qu’à remplir sans distinction le classement.
 
 Les indices proviennent exactement du même classement, sans dévoiler la réponse. Les calculs de températures restent `100 × cosinus`, avec accumulation en double précision sur les vecteurs Float32 et aucun arrondi avant le tri. L’ordre des égalités reste inchangé.
 
@@ -39,9 +41,9 @@ Ce seuil est un choix explicite de Lexicalis pour varier les réponses courantes
 
 ## Sauvegardes et cache
 
-Les sauvegardes du même espace vectoriel sont reprises par les noms des mots. Les essais, indices et dernière ligne sont conservés ; les rangs sont recalculés. Un ancien mot mystère qui sort de la nouvelle sélection reste jouable jusqu’au terme de sa partie, avec la progression 1 000. Il ne revient pas dans les nouveaux tirages.
+Les sauvegardes du même espace vectoriel sont reprises par les noms des mots. Les essais, indices et dernière ligne sont conservés ; les rangs sont recalculés. Une ancienne forme exclue reste visible dans l’historique, mais ne peut plus être soumise à nouveau. Un ancien mot mystère qui sort de la nouvelle sélection reste jouable jusqu’au terme de sa partie, avec la progression 1 000. Il ne revient pas dans les nouveaux tirages.
 
-Le navigateur vérifie également les tailles, SHA-256, indices, doublons et appartenance des mystères au classement. La liste `ranking` fait partie du cache IndexedDB et de son empreinte. Une mise à jour nécessite un premier téléchargement des données correspondantes ; les actualisations suivantes réutilisent le cache validé. Les trois ressources historiques restent lisibles pour les anciennes fixtures et les déploiements compatibles.
+Le navigateur vérifie également les tailles, SHA-256, indices, doublons et appartenance des mystères au classement. La liste `ranking` fait partie du cache IndexedDB et de son empreinte. Le passage à la saisie stricte conserve les fichiers, leurs empreintes et la version du validateur : les vecteurs déjà en cache sont réutilisés. Une mise à jour ultérieure des fichiers nécessite leur téléchargement normal. Les trois ressources historiques restent lisibles pour les anciennes fixtures et les déploiements compatibles.
 
 ## Sources reproductibles
 
@@ -51,9 +53,9 @@ La ressource est attribuée à l’ATILF, au CNRS et à l’Université de Lorra
 
 ## Références et limites
 
-Les résultats et contrôles sont enregistrés dans [canonical-filter.json](references/canonical-filter.json).
+La préparation et la comparaison des classements sont enregistrées dans [canonical-filter.json](references/canonical-filter.json). Ce rapport précède le refus à la saisie ; ses nombres de mots acceptés décrivent l’ancienne politique. Les contrôles de saisie stricte sont dans [strict-forms.json](references/strict-forms.json).
 
-Export `729e14c930c1f43a0834957a` : **93 608 propositions**, **60 147 formes retenues pour le classement**, **9 526 mystères**. Les 84 700 anciennes propositions sont conservées et tous leurs vecteurs sont identiques bit pour bit.
+Export `729e14c930c1f43a0834957a` : **60 147 mots acceptés et retenus pour le classement**, **93 608 vecteurs stockés**, **9 526 mystères**. Les anciens vecteurs restent identiques bit pour bit pour la reprise des parties. Le champ `acceptedCount` indique le nombre de propositions autorisées ; `count` décrit le stockage.
 
 | Mesure | Avant | Après |
 | --- | ---: | ---: |

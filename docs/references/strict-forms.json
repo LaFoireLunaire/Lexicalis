@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-30",
+  "codeVersion": "strict-forms-1",
+  "dataId": "729e14c930c1f43a0834957a",
+  "inputPolicy": "ranking-v1",
+  "acceptedWords": 60147,
+  "storedVectors": 93608,
+  "mysteries": 9526,
+  "rule": "Une nouvelle proposition doit appartenir au fichier ranking. Les essais historiques sont conservés ; un ancien mystère peut être terminé.",
+  "realEngine": {
+    "dataId": "729e14c930c1f43a0834957a",
+    "inputPolicy": "ranking-v1",
+    "acceptedCount": 60147,
+    "storedVectors": 93608,
+    "refused": [
+      "tirs",
+      "attaquants",
+      "surpuissante",
+      "douchez",
+      "étoiles"
+    ],
+    "accepted": [
+      "frappe",
+      "offensive",
+      "temps",
+      "jouée",
+      "courir",
+      "frapper",
+      "offensivement"
+    ],
+    "refusalDoesNotCountOrChangeSave": true,
+    "historicalInflectedRowsPreserved": true,
+    "rankingAndVectorsUnchanged": true
+  },
+  "realBrowser": {
+    "dataId": "729e14c930c1f43a0834957a",
+    "realData": true,
+    "nativeFormRefusal": true,
+    "noAttemptOrLastGuessOrSaveChange": true,
+    "historicalRowsRestored": true,
+    "referenceWordAccepted": true,
+    "dataRequestsOnReload": 0
+  },
+  "tests": {
+    "engine": 24,
+    "python": 24,
+    "cache": 14,
+    "saveMigration": 6,
+    "releaseArchiveAndSeparateOriginIframe": true
+  },
+  "dataFilesAndRankingUnchanged": true,
+  "existingVectorCacheReusable": true,
+  "limits": [
+    "Les ressources lexicales peuvent conserver des homographes ou des formes non identifiées comme fléchies ; aucun retrait mécanique par suffixe.",
+    "La liste de référence reste une approximation du filtre Cémantix."
+  ]
+}
