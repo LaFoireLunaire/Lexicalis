@@ -34,7 +34,7 @@ Le rapport historique `virtuel-filtered-vocabulary.json` distingue l’export in
 
 ## Top 1 000 « piège » — analyse du 1er décembre 2026
 
-`cemantix-piege.txt` reprend les **1 000 mots distincts** fournis par le propriétaire pour une partie terminée, de `piège` à `maffieux`, dans leur ordre. Seul le saut de ligne final est ajouté ; le SHA-256 est `779eccfab727de357229b14844dc343dd1b7d638df22eb4a4783892db81bd4cf`. La date et le numéro de l’édition ne sont pas vérifiés. Aucune température serveur n’est fournie.
+`cemantix-piege.txt` reprend les **1 000 mots distincts** fournis par le propriétaire pour une partie terminée, de `piège` à `maffieux`, dans leur ordre. Les fins de ligne Windows CRLF sont converties en LF et un saut de ligne final est ajouté ; les mots sont inchangés. Le SHA-256 est `779eccfab727de357229b14844dc343dd1b7d638df22eb4a4783892db81bd4cf`. La date et le numéro de l’édition ne sont pas vérifiés. Aucune température serveur n’est fournie.
 
 Le [rapport de comparaison](piege-filter.json) distingue l’ordre relatif des mots dans le modèle original, l’admission des propositions et l’appartenance au top 1 000 exporté. Il conserve les mesures avant/après sur « piège », « frappe » et « virtuel ». Les trois lectures autonomes ajoutées sont justifiées par les ressources lexicales ; la sélection des lemmes Lexique repose sur leurs catégories, avec conservation des homographes lexicaux. Le générateur ne lit aucune de ces références.
 

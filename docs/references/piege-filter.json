@@ -4,7 +4,7 @@
   "referenceFile": "cemantix-piege.txt",
   "referenceSha256": "779eccfab727de357229b14844dc343dd1b7d638df22eb4a4783892db81bd4cf",
   "uploadedFileSha256": "e779cd4999363ddf34fbb2ee3875eb71504275ccf3ce6328f35375981c54b0c1",
-  "referenceNormalization": "Un mot par ligne, ordre fourni conservé ; ajout du saut de ligne final uniquement.",
+  "referenceNormalization": "Un mot par ligne, mots et ordre fournis conservés ; fins de ligne CRLF converties en LF et ajout du saut de ligne final.",
   "originalModelCheck": {
     "modelSha256": "8ec240bf8270138f5bb29232cf93e3f44060a42cacec57b702dbe2dbf67d7976",
     "providedWords": 1000,
