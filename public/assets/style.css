@@ -787,6 +787,111 @@ input[aria-invalid="true"] {
   border-color:#f29382;
   box-shadow:0 0 0 3px #f2938215;
 }
+.game-modes {
+  display:flex;
+  gap:8px;
+  margin-top:18px;
+}
+.game-modes a {
+  padding:8px 20px;
+  border:1px solid #465260;
+  border-radius:999px;
+  font-size:15px;
+  text-decoration:none;
+  color:var(--muted);
+}
+.game-modes a:hover {
+  color:var(--ink);
+  border-color:var(--gold);
+}
+.game-modes a[aria-current="page"] {
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#1f242b;
+  font-weight:650;
+}
+.motus-word-length,.motus-letter-count {
+  font-size:14px;
+  color:var(--muted);
+}
+.motus-letter-count {
+  float:right;
+}
+.motus-legend {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px 16px;
+  padding:0;
+  margin:20px 0 0;
+  list-style:none;
+  font-size:12px;
+  color:var(--muted);
+}
+.motus-legend li {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.motus-key {
+  display:inline-block;
+  width:12px;
+  height:12px;
+  border-radius:2px;
+}
+.motus-grid {
+  width:100%;
+  max-width:min(520px,calc(var(--motus-length,6) * 52px));
+  align-self:center;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:20px 0;
+}
+.motus-row {
+  display:grid;
+  grid-template-columns:repeat(var(--motus-length),minmax(0,1fr));
+  gap:6px;
+}
+.motus-cell {
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  min-width:0;
+  border:1px solid #465260;
+  border-radius:5px;
+  background:#101924;
+  color:var(--ink);
+  font-size:clamp(16px,3.8vw,25px);
+  font-weight:650;
+  line-height:1;
+}
+.motus-cell.given {
+  color:var(--gold);
+}
+.motus-row[aria-current="true"] .motus-cell:not(.correct):not(.present):not(.absent) {
+  border-color:var(--gold);
+}
+.motus-cell.correct,.motus-key.correct {
+  background:#b14555;
+  border-color:#e48c9a;
+}
+.motus-cell.present,.motus-key.present {
+  background:#e6bf82;
+  border-color:#e6bf82;
+  border-radius:50%;
+  color:#1f242b;
+}
+.motus-cell.absent,.motus-key.absent {
+  background:#2b3c50;
+  border-color:#43556a;
+}
+.motus-result {
+  align-self:center;
+  width:100%;
+  max-width:520px;
+  margin:0;
+}
 @media(max-width:360px) {
   .col-attempt {
     width:28px;

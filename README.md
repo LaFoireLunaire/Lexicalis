@@ -1,12 +1,22 @@
 # Lexicalis — La Foire Lunaire
 
-Jeu de [La Foire Lunaire](https://lafoirelunaire.blogspot.com/) : jeu français de proximité sémantique, à parties illimitées, conçu pour un hébergement statique et une intégration Blogger par iframe. Aucun compte, service d’IA payant ou serveur de calcul. Les calculs se font dans un Web Worker du navigateur.
+Jeu de [La Foire Lunaire](https://lafoirelunaire.blogspot.com/) : deux modes français, Proximité et Motus, à parties illimitées, conçu pour un hébergement statique et une intégration Blogger par iframe. Aucun compte, service d’IA payant ou serveur de calcul. Les calculs se font dans un Web Worker du navigateur.
 
-**État actuel :** le jeu conserve le modèle frWaC original à 500 dimensions Float32. Les propositions sont limitées aux formes de référence retenues pour le classement et les indices. Les formes fléchies écartées sont refusées sans compter d’essai. Les nouveaux mystères sont des noms et adjectifs de référence au singulier ou de graphie invariable, ainsi que des verbes à l’infinitif courants ; les parties en cours sont conservées. Le filtre est rapproché des trois références Cémantix fournies, sans revendiquer son identité avec le serveur. Voir les [règles et résultats du filtre](docs/filtre-lexical.md). La version préparée compte **59 890 mots acceptés**, **93 608 vecteurs conservés pour les reprises** et **16 143 mystères**. Les fichiers volumineux sont générés dans `public/data/` et ignorés par Git.
+**Mode Proximité :** le jeu conserve le modèle frWaC original à 500 dimensions Float32. Les propositions sont limitées aux formes de référence retenues pour le classement et les indices. Les formes fléchies écartées sont refusées sans compter d’essai. Les nouveaux mystères sont des noms et adjectifs de référence au singulier ou de graphie invariable, ainsi que des verbes à l’infinitif courants ; les parties en cours sont conservées. Le filtre est rapproché des trois références Cémantix fournies, sans revendiquer son identité avec le serveur. Voir les [règles et résultats du filtre](docs/filtre-lexical.md). La version préparée compte **59 890 mots acceptés**, **93 608 vecteurs conservés pour les reprises** et **16 143 mystères**. Les fichiers volumineux sont générés dans `public/data/` et ignorés par Git.
 
-Le [cahier des charges](docs/specification.md) est conservé dans le dépôt. Motus, les défis quotidiens et le multijoueur ne sont pas implémentés.
+Le [cahier des charges initial](docs/specification.md) est conservé dans le dépôt. Motus a été ajouté à la demande du propriétaire le 1er décembre 2026 ; les défis quotidiens et le multijoueur ne sont pas implémentés.
 
-Le jeu utilise uniquement le **mode Classique**. Les variantes expérimentales et leur sélecteur ont été retirés. Au chargement, les anciens réglages, sauvegardes et cache propres à ces variantes sont nettoyés ; la partie classique et son cache de vecteurs sont conservés.
+Le mode **Proximité** conserve le moteur classique et sa partie. Le mode **Motus** est accessible depuis le choix en haut du jeu et sur `motus.html`. Chaque mode possède sa sauvegarde. Les anciennes variantes sémantique/comparaison restent retirées ; leur nettoyage conserve les deux modes actuels et le cache de vecteurs.
+
+## Motus
+
+Six propositions permettent de trouver un mot de **6 à 10 lettres**, avec la première lettre révélée dans une grille de six lignes. Le mot proposé doit avoir la même longueur et appartenir aux formes de référence de Lexicalis. Les mots inconnus, de longueur incorrecte ou déjà proposés ne coûtent aucun essai. Les accents et la casse sont ignorés ; `œ` devient `OE`, `æ` devient `AE`.
+
+Un carré rouge indique une lettre bien placée, un cercle jaune une lettre mal placée, une case bleue une lettre absente ou proposée en trop. Le moteur réserve d’abord les correspondances exactes puis distribue les occurrences restantes : les lettres répétées ne sont pas signalées plus souvent qu’elles n’existent dans la réponse. Les états sont aussi décrits pour les lecteurs d’écran.
+
+La sélection courante contient **11 313 mystères** et **34 539 propositions normalisées**. Elle provient des listes vérifiées du même export, sans changer les filtres du mode Proximité. Motus charge uniquement vocabulaire, mystères et classement : environ **1,60 Mo**, sans les 187 Mo de vecteurs. Ces listes peuvent être reprises depuis le cache Proximité après contrôle des tailles et SHA-256 ; elles sont aussi conservées sous une clé de cache distincte. Un échec de stockage laisse le mode jouable.
+
+La clé `lexicalis.save.motus.v1` garde la partie de lettres ; `lexicalis.save.v1` reste celle de Proximité. Passer d’un mode à l’autre dans l’iframe ne remplace aucune partie. Après victoire, six erreurs ou abandon confirmé, une nouvelle partie peut être lancée. Le même bloc Blogger donne accès aux deux modes.
 
 ## Développement
 
@@ -123,6 +133,7 @@ npm test
 npm run test:python
 npm run test:browser
 npm run test:input
+npm run test:motus
 npm run test:cache
 npm run test:upgrade
 ```

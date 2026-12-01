@@ -9,6 +9,7 @@
     "test:python": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
     "test:browser": "node scripts/browser-test.mjs",
     "test:input": "node scripts/test-input-experience.mjs",
+    "test:motus": "node scripts/test-motus.mjs",
     "test:real": "node scripts/smoke-real-data.mjs",
     "build:site": "python3 scripts/build_site.py",
     "test:release": "node scripts/test-release.mjs",

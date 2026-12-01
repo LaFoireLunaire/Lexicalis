@@ -233,3 +233,84 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
     clearTimeout(timer);
   }
 }
+
+// Motus needs words and their eligibility, never the vector matrix. Keep its
+// small cache under a different key while allowing verified Classic blobs to
+// supply the same three lists without reading the vectors' Blob.
+export async function loadMotusDataset(manifestUrl, progress = () => {}) {
+  if (!globalThis.crypto?.subtle) throw new Error('Une connexion HTTPS est nécessaire pour charger le jeu.');
+  const source = new URL(manifestUrl).href;
+  const key = source + '#motus';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 300000);
+  let cache;
+  try {
+    progress('Lecture du dictionnaire Motus…');
+    const manifest = await (await fetchOK(source, { signal: controller.signal, cache: 'no-cache' })).json();
+    expect(manifest.schemaVersion === 1 && typeof manifest.id === 'string' && manifest.id &&
+      Number.isInteger(manifest.count) && manifest.count >= 1000 &&
+      Number.isInteger(manifest.targetCount) && manifest.targetCount > 0);
+    expect(!manifest.files?.ranking || Number.isInteger(manifest.rankedCount) &&
+      manifest.rankedCount > 0 && manifest.rankedCount <= manifest.count);
+    expect(manifest.inputPolicy === undefined || manifest.inputPolicy === 'ranking-v1' &&
+      Boolean(manifest.files?.ranking) && manifest.acceptedCount === manifest.rankedCount);
+    const names = ['vocabulary', 'targets', ...(manifest.files?.ranking ? ['ranking'] : [])];
+    const records = names.map(name => assetRecord(manifest.files?.[name]));
+    const fingerprint = JSON.stringify(['motus-words-v1', manifest.id, manifest.count, manifest.targetCount,
+      manifest.rankedCount ?? null, ...records.map(record => [new URL(record.url, source).href, record.sha256, record.bytes])]);
+    const decode = buffers => {
+      const decoder = new TextDecoder('utf-8', { fatal: true });
+      const [words, targets, ranking = null] = buffers.map(buffer => JSON.parse(decoder.decode(buffer)));
+      expect(Array.isArray(words) && words.length === manifest.count && new Set(words).size === words.length &&
+        words.every(word => typeof word === 'string' && word && word === word.normalize('NFC').toLocaleLowerCase('fr')));
+      const validIndices = (indices, count) => Array.isArray(indices) && indices.length === count &&
+        new Set(indices).size === indices.length && indices.every(index => Number.isInteger(index) && index >= 0 && index < words.length);
+      expect(validIndices(targets, manifest.targetCount));
+      if (manifest.files?.ranking) {
+        expect(validIndices(ranking, manifest.rankedCount));
+        const accepted = new Set(ranking);
+        expect(targets.every(index => accepted.has(index)));
+      }
+      return { id: manifest.id, words, targets, ranking,
+        credits: { lexique: Boolean(manifest.lexique), grammalecte: Boolean(manifest.orthographicDictionary),
+          morphalou: Boolean(manifest.morphology), frequencies: Boolean(manifest.frequencyLexicon) } };
+    };
+    cache = await openDatasetCache();
+    const cached = await readDatasetCache(cache, key, fingerprint);
+    if (cached?.validationVersion === 1) {
+      try {
+        progress('Lecture du dictionnaire Motus enregistré…');
+        expect(Array.isArray(cached.blobs) && cached.blobs.length === names.length &&
+          cached.blobs.every((blob, i) => blob instanceof Blob && blob.size === records[i].bytes));
+        const buffers = await Promise.all(cached.blobs.map(blob => blob.arrayBuffer()));
+        await verifyAssets(buffers, records, progress);
+        return decode(buffers);
+      } catch { await deleteDatasetCache(cache, key); }
+    }
+    const classic = await readPreviousDatasetCache(cache, source);
+    const update = assetProgress(progress, 'Chargement du dictionnaire Motus…', 'download', records);
+    const verified = names.map(() => false);
+    const buffers = await Promise.all(records.map(async (record, index) => {
+      const classicIndex = { vocabulary: 0, targets: 1, ranking: 3 }[names[index]];
+      const blob = classic?.blobs?.[classicIndex];
+      if (blob instanceof Blob && blob.size === record.bytes) {
+        try {
+          const buffer = await blob.arrayBuffer();
+          await checkAsset(buffer, record);
+          verified[index] = true;
+          update(index, buffer.byteLength);
+          return buffer;
+        } catch { /* Re-fetch this list; leave the Classic cache intact. */ }
+      }
+      return fetchAsset(new URL(record.url, source), record, controller.signal, bytes => update(index, bytes));
+    }));
+    await verifyAssets(buffers, records, progress, verified);
+    const dataset = decode(buffers);
+    await writeDatasetCache(cache, key, fingerprint, buffers, 1);
+    return dataset;
+  } finally {
+    controller.abort();
+    cache?.close();
+    clearTimeout(timer);
+  }
+}

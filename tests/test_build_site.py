@@ -77,6 +77,14 @@ class SitePackageTests(unittest.TestCase):
             build(self.source, self.root / 'bad-extra', self.url)
         self.assertFalse((self.root / 'bad-extra').exists())
 
+    def test_motus_page_and_modules_are_shipped_with_the_main_game(self):
+        (self.source / 'motus.html').write_text('<html lang="fr">Motus — test fixture</html>')
+        (self.source / 'assets' / 'motus-app.js').write_text('/* Motus fixture */')
+        build(self.source, self.destination, self.url)
+        with zipfile.ZipFile(self.destination / 'lexicalis-site.zip') as bundle:
+            self.assertIn('motus.html', bundle.namelist())
+            self.assertIn('assets/motus-app.js', bundle.namelist())
+
     def test_paths_cannot_escape_or_follow_symlinks(self):
         outside = self.root / 'outside'
         outside.write_bytes(b'not-public')

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="Motus dans Lexicalis : retrouvez le mot lettre après lettre, avec sa première lettre et six essais.">
+  <title>Motus · Lexicalis · La Foire Lunaire</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23e5bc78' d='M48 49A26 26 0 0119 7a27 27 0 1029 42'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css?v=motus-1">
+  <script src="config.js"></script>
+  <script type="module" src="assets/motus-app.js?v=motus-1"></script>
+</head>
+<body>
+<div class="lexicalis">
+  <header class="masthead">
+    <h1 class="game-title"><img class="game-logo" src="assets/lexicalis-logo-8e25aff2.png" alt="Lexicalis" width="2170" height="725" decoding="async"></h1>
+    <button class="text-button" id="rules-button" type="button"><span aria-hidden="true">?</span> Comment jouer</button>
+  </header>
+  <nav class="game-modes" aria-label="Mode de jeu">
+    <a href="./">Proximité</a>
+    <a href="motus.html" aria-current="page">Motus</a>
+  </nav>
+  <main>
+    <div class="game-layout">
+      <section class="game-panel motus-panel" aria-label="Votre partie de Motus">
+        <div class="panel-top"><div class="live-label"><span></span> MOTUS</div>
+          <button type="button" id="give-up-button" class="text-button" disabled>Abandonner la partie</button>
+          <button type="button" id="new-button" class="text-button" hidden disabled><span aria-hidden="true">↻</span> Nouvelle partie</button>
+        </div>
+        <div class="game-tools">
+          <div class="counters"><p><strong id="attempts">0</strong> <span>/ 6 essais</span></p></div>
+          <p id="motus-word-length" class="motus-word-length"></p>
+        </div>
+        <form id="guess-form" autocomplete="off">
+          <label for="word-input">Votre proposition <span id="motus-letter-count" class="motus-letter-count" aria-hidden="true"></span></label>
+          <div class="input-row">
+            <div class="word-entry">
+              <input id="word-input" name="lexicalis-motus-guess" type="search" placeholder="Préparation du jeu…" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="send" maxlength="32" aria-describedby="word-loading-status" disabled>
+              <div id="word-loading" class="word-loading" role="progressbar" aria-label="Préparation du dictionnaire Motus" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            </div>
+            <button id="guess-button" class="primary" type="submit" disabled>Proposer</button>
+          </div>
+          <p id="word-loading-status" class="loading-status">Lecture du dictionnaire Motus…</p>
+        </form>
+        <span id="announcer" class="sr-only" role="status" aria-live="polite"></span>
+        <button id="retry-button" class="secondary" type="button" hidden>Réessayer le chargement</button>
+        <ul class="motus-legend" aria-label="Couleurs de la grille">
+          <li><span class="motus-key correct" aria-hidden="true"></span> Bien placée</li>
+          <li><span class="motus-key present" aria-hidden="true"></span> Mal placée</li>
+          <li><span class="motus-key absent" aria-hidden="true"></span> Absente</li>
+        </ul>
+        <div id="motus-grid" class="motus-grid" role="table" aria-label="Grille de Motus" hidden></div>
+        <div id="result" class="result motus-result" role="status" hidden></div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="footer-brand">✦ Lexicalis <span>— La Foire Lunaire</span></div><p>Jeu de lettres inspiré de Motus.</p><p id="lexique-credit" hidden>Vocabulaire et fréquences : <a href="https://www.lexique.org/" target="_blank" rel="noopener">Lexique383 — Boris New, Christophe Pallier et collaborateurs</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p><p id="grammalecte-credit" hidden>Validation orthographique complémentaire : <a href="https://grammalecte.net/" target="_blank" rel="noopener">Grammalecte — Olivier R. et contributeurs</a>, <a href="assets/licenses/MPL-2.0.txt" target="_blank" rel="noopener">MPL 2.0</a> ; <a href="assets/licenses/grammalecte-NOTICE.txt" target="_blank" rel="noopener">notice et contributeurs</a>. Les sources sont indiquées dans le manifeste.</p><p id="morphalou-credit" hidden>Formes de référence : <a href="https://hdl.handle.net/11403/morphalou/v3.1" target="_blank" rel="noopener">Morphalou 3.1 — ATILF, CNRS et Université de Lorraine</a>, <a href="assets/licenses/LGPL-LR.txt" target="_blank" rel="noopener">LGPL-LR</a>. Sélection et transformations décrites dans le manifeste.</p><p id="frequency-credit" hidden>Fréquences complémentaires : <a href="https://pypi.org/project/wordfreq/3.1.1/" target="_blank" rel="noopener">wordfreq — Robyn Speer et contributeurs</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> ; <a href="assets/licenses/wordfreq-NOTICE.txt" target="_blank" rel="noopener">sources, auteurs SUBTLEX et attributions</a>.</p><p><a href="data/manifest.json" target="_blank" rel="noopener">Sources et transformations des données</a>.</p></footer>
+</div>
+<dialog id="rules-dialog"><div class="dialog-inner">
+  <p class="eyebrow">MOTUS</p><h2>Un mot,<br>lettre après lettre.</h2>
+  <p>Trouvez un mot de 6 à 10 lettres en six propositions. Sa première lettre est révélée et la largeur de la grille indique sa longueur.</p>
+  <ol><li>Proposez un mot du même nombre de lettres.</li><li>Un carré rouge indique une lettre bien placée. Un cercle jaune indique une lettre présente ailleurs dans le mot. Une case bleue indique une lettre absente ou proposée trop de fois.</li><li>Chaque occurrence compte : une lettre ne peut être marquée présente que le nombre de fois où elle apparaît réellement.</li></ol>
+  <p>Les accents et la casse ne comptent pas ; œ s’écrit OE et æ s’écrit AE dans la grille. Les mots doivent appartenir au vocabulaire de référence de Lexicalis. Une proposition de longueur incorrecte, inconnue ou déjà jouée ne coûte aucun essai.</p>
+  <p>Chaque mode garde sa propre partie. Vous pouvez jouer autant de parties que vous le souhaitez.</p>
+  <form method="dialog"><button class="primary">À moi de jouer</button></form>
+</div></dialog>
+<dialog id="confirm-dialog"><div class="dialog-inner"><p class="eyebrow">MOTUS</p><h2>Dévoiler le mot mystère ?</h2><p>Cette partie prendra fin et le mot sera révélé.</p><div class="dialog-actions"><button id="cancel-confirm" class="secondary" type="button">Continuer à chercher</button><button id="accept-confirm" class="primary" type="button">Abandonner et révéler</button></div></div></dialog>
+</body>
+</html>

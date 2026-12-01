@@ -1,5 +1,7 @@
 # Projet Lexicalis — La Foire Lunaire
 
+> Note de suivi — 1er décembre 2026 : le propriétaire a demandé et autorisé l’ajout de Motus. Les mentions ci-dessous limitant le projet au mode de proximité décrivent le périmètre initial archivé. Le fonctionnement actuel figure dans le README.
+
 ## 1. Présentation du projet
 
 Lexicalis est un projet de jeu autour des mots français destiné à être intégré à mon blog Blogger « La Foire Lunaire », qui accueille également mon projet Fractalarium.

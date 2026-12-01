@@ -112,6 +112,8 @@ def build(source, destination, site_url):
             or manifest.get('count', 0) < 1000 or manifest.get('targetCount', 0) < 2000):
         raise ValueError('Le manifeste ne décrit pas un export de production compatible.')
     selected = {'index.html', 'config.js', 'data/manifest.json'}
+    if (source / 'motus.html').exists():
+        selected.add('motus.html')
     assets_root = source / 'assets'
     for path in sorted(assets_root.rglob('*')):
         if path.is_symlink():

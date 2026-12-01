@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-01",
+  "dataId": "db4c4853823f052f0ca28c0d",
+  "modes": [
+    "proximity",
+    "motus"
+  ],
+  "classicGameAndVectorsUnchanged": true,
+  "motus": {
+    "attempts": 6,
+    "minimumLength": 6,
+    "maximumLength": 10,
+    "eligibleMysteries": 11313,
+    "acceptedNormalizedGuesses": 34539,
+    "mysteriesByLength": {
+      "6": 2386,
+      "7": 2724,
+      "8": 2594,
+      "9": 2116,
+      "10": 1493
+    },
+    "firstLetterGiven": true,
+    "normalization": "Casse et accents ignorés ; Œ=OE, Æ=AE ; graphies de référence du classement, sans ajout automatique de flexions.",
+    "letterFeedback": "Correspondances exactes réservées avant allocation, de gauche à droite, des occurrences restantes. Carré rouge : bien placée ; cercle jaune : mal placée ; bleu : absente ou occurrence supplémentaire.",
+    "sameLengthRequired": true,
+    "unknownAndDuplicateGuessesDoNotConsumeAttempts": true,
+    "separateSaveKey": "lexicalis.save.motus.v1",
+    "classicSaveKeyPreserved": "lexicalis.save.v1",
+    "wordListBytes": 1600952,
+    "vectorBytesNotNeeded": 187216000,
+    "separateCacheKeySuffix": "#motus"
+  },
+  "tests": {
+    "javascript": 40,
+    "python": 27,
+    "classicBrowser": 39,
+    "input": 10,
+    "classicCache": 15,
+    "classicMigration": 6
+  },
+  "motusBrowser": {
+    "checks": 12,
+    "cases": [
+      "Motus seul : première lettre et grille 6 × 6, trois listes vérifiées, aucun téléchargement de vecteurs",
+      "Longueur incorrecte, mot inconnu et flexion exclue : aucun essai ni sauvegarde modifiés",
+      "Saisie et Entrée : aperçu, couleurs/cercle et libellés accessibles, comptage des occurrences",
+      "Accents et casse ignorés, doublon refusé, reprise après rechargement sans aucune requête de données",
+      "Aller-retour Proximité/Motus : deux parties indépendantes, compteurs et dernières propositions conservés",
+      "Cache Motus corrompu : reprise avec les listes Classiques sans lire ni télécharger leur Blob de vecteurs",
+      "Victoire, reprise de partie terminée et nouvelle grille",
+      "Six erreurs : réponse révélée ; abandon confirmé séparément, sans essai supplémentaire",
+      "Mobile émulé : grille jusqu’à dix lettres sans débordement à 320–1024 px, focus haut et validation clavier",
+      "SHA-256 incorrect : jeu bloqué puis nouvelle tentative réussie",
+      "Classement null avec SHA-256 valide : refusé avant mise en cache",
+      "IndexedDB refusé dans le Worker : jeu toujours utilisable"
+    ],
+    "fixtureOnly": true,
+    "httpCache": "no-store",
+    "actualWorkerAndIndexedDB": true,
+    "browser": "156.0.8078.79",
+    "limit": "Mobile émulé ; pas de clavier Android physique. Les tests de données réelles et d’iframe sont effectués sur le paquet séparément."
+  },
+  "release": {
+    "archiveIntegrity": true,
+    "allInventoryHashesValid": true,
+    "projectSubpath": "/Lexicalis/",
+    "realDataDesktopAndMobile": true,
+    "separateOriginIframe": true,
+    "parentStylesIsolated": true,
+    "iframeGuessAccepted": true,
+    "iframeCrossSite": true,
+    "iframeCacheReload": true,
+    "iframeDataFetchesOnReload": 0,
+    "iframeManifestRechecked": true,
+    "modes": [
+      "proximity",
+      "motus"
+    ],
+    "experimentalAssetsAbsent": true,
+    "motusRealDictionary": true,
+    "motusSeparateOriginIframe": true,
+    "independentModeSaves": true,
+    "motusDataRequestsFromClassicCache": 0,
+    "classicReturnWithoutDataRequests": true,
+    "motusColdDataRequests": 3,
+    "motusVectorRequests": 0,
+    "motusWarmReloadDataRequests": 0,
+    "motusGivenFirstLetter": true,
+    "motusColorAndOccurrenceFeedback": true,
+    "motusWon": true,
+    "horizontalOverflow": false,
+    "fullViewportIframe": true,
+    "themeColumnEscaped": true,
+    "compactHeaderAndRequestedRemovals": true,
+    "limit": "Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement."
+  },
+  "codeSha256": {
+    "public/motus.html": "f5fdb182f8999343d38c83620deba0ef6cefce7d161fb52411293a0370aead29",
+    "public/assets/motus-app.js": "965bd8d8e100aa2ede6ea9edcf82b4f7fc3c0237c21c81c7bcf9fb1cdd4903de",
+    "public/assets/motus-engine.js": "1ebef635891dcdc0cfc38c0e31066ed27600b3628a06100c0eeebb1a5558fc2c",
+    "public/assets/motus-worker.js": "27ed1684ef80a5d8b49ba991fb405c30a37572038073d7e39590a2dfe8510a09",
+    "public/assets/data.js": "cfa76d7c15fe5d4ba0866521eb6e5e04b1c1caae2dd7e6170fddc00e5b3233c7",
+    "public/assets/style.css": "c1db6a7902574f35afb336ca0e5f35271fa43a37c80a9f91e1208710b8b974f1"
+  },
+  "limitations": "Chromium local, téléphone émulé et iframe sur une autre origine locale. Aucun appareil Android physique ni modification du vrai thème Blogger."
+}

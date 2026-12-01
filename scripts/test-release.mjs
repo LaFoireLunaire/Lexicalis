@@ -146,11 +146,89 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.deepEqual(errors, []);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: path.join(root, 'test-results/release-blogger.png'), fullPage: true });
+  // Start the interactive mobile flow at its final viewport after the wide
+  // layout sweep; a reload also rechecks the existing Classic save/cache.
+  await page.reload();
+  await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+  const classicSave = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1'));
+  assert.ok(vocabulary.includes('banane') && vocabulary.includes('cabane'));
+  await frame.locator('html').evaluate(dataId => localStorage.setItem('lexicalis.save.motus.v1', JSON.stringify({
+    game: { schemaVersion: 1, dataId, target: 'BANANE', entries: [], outcome: 'playing' },
+  })), dataManifest.id);
+  const beforeMotus = { ...requests };
+  try {
+    await frame.getByRole('link', { name: 'Motus', exact: true }).click({ timeout: 5000 });
+  } catch (error) {
+    const geometry = await frame.locator('.game-modes').evaluate(node => ({
+      scrollY, width: innerWidth, height: innerHeight,
+      viewport: { top: visualViewport.offsetTop, left: visualViewport.offsetLeft, scale: visualViewport.scale },
+      links: [...node.children].map(link => {
+        const r = link.getBoundingClientRect();
+        return { label: link.textContent, rect: { x: r.x, y: r.y, width: r.width, height: r.height },
+          hit: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.outerHTML };
+      }),
+    }));
+    const parent = await page.evaluate(() => ({ width: innerWidth, height: innerHeight, scrollY,
+      scale: visualViewport.scale, viewportWidth: visualViewport.width }));
+    const bounds = await frame.getByRole('link', { name: 'Motus', exact: true }).boundingBox();
+    console.log(JSON.stringify({ motusNavigationGeometry: geometry, parent, bounds }));
+    await page.screenshot({ path: path.join(root, 'test-results/motus-iframe-click.png') });
+    throw error;
+  }
+  await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+  assert.equal(await frame.locator('.motus-row').count(), 6);
+  assert.equal(await frame.locator('.motus-row:first-child .motus-cell').count(), 6);
+  assert.equal(await frame.locator('.motus-row:first-child .motus-cell:first-child').innerText(), 'B');
+  assert.equal(requests.assets, beforeMotus.assets);
+  await frame.locator('#word-input').fill('cabane');
+  await frame.locator('#guess-button').click();
+  await frame.locator('.motus-row:first-child .present').waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '1');
+  const motusSave = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1'));
+  await frame.getByRole('link', { name: 'Proximité', exact: true }).click();
+  await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+  assert.equal(await frame.locator('#last-guess-temperature').innerText(), lastTemperature);
+  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
+  assert.equal(requests.assets, beforeMotus.assets);
+  await frame.getByRole('link', { name: 'Motus', exact: true }).click();
+  await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1')), motusSave);
+  for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    assert.ok(await frame.locator('html').evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await frame.locator('.motus-row:first-child .present').evaluate(node => getComputedStyle(node).borderRadius), '50%');
+  }
+  await frame.locator('#word-input').fill('BANANE');
+  await frame.locator('#guess-button').click();
+  await frame.locator('#result').waitFor();
+  assert.equal(await frame.locator('#result strong').innerText(), 'BANANE');
+  assert.equal(await frame.locator('.motus-row:nth-child(2) .correct').count(), 6);
+  assert.equal(requests.assets, beforeMotus.assets);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: path.join(root, 'test-results/release-blogger-motus.png'), fullPage: true });
+  const coldContext = await browser.newContext({ ...devices['Pixel 7'] });
+  const coldPage = await coldContext.newPage();
+  const coldRequests = [];
+  coldPage.on('request', request => { if (assetUrls.has(request.url())) coldRequests.push(request.url()); });
+  await coldPage.goto(new URL('motus.html', appUrl).href);
+  await coldPage.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+  assert.equal(coldRequests.length, 3);
+  assert.ok(!coldRequests.includes(new URL(dataManifest.files.vectors.url, manifestUrl).href));
+  assert.ok(await coldPage.locator('.motus-row:first-child .motus-cell').count() >= 6);
+  const coldCount = coldRequests.length;
+  await coldPage.reload();
+  await coldPage.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+  assert.equal(coldRequests.length, coldCount);
+  await coldContext.close();
   const report = { archiveIntegrity: true, allInventoryHashesValid: true, projectSubpath: '/Lexicalis/',
     realDataDesktopAndMobile: true, separateOriginIframe: true, parentStylesIsolated: true,
     iframeGuessAccepted: true, iframeCrossSite: true, iframeCacheReload: true,
     iframeDataFetchesOnReload: 0, iframeManifestRechecked: true,
-    classicOnly: true, experimentalAssetsAbsent: true,
+    modes: ['proximity', 'motus'], experimentalAssetsAbsent: true,
+    motusRealDictionary: true, motusSeparateOriginIframe: true, independentModeSaves: true,
+    motusDataRequestsFromClassicCache: 0, classicReturnWithoutDataRequests: true,
+    motusColdDataRequests: 3, motusVectorRequests: 0, motusWarmReloadDataRequests: 0,
+    motusGivenFirstLetter: true, motusColorAndOccurrenceFeedback: true, motusWon: true,
     horizontalOverflow: false, fullViewportIframe: true,
     themeColumnEscaped: true, compactHeaderAndRequestedRemovals: true,
     limit: 'Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement.' };

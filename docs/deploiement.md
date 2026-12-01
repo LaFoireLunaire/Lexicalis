@@ -84,6 +84,6 @@ Le constructeur refuse d’écraser une sortie existante afin de préserver vos 
 
 Le test vérifie le ZIP et toutes les empreintes, l’extrait sous `/Lexicalis/`, joue avec les vraies données sur ordinateur et mobile émulé, puis teste le bloc Blogger réellement généré depuis un autre site local, avec une colonne étroite transformée et des styles parents incompatibles. Il vérifie la reprise et l’absence de nouvelle requête de vecteurs après actualisation, y compris dans cette iframe. Le remplissage exact de la fenêtre est vérifié en 320 × 700, 390 × 844 et 1 440 × 900 pixels, ainsi que les éléments supprimés de l’interface. Il arrête ses serveurs temporaires et laisse les rapports dans `test-results/`.
 
-Le jeu conserve uniquement le mode Classique. La mise à jour nettoie les anciens modes sans invalider la partie classique ni le cache existant des vecteurs. Le bloc Blogger garde la même URL.
+Le jeu propose les modes Proximité et Motus depuis le même bloc Blogger. `motus.html` est inclus dans le paquet, avec ses modules ; il charge uniquement les listes de mots, sans les vecteurs. Le passage entre les deux pages conserve les sauvegardes séparées et le cache existant. Le bloc Blogger garde la même URL.
 
 La syntaxe du workflow a été validée avec Actionlint 1.7.7, dont le binaire a été contrôlé contre les SHA-256 de sa release officielle. Les étapes Python correspondent à la chaîne de préparation déjà exécutée sur les vraies données. Le workflow se déclenche automatiquement sur `main` ; consulter le run du commit publié pour vérifier son résultat.
