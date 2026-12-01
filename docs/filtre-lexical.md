@@ -16,11 +16,13 @@ Le fichier `config/vocabulary-overrides.json` ajoute aussi des termes sportifs r
 
 Le fichier `ranking` contient les indices des mots pouvant participer au top 1 000 :
 
-1. Les lemmes de Lexique, toutes catégories grammaticales confondues.
+1. Les lemmes de Lexique ayant une lecture NOM, ADJ, VER, ADV ou ONO : noms, adjectifs, verbes, adverbes et onomatopées. Les homographes sont conservés dès qu’une de ces lectures existe, même si d’autres lignes sont grammaticales.
 2. Les ajouts manuels révisés.
 3. Le complément orthographique absent du socle Lexique, sauf si Morphalou le connaît uniquement comme forme fléchie sans lemme de même graphie.
 
 Cette politique conserve les infinitifs, les adverbes et les composés. Elle retire notamment des pluriels, féminins et conjugaisons qui occupaient des places supplémentaires. Les formes non sélectionnées sont refusées à la saisie ; seules leurs lignes déjà enregistrées dans une ancienne partie conservent leur température et peuvent afficher une progression absente.
+
+Les lemmes uniquement grammaticaux, tels que `les`, `sans`, `lui-même` ou `celui-là`, ne sont plus admis par le seul fait que Lexique les donne comme lemmes. `on` et `car` ont aussi une lecture nominale, `mais` une lecture adverbiale et `quoi` des lectures ADJ/ONO : ils restent admis. La règle porte sur les lectures lexicales, sans liste d’exclusion construite à partir d’un top donné.
 
 Les lemmes ajoutés uniquement par Morphalou restent dans le stockage de préparation ; ils ne sont pas automatiquement admis à la saisie ni au classement. L’essai d’une union intégrale des lexiques introduisait des variantes supplémentaires et donnait un résultat moins proche du top « frappe » que la sélection conservatrice. Morphalou sert donc aussi à reconnaître les flexions du complément, plutôt qu’à remplir sans distinction le classement.
 
@@ -69,7 +71,7 @@ Les 956 mots communs ne signifient pas 956 rangs identiques : seulement 29 posit
 
 La référence « frappe » contient les 1 000 mots fournis par le propriétaire pour une partie terminée. Le modèle original reproduit leur ordre relatif, mais les ensembles retenus pour les classements diffèrent encore. Le fichier de référence est lu uniquement par le comparateur ; il n’intervient jamais dans la préparation des filtres ou des vecteurs.
 
-La référence « virtuel » contient 39 températures et progressions transcrites d’une capture plus ancienne. Les températures sont contrôlées au centième ; les écarts de progression restent rapportés. Ces deux références ne suffisent pas à identifier le filtre privé de Cémantix ni à prouver une identité globale des modèles.
+La référence « virtuel » contient 39 températures et progressions transcrites d’une capture plus ancienne. Les températures sont contrôlées au centième ; les écarts de progression restent rapportés. Ces références ne suffisent pas à identifier le filtre privé de Cémantix ni à prouver une identité globale des modèles.
 
 ## Historique de mots mystères fourni le 30 novembre 2026
 
@@ -77,6 +79,29 @@ La liste fournie contient 101 mots distincts en incluant `frappe`. L’ancienne 
 
 La sélection est corrigée avec les catégories et fréquences ci-dessus, sans importer cet historique dans le générateur. L’historique sert uniquement au comparateur [compare_mysteries.py](../scripts/compare_mysteries.py). La fréquence complémentaire provient du fichier français large de wordfreq 3.1.1, SHA-256 `6f16cd80b9b66c5698ed002becea83ae30d0584c3205f1cf01714ad562c00c8b`. Les attributions complètes et le fichier source original sont inclus dans le paquet et le manifeste ; le navigateur ne les télécharge pas pendant une partie.
 
-L’export courant est `cf54af6148419d77a5d01e4f` : **16 143 réponses possibles**, avec les mêmes **60 147 mots admis** et les mêmes vecteurs/classements. Les **101 mots de référence** sont tirables, contre 79 auparavant. Les 9 526 anciens candidats restent tous tirables. Le [rapport détaillé](references/mystery-calibration.json) donne les 22 réintégrations et leurs raisons. Il ne prouve pas une identité avec le filtre officiel.
+L’export de cette étape est `cf54af6148419d77a5d01e4f` : **16 143 réponses possibles**, avec les mêmes **60 147 mots admis** et les mêmes vecteurs/classements que l’étape précédente. Les **101 mots de référence** sont tirables, contre 79 auparavant. Les 9 526 anciens candidats restent tous tirables. Le [rapport détaillé](references/mystery-calibration.json) donne les 22 réintégrations et leurs raisons. Il ne prouve pas une identité avec le filtre officiel.
 
 La mise à jour des vraies données a été testée dans un Worker avec IndexedDB natif et cache HTTP désactivé : une seule liste de **95 000 octets** téléchargée, aucun retéléchargement des **187 216 000 octets** de vecteurs, sauvegarde et dernière proposition conservées. Les contrôles de taille et SHA-256 s’appliquent aux ressources réutilisées ; les normes sont vérifiées avant de valider la nouvelle entrée. Un fichier nouveau corrompu laisse l’ancien cache et la sauvegarde intacts.
+
+## Validation sur « piège » — 1er décembre 2026
+
+Le [rapport détaillé](references/piege-filter.json) compare la nouvelle liste fournie aux vraies données avant et après ajustement. Les 1 000 mots sont présents dans le modèle original vérifié, qui reproduit exactement leur ordre relatif. Cela ne signifie pas que son top 1 000 brut est identique : le vocabulaire admissible doit encore être filtré.
+
+La règle de catégories Lexique ci-dessus retire 260 lemmes uniquement grammaticaux du classement et de la saisie. Trois lectures autonomes révisées sont ajoutées : `psychologisant`, adjectif présent directement dans Grammalecte 7.5, distinct de `psychologiser` ; `gadgétisation` et `décadrage`, noms répertoriés comme lemmes par Morphalou 3.1. Cet ajout ne réadmet pas globalement les participes ni les formes fléchies.
+
+L’export courant `db4c4853823f052f0ca28c0d` contient **59 890 mots acceptés**, avec les mêmes **93 608 vecteurs** et **16 143 mystères**. Les 101 réponses historiques restent tirables. Le vocabulaire physique, les vecteurs, les mystères et le fichier de migration restent identiques bit pour bit.
+
+| Mesure | Avant cet ajustement | Après |
+| --- | ---: | ---: |
+| Mots acceptés de la liste « piège » | 997 / 1 000 | 1 000 / 1 000 |
+| Mots communs avec le top « piège » | 985 / 1 000 | 990 / 1 000 |
+| Positions exactement identiques sur « piège » | 166 | 166 |
+| Écart absolu moyen de progression sur les 1 000 mots « piège », absence à 0 | 6,325 | 3,761 |
+| Mots communs avec le top « frappe » | 956 / 1 000 | 957 / 1 000 |
+| Écart absolu moyen de progression sur les 1 000 mots « frappe », absence à 0 | 23,515 | 23,022 |
+| Écart absolu moyen de progression sur les 38 propositions hors réponse de « virtuel » | 38,974 | 37,421 |
+| Températures « virtuel » identiques au centième | 39 / 39 | 39 / 39 |
+
+Les 990 mots communs ne sont donc pas 990 positions identiques. Les écarts restants sont conservés dans le rapport. Des mots tels que `corps-à-corps`, `téléporteur` ou `assertivité` restent admis : leur absence de la référence ne suffit pas à justifier leur exclusion. Trois références ne permettent toujours pas d’identifier exactement le filtre privé de Cémantix.
+
+La transition réelle depuis l’export précédent ne télécharge que le nouveau classement de **352 455 octets**. Les vecteurs restent en cache, la partie et la dernière proposition sont conservées. Une ancienne ligne `les` reste visible après migration ; une nouvelle saisie de cette forme est refusée sans modifier la sauvegarde.

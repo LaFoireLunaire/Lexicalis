@@ -31,3 +31,15 @@ Le rapport historique `virtuel-filtered-vocabulary.json` distingue l’export in
 ## Historique de mots mystères — 30 novembre 2026
 
 `cemantix-mysteries.txt` transcrit les 101 mots distincts fournis par le propriétaire, `frappe` compris. Présentée comme les 100 derniers mots, la liste regroupe `frappe` et `casque` dans sa première cellule. Aucune date d’édition n’est déduite de son ordre. Elle comporte notamment 12 infinitifs, des homographes lexicalisés et des graphies invariables. Elle sert à mesurer la couverture du tirage après préparation, jamais de liste blanche. Le rapport figure dans `mystery-calibration.json`.
+
+## Top 1 000 « piège » — analyse du 1er décembre 2026
+
+`cemantix-piege.txt` reprend les **1 000 mots distincts** fournis par le propriétaire pour une partie terminée, de `piège` à `maffieux`, dans leur ordre. Seul le saut de ligne final est ajouté ; le SHA-256 est `779eccfab727de357229b14844dc343dd1b7d638df22eb4a4783892db81bd4cf`. La date et le numéro de l’édition ne sont pas vérifiés. Aucune température serveur n’est fournie.
+
+Le [rapport de comparaison](piege-filter.json) distingue l’ordre relatif des mots dans le modèle original, l’admission des propositions et l’appartenance au top 1 000 exporté. Il conserve les mesures avant/après sur « piège », « frappe » et « virtuel ». Les trois lectures autonomes ajoutées sont justifiées par les ressources lexicales ; la sélection des lemmes Lexique repose sur leurs catégories, avec conservation des homographes lexicaux. Le générateur ne lit aucune de ces références.
+
+```sh
+python scripts/compare_rankings.py \
+  --manifest public/data/manifest.json \
+  --reference docs/references/cemantix-piege.txt --target piège
+```

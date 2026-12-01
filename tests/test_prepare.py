@@ -239,6 +239,26 @@ class PreparationTests(unittest.TestCase):
         _, supplemented = read_canonical_lexique(path, 2, frequencies=Frequencies())
         self.assertEqual(supplemented, targets | {'technique'})
 
+    def test_ranking_excludes_pure_function_lemmas_but_keeps_lexical_homographs(self):
+        path = self.root / 'homographs.tsv'
+        rows = [('les', 'ART:def'), ('les', 'PRO:per'), ('sans', 'PRE'),
+                ('celui-là', 'PRO:dem'), ('lui-même', 'PRO:per'),
+                ('on', 'PRO:per'), ('on', 'NOM'), ('car', 'CON'), ('car', 'NOM'),
+                ('mais', 'CON'), ('mais', 'ADV'), ('quoi', 'PRO:int'), ('quoi', 'ONO'),
+                ('étoile', 'NOM')]
+        with path.open('w', encoding='utf-8', newline='') as stream:
+            writer = csv.writer(stream, delimiter='\t')
+            writer.writerow(['ortho', 'lemme', 'cgram', 'genre', 'nombre',
+                             'freqlemfilms2', 'freqlemlivres', 'infover'])
+            for word, pos in rows:
+                writer.writerow([word, word, pos, '', '', '10', '10', ''])
+        lemmas, targets = read_canonical_lexique(path, 2)
+        self.assertEqual(lemmas, {'on', 'car', 'mais', 'quoi', 'étoile'})
+        self.assertEqual(targets, {'étoile'})
+        # Index-only saves still use the original, broader Lexique vocabulary.
+        historical, _ = read_lexique(path, 5)
+        self.assertEqual(historical, {word for word, _ in rows})
+
     def test_pinned_multicorpus_frequencies_handle_technical_words_without_changing_the_vectors(self):
         frequencies = FrenchFrequencies()
         self.assertTrue(frequencies.common('sémantique'))

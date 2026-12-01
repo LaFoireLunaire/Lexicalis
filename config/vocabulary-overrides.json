@@ -26,7 +26,10 @@
     "eagle": "Nom du score de golf, employé en français ; lemme Morphalou.",
     "wedge": "Nom du club de golf, employé en français.",
     "jouée": "Nom féminin singulier, notamment en architecture ; lecture nominale Morphalou distincte de jouer.",
-    "tamponnais": "Adjectif et gentilé du Tampon, à La Réunion ; lecture distincte de tamponner."
+    "tamponnais": "Adjectif et gentilé du Tampon, à La Réunion ; lecture distincte de tamponner.",
+    "psychologisant": "Adjectif autonome : entrée psychologisant/F. dans Grammalecte 7.5, distincte du participe de psychologiser.",
+    "gadgétisation": "Nom féminin autonome, lemme Morphalou 3.1 issu de DELA ; ne résulte pas d’une flexion.",
+    "décadrage": "Nom masculin autonome, lemme Morphalou 3.1 issu de DELA ; terme notamment employé en cinéma."
   },
   "exclusions": {
     "www": "Fragment d’adresse Web.",

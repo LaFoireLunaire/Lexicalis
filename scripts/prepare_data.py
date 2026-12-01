@@ -21,6 +21,7 @@ from morphology import Morphology
 from frequency_filter import FrenchFrequencies
 
 LEGACY_TARGET_POS = {'NOM', 'VER', 'ADJ', 'ADV'}
+RANK_LEXIQUE_POS = {'NOM', 'ADJ', 'VER', 'ADV', 'ONO'}
 
 
 def normalize(word):
@@ -82,7 +83,12 @@ def read_canonical_lexique(path, min_frequency, *, frequencies=None):
             word, lemma, pos = normalize(row['ortho']), normalize(row['lemme']), row['cgram'].upper()
             if pos in {'NPR', 'NAM'}:
                 continue
-            if WORD.fullmatch(lemma):
+            # Keep a word whenever it has an autonomous lexical reading. Pure
+            # articles/pronouns/prepositions and grammatical variants are not
+            # ranking candidates merely because Lexique repeats their form in
+            # its lemma column (e.g. "les"). Homographs with a noun/adjective/
+            # verb/adverb/interjection reading remain eligible.
+            if pos in RANK_LEXIQUE_POS and WORD.fullmatch(lemma):
                 lemmas.add(lemma)
             frequency = max(float((row[key] or '0').replace(',', '.'))
                             for key in ('freqlemfilms2', 'freqlemlivres'))
@@ -306,6 +312,7 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         manifest['morphology'] = morphology.metadata()
         manifest['filtering'].update(
             rankedWords=len(rankable),
+            rankingLexiqueCategories=sorted(RANK_LEXIQUE_POS),
             playableWords=len(rankable), storedWords=len(words),
             minimumLemmaFrequency=min_frequency, mysteryFrequency='max(freqlemfilms2, freqlemlivres)',
             mysteryCategories=['NOM singulier ou graphie invariable', 'ADJ masculin singulier ou invariant', 'VER infinitif'],
@@ -313,7 +320,8 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
                         'propositions et classement limités aux lemmes Lexique, ajouts révisés '
                         'et complément hors flexions connues ; '
                         'mystères : noms et adjectifs de référence au singulier ou de graphie invariable, verbes à l’infinitif.',
-            rankingPolicy='Lemmes Lexique et ajouts révisés ; complément orthographique absent des formes Lexique, '
+            rankingPolicy='Lemmes Lexique NOM, ADJ, VER, ADV et ONO, avec conservation des homographes lexicaux, '
+                          'et ajouts révisés ; complément orthographique absent des formes Lexique, '
                           'sauf flexions Morphalou sans lemme de même graphie. Les lemmes Morphalou seuls '
                           'restent stockés sans être automatiquement admis à la saisie ni au classement.')
         for name in ('morphologySource', 'morphologyLicense', 'morphologyNotice', 'morphologyModifications'):
