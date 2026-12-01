@@ -205,6 +205,25 @@ try {
   assert.equal(await mobilePage.locator('#result strong').innerText(), 'étoile'); checks++;
   await mobile.close();
 
+  const hintContext = await browser.newContext();
+  const hintPage = await hintContext.newPage();
+  hintPage.on('pageerror', error => issues.push(error.message));
+  await hintPage.goto(url);
+  await hintPage.locator('#word-input:enabled').waitFor();
+  for (const [index, progression] of [100, 200, 300].entries()) {
+    await hintPage.locator('#hint-button').click();
+    await hintPage.waitForFunction(count => document.getElementById('hint-count').textContent === String(count), index + 1);
+    assert.equal(await hintPage.locator('#last-guess-progression .progress-count').innerText(), String(progression));
+    assert.equal(await hintPage.locator('#attempts').innerText(), '0');
+    if (index === 1) {
+      await hintPage.reload();
+      await hintPage.locator('#word-input:enabled').waitFor();
+      assert.equal(await hintPage.locator('#hint-count').innerText(), '2');
+    }
+  }
+  checks++;
+  await hintContext.close();
+
   const restricted = await browser.newContext();
   await restricted.addInitScript(() => Object.defineProperty(window, 'localStorage', {
     get() { throw new DOMException('Storage unavailable', 'SecurityError'); },

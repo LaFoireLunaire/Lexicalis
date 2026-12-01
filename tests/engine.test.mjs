@@ -106,6 +106,52 @@ test('hints advance, remain distinct, exclude answer, and are counted separately
     assert.deepEqual(repeated.state.entries, result.state.entries);
   }
 });
+test('hints advance by 100 until 800, then halve the remaining gap and cap at 999', () => {
+  for (const [best, expected] of [[0, 100], [100, 200], [620, 720], [799, 899],
+                                 [800, 900], [900, 950], [980, 990], [998, 999]]) {
+    const game = started();
+    // At zero, explicitly include a cold guess outside the top 1000.
+    game.guess(game.words[game.ranks.indexOf(best)]);
+    const result = game.hint();
+    assert.equal(result.state.entries.at(-1).progression, expected, `best=${best}`);
+    assert.equal(result.state.attempts, 1);
+    assert.equal(result.state.hints, 1);
+    assert.equal(result.state.outcome, 'playing');
+  }
+});
+test('repeated hints use the best current progression including hints, also after restoration', () => {
+  let game = started();
+  const expected = [100, 200, 300, 400, 500, 600, 700, 800, 900, 950, 975, 988, 994, 997, 999];
+  for (const [index, progression] of expected.entries()) {
+    const result = game.hint();
+    assert.equal(result.state.entries.at(-1).progression, progression);
+    assert.equal(result.state.hints, index + 1);
+    assert.equal(result.state.attempts, 0);
+    if (index === 2) {
+      game = new Game(dataset());
+      const restored = game.start(JSON.parse(JSON.stringify(result.snapshot)));
+      assert.ok(restored.restored);
+      assert.deepEqual(restored.state, result.state);
+    }
+  }
+  // The target stays excluded once the best available progression is known.
+  assert.equal(game.hint().state.entries.at(-1).progression, 998);
+});
+test('fractional hint targets keep the existing vocabulary tie break without rounding first', () => {
+  for (const swap of [false, true]) {
+    const data = dataset();
+    // Swap only the vectors at ranks 900 and 901 to reverse the tied words'
+    // vocabulary order. Both are exactly 0.5 from the desired rank 900.5.
+    if (swap) {
+      const first = data.vectors.slice(99 * 2, 100 * 2);
+      data.vectors.copyWithin(99 * 2, 100 * 2, 101 * 2);
+      data.vectors.set(first, 100 * 2);
+    }
+    const game = started(data);
+    game.guess(game.words[game.ranks.indexOf(801)]);
+    assert.equal(game.hint().state.entries.at(-1).progression, swap ? 900 : 901);
+  }
+});
 test('re-entering an earlier hint preserves its kind, order and counters', () => {
   const game = started();
   const hint = game.hint().state.entries[0];

@@ -188,3 +188,9 @@ Les **10 nouveaux contrôles** couvrent les flux partiels, la compression, le mo
 Une transition réelle depuis le code `5810559` conserve intégralement la sauvegarde et la dernière proposition, avec **zéro requête de données** : les 187 216 000 octets de vecteurs sont réutilisés. Un ancien HTML recevant les nouveaux scripts reste jouable. L’identifiant `db4c4853823f052f0ca28c0d`, les données et la version du validateur de cache restent inchangés.
 
 Le paquet de **206 035 250 octets**, son archive, son inventaire, les parcours avec les vraies données sur ordinateur/mobile émulé, le sous-chemin `/Lexicalis/` et l’iframe d’origine distincte passent leurs contrôles. Le mobile est émulé et les décalages de VisualViewport sont simulés ; aucun clavier Android physique ni barre native de Chrome n’ont été observés ici.
+
+## Nouvelle progression des indices — 1er décembre 2026
+
+L’indice vise désormais `min(999, p + 100, p + (1000 - p) / 2)`, où `p` est la meilleure progression atteinte, anciens indices compris, ou zéro sans mot dans le top. Le nombre d’indices utilisés n’intervient plus. La cible fractionnaire n’est pas arrondie : le voisin inédit le plus proche est retenu, avec l’ordre du vocabulaire pour départager les égalités. La réponse reste exclue ; les indices ne comptent pas comme essais et les sauvegardes sont conservées.
+
+Les **27 tests moteur**, **26 tests Python** et **39 contrôles navigateur** passent. Les cas du moteur vérifient notamment 0 → 100, 620 → 720, 799 → 899, 800 → 900, 900 → 950, 980 → 990 et 998 → 999, les deux issues possibles d’une égalité autour de 900,5, une suite d’indices après restauration et le comportement après 999. Le navigateur vérifie 100 → 200 → 300 avec une actualisation intermédiaire. Le paquet, ses empreintes, les parcours réels sur ordinateur/mobile émulé et l’iframe d’origine distincte sont validés. L’identifiant des données `db4c4853823f052f0ca28c0d`, les vecteurs et leur cache ne changent pas.

@@ -1,4 +1,4 @@
-import { Game } from './engine.js?v=mystery-calibration-1';
+import { Game } from './engine.js?v=hint-progression-1';
 import { loadDataset } from './data.js?v=input-loading-1';
 
 let game;

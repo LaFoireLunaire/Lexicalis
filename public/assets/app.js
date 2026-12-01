@@ -284,7 +284,7 @@ async function initialize() {
   $('word-input').placeholder = 'Préparation du jeu…';
   showLoading('Lecture du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=input-loading-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=hint-progression-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) {
       if (busy && !ready) showLoading(data.progress, data.progressDetails);

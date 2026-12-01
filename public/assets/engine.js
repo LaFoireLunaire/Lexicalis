@@ -141,8 +141,7 @@ export class Game {
     this.assertPlaying();
     const seen = new Set(this.entries.map(entry => entry.index));
     const best = this.entries.reduce((rank, entry) => Math.max(rank, this.ranks[entry.index]), 0);
-    const used = this.entries.filter(entry => entry.kind === 'hint').length;
-    const desired = Math.min(999, Math.max(100 + used * 150, best + 100));
+    const desired = Math.min(999, best + 100, best + (1000 - best) / 2);
     const available = this.nearest.filter(index => index !== this.target && !seen.has(index));
     if (!available.length) throw new GameError('Tous les indices ont déjà été découverts.');
     available.sort((a, b) => Math.abs(this.ranks[a] - desired) - Math.abs(this.ranks[b] - desired) || a - b);
