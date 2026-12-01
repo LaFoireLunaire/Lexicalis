@@ -106,7 +106,15 @@ Le tableau utilise une police de 16 px sur ordinateur et 15 px sur mobile, avec 
 
 La liste est toujours classée du plus chaud au plus froid ; le choix de tri et le titre « Vos explorations » ont été retirés. Les anciennes préférences de tri sont ignorées, sans perdre la partie sauvegardée. Une nouvelle proposition conserve la position de défilement ; une nouvelle partie la remet en haut. Pour un nouveau mot du top 1 000, seules ses barres se remplissent en 650 ms. La reprise n’anime pas les anciennes barres et la préférence de réduction des mouvements est respectée.
 
-Le bloc de messages `#feedback` et la boussole ont été retirés. Les mots inconnus sont signalés par la validation native du champ, sans compter d’essai ni remplacer le dernier mot valide. Retaper un mot déjà découvert réaffiche sa ligne sous le champ, avec son numéro d’origine, sa température et sa progression ; les compteurs, l’ordre de la liste et le défilement sont conservés. La barre ne rejoue pas son animation pour un doublon. Les indices conservent leur marque et la ligne sélectionnée est retrouvée après actualisation. Le chargement apparaît dans le texte indicatif du champ ; en cas d’échec, un bouton permet de réessayer. La victoire affiche le mot et les nombres d’essais et d’indices.
+Le bloc de messages `#feedback` et la boussole ont été retirés. Les mots inconnus sont signalés par la validation native du champ, sans compter d’essai ni remplacer le dernier mot valide. Retaper un mot déjà découvert réaffiche sa ligne sous le champ, avec son numéro d’origine, sa température et sa progression ; les compteurs, l’ordre de la liste et le défilement sont conservés. La barre ne rejoue pas son animation pour un doublon. Les indices conservent leur marque et la ligne sélectionnée est retrouvée après actualisation. Une barre au bas du champ indique la progression du chargement et des vérifications ; en cas d’échec, elle disparaît et un bouton permet de réessayer. La victoire affiche le mot et les nombres d’essais et d’indices.
+
+## Chargement et saisie sur mobile
+
+La barre intégrée au champ indique la progression de l’étape affichée : octets reçus ou relus en cache, intégrité des fichiers, puis nombre de vecteurs vérifiés. Chaque étape mesurable va de 0 à 100 % ; les étapes sans mesure disponible utilisent une barre d’attente. Le pourcentage du téléchargement utilise les tailles du manifeste et les octets décodés, y compris si le serveur compresse la réponse ou ne fournit pas de Content-Length. Les contrôles d’intégrité et les règles de validation restent inchangés. Le cache existant reste compatible, sans nouveau téléchargement des vecteurs.
+
+Le champ est déclaré comme une recherche, avec `autocomplete="off"` sur le formulaire et le champ, correction automatique désactivée et touche d’envoi du clavier. Ces indications limitent les propositions de données personnelles ; un site ne peut pas forcer Chrome ou le clavier Android à masquer leur propre barre d’outils.
+
+Sur un appareil à pointeur tactile, le champ remonte à environ 12 px du haut de la zone visible lorsqu’on le touche. L’alignement tient compte du VisualViewport et se réajuste lors des redimensionnements associés au clavier. Un espace temporaire permet aussi de positionner le champ sur les pages courtes. Aucun défilement continu n’est imposé, le zoom est respecté et le défilement interne de la liste reste indépendant. Le clavier ne s’ouvre pas automatiquement à l’arrivée sur mobile.
 
 ## Vérifications
 
@@ -114,6 +122,7 @@ Le bloc de messages `#feedback` et la boussole ont été retirés. Les mots inco
 npm test
 npm run test:python
 npm run test:browser
+npm run test:input
 npm run test:cache
 npm run test:upgrade
 ```

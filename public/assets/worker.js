@@ -1,5 +1,5 @@
 import { Game } from './engine.js?v=mystery-calibration-1';
-import { loadDataset } from './data.js?v=mystery-calibration-1';
+import { loadDataset } from './data.js?v=input-loading-1';
 
 let game;
 self.onmessage = async ({ data: message }) => {
@@ -7,7 +7,9 @@ self.onmessage = async ({ data: message }) => {
   try {
     let result;
     if (action === 'init') {
-      const dataset = await loadDataset(payload.manifestUrl, text => self.postMessage({ progress: text }), payload.snapshot?.dataId);
+      const dataset = await loadDataset(payload.manifestUrl, (text, details) =>
+        self.postMessage({ progress: text, progressDetails: details }), payload.snapshot?.dataId);
+      self.postMessage({ progress: 'Préparation de votre partie…' });
       game = new Game(dataset);
       result = { ...game.start(payload.snapshot), credits: dataset.credits };
     } else {

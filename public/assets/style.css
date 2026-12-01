@@ -180,6 +180,48 @@ button {
   display:flex;
   gap:10px
 }
+.word-entry {
+  position:relative;
+  flex:1;
+  min-width:0;
+}
+.word-loading {
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:2px;
+  height:4px;
+  border-radius:4px;
+  overflow:hidden;
+  background:#465260;
+  pointer-events:none;
+}
+.word-loading span {
+  display:block;
+  height:100%;
+  width:100%;
+  background:var(--gold);
+  transform:scaleX(var(--loaded,0));
+  transform-origin:left;
+}
+.word-loading:not([aria-valuenow]) span {
+  width:35%;
+  transform:none;
+  animation:loading-indeterminate 1.2s ease-in-out infinite alternate;
+}
+@keyframes loading-indeterminate {
+  to { transform:translateX(185%); }
+}
+.loading-status {
+  font-size:13px;
+  color:var(--muted);
+  margin-top:8px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .word-loading:not([aria-valuenow]) span {
+    animation:none;
+  }
+}
 input {
   width:100%;
   min-width:0;
@@ -200,6 +242,10 @@ input:focus {
 }
 input:disabled {
   opacity:.55
+}
+input[type="search"] {
+  appearance:none;
+  -webkit-appearance:none;
 }
 .primary {
   background:var(--gold);

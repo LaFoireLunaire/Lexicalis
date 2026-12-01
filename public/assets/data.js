@@ -32,7 +32,61 @@ async function checkAsset(buffer, record) {
   expect(actual === record.sha256, 'L’intégrité du dictionnaire n’a pas pu être vérifiée.');
 }
 
-function decodeDataset(manifest, buffers, checkNorms) {
+// Measure decoded bytes against the manifest, rather than Content-Length:
+// HTTP compression can make the latter differ from the actual asset size.
+async function fetchAsset(url, record, signal, received) {
+  const response = await fetchOK(url, { signal });
+  if (!response.body?.getReader) {
+    const buffer = await response.arrayBuffer();
+    received(buffer.byteLength);
+    return buffer;
+  }
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(record.bytes);
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      expect(length + value.byteLength <= bytes.length, 'La taille du dictionnaire téléchargé est incorrecte.');
+      bytes.set(value, length);
+      length += value.byteLength;
+      received(length);
+    }
+    expect(length === record.bytes, 'Le téléchargement est incomplet. Réessayez.');
+    return bytes.buffer;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function assetProgress(progress, message, phase, records) {
+  const loaded = records.map(() => 0);
+  const total = records.reduce((sum, record) => sum + record.bytes, 0);
+  let lastPercent = -1;
+  const update = (index, bytes) => {
+    if (index !== null) loaded[index] = bytes;
+    const completed = loaded.reduce((sum, value) => sum + value, 0);
+    const percent = Math.floor(completed / total * 100);
+    if (percent !== lastPercent) {
+      lastPercent = percent;
+      progress(message, { phase, loaded: completed, total });
+    }
+  };
+  update(null, 0);
+  return update;
+}
+
+async function verifyAssets(buffers, records, progress, alreadyVerified = []) {
+  const update = assetProgress(progress, 'Vérification de l’intégrité…', 'integrity', records);
+  await Promise.all(records.map(async (record, index) => {
+    if (!alreadyVerified[index]) await checkAsset(buffers[index], record);
+    update(index, record.bytes);
+  }));
+}
+
+function decodeDataset(manifest, buffers, checkNorms, progress) {
+  progress('Vérification du vocabulaire…');
   const [wordBuffer, targetBuffer, vectorBuffer] = buffers;
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const words = JSON.parse(decoder.decode(wordBuffer));
@@ -60,6 +114,7 @@ function decodeDataset(manifest, buffers, checkNorms) {
     for (let i = 0; i < vectors.length; i++) vectors[i] = view.getFloat32(i * 4, true);
   }
   if (checkNorms) {
+    progress('Vérification des vecteurs…', { phase: 'vectors', loaded: 0, total: words.length });
     for (let row = 0; row < words.length; row++) {
       let norm = 0;
       for (let d = 0; d < manifest.dimensions; d++) {
@@ -68,6 +123,9 @@ function decodeDataset(manifest, buffers, checkNorms) {
         norm += value * value;
       }
       expect(Math.abs(norm - 1) < 0.00001, 'Un vecteur du dictionnaire n’est pas normalisé.');
+      if ((row + 1) % 1024 === 0 || row === words.length - 1) {
+        progress('Vérification des vecteurs…', { phase: 'vectors', loaded: row + 1, total: words.length });
+      }
     }
   }
   expect(manifest.spaceId === undefined || /^[a-f0-9]{24}$/.test(manifest.spaceId));
@@ -123,40 +181,46 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
     if (cached && cached.validationVersion === VALIDATION_VERSION) {
       let dataset;
       try {
-        progress('Lecture de l’espace des mots enregistré…');
         expect(Array.isArray(cached.blobs) && cached.blobs.length === names.length &&
           cached.blobs.every((blob, i) => blob instanceof Blob && blob.size === records[i].bytes));
-        const buffers = await Promise.all(cached.blobs.map(blob => blob.arrayBuffer()));
+        const update = assetProgress(progress, 'Lecture de l’espace des mots enregistré…', 'cache', records);
+        const buffers = await Promise.all(cached.blobs.map(async (blob, index) => {
+          const buffer = await blob.arrayBuffer();
+          update(index, buffer.byteLength);
+          return buffer;
+        }));
         // Integrity is checked even on local copies. Identical bytes were fully normalized
         // and validated before this atomic cache entry was committed.
-        await Promise.all(records.map((record, i) => checkAsset(buffers[i], record)));
-        dataset = decodeDataset(manifest, buffers, false);
+        await verifyAssets(buffers, records, progress);
+        dataset = decodeDataset(manifest, buffers, false, progress);
       } catch {
         await deleteDatasetCache(cache, source);
       }
       // A migration fetch failure must preserve the valid vector cache and save.
       if (dataset) return await attachLegacyVocabulary(dataset, manifest, source, previousDataId, controller.signal, progress);
     }
-    progress('Chargement de l’espace des mots…');
     // A mystery-list update should fetch that list, not the unchanged vector
     // file. Only a different fingerprint may reuse prior, fully checked blobs.
     // An invalid exact cache entry is repaired by the normal full download.
     const previous = !cached ? await readPreviousDatasetCache(cache, source) : null;
+    const update = assetProgress(progress, 'Chargement de l’espace des mots…', 'download', records);
+    const verified = records.map(() => false);
     const buffers = await Promise.all(records.map(async (record, index) => {
       const blob = previous?.validationVersion === VALIDATION_VERSION && previous.blobs?.[index];
       if (blob instanceof Blob && blob.size === record.bytes) {
         try {
           const buffer = await blob.arrayBuffer();
           await checkAsset(buffer, record);
+          verified[index] = true;
+          update(index, buffer.byteLength);
           return buffer;
         } catch { /* Changed or damaged resource: fetch the new, checked bytes. */ }
       }
-      const buffer = await (await fetchOK(new URL(record.url, source), { signal: controller.signal })).arrayBuffer();
-      await checkAsset(buffer, record);
-      return buffer;
+      return fetchAsset(new URL(record.url, source), record, controller.signal,
+        bytes => update(index, bytes));
     }));
-    progress('Vérification des vecteurs…');
-    const dataset = decodeDataset(manifest, buffers, true);
+    await verifyAssets(buffers, records, progress, verified);
+    const dataset = decodeDataset(manifest, buffers, true, progress);
     // Only validated data can be cached. Quota/security/storage failures are optional.
     if (cache) {
       progress('Enregistrement de l’espace des mots…');
@@ -164,6 +228,7 @@ export async function loadDataset(manifestUrl, progress = () => {}, previousData
     }
     return await attachLegacyVocabulary(dataset, manifest, source, previousDataId, controller.signal, progress);
   } finally {
+    controller.abort();
     cache?.close();
     clearTimeout(timer);
   }

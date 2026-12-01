@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-01",
+  "dataId": "db4c4853823f052f0ca28c0d",
+  "storedVectors": 93608,
+  "acceptedWords": 59890,
+  "mysteries": 16143,
+  "datasetUnchanged": true,
+  "cacheValidationVersionUnchanged": 2,
+  "progress": "Pourcentage de l’étape affichée : octets décodés reçus/relus, octets dont le SHA-256 est vérifié, puis nombre de vecteurs normalisés vérifiés. Attente indéterminée pour les autres étapes.",
+  "autofill": "Champ de recherche avec autocomplete=off sur champ et formulaire ; les boutons natifs de Chrome ou du clavier ne peuvent pas être supprimés de force par le site.",
+  "mobileFocus": "Pointeur tactile : alignement à 12 px du haut visible, VisualViewport pris en compte, espace temporaire sur page courte, ajustement lors des redimensionnements et respect du zoom.",
+  "tests": {
+    "engine": 24,
+    "python": 26,
+    "browserFixtures": 38,
+    "cacheWorkers": 15,
+    "migrationWorkers": 6
+  },
+  "inputChecks": {
+    "checks": 10,
+    "cases": [
+      "Progression réelle du flux sans Content-Length, de l’intégrité et des normes ; champ bloqué jusqu’à validation",
+      "Champ déclaré comme recherche, sans remplissage automatique ni correction automatique",
+      "Actualisation : progression de lecture/vérification du cache, zéro téléchargement de données",
+      "Compression HTTP : progression et intégrité fondées sur les octets décodés",
+      "Sans API de flux : téléchargement classique toujours utilisable",
+      "Flux tronqué : refus, arrêt de la barre, puis nouvelle tentative réussie",
+      "Flux trop grand : refus avant débordement, puis nouvelle tentative réussie",
+      "Mobile émulé : focus à 12 px du haut, redimensionnement, Entrée et tap Proposer ; position de la liste conservée",
+      "VisualViewport simulé : décalage visible pris en compte ; aucun repositionnement pendant un zoom",
+      "Iframe plein écran d’une autre origine : alignement dans le jeu, sans défilement du parent"
+    ],
+    "fixtureOnly": true,
+    "httpCache": "no-store",
+    "actualWorkerAndIndexedDB": true,
+    "browser": "156.0.8078.79",
+    "limit": "Mobile émulé et VisualViewport simulé ; pas de clavier Android physique ni contrôle des boutons natifs de Chrome."
+  },
+  "realCodeUpgrade": {
+    "realData": true,
+    "previousCode": "5810559976b464d1ae8b9a3edafd5eaa6b58e463",
+    "dataId": "db4c4853823f052f0ca28c0d",
+    "actualWorkerAndIndexedDB": true,
+    "httpCache": "no-store",
+    "oldCodeInitialDataRequests": 4,
+    "dataRequestsOnCodeUpgrade": 0,
+    "vectorBytesReused": 187216000,
+    "savedGameAndLastGuessUnchanged": true,
+    "oldMarkupWithNewCodeStillPlayable": true
+  },
+  "release": {
+    "archiveIntegrity": true,
+    "allInventoryHashesValid": true,
+    "projectSubpath": "/Lexicalis/",
+    "realDataDesktopAndMobile": true,
+    "separateOriginIframe": true,
+    "parentStylesIsolated": true,
+    "iframeGuessAccepted": true,
+    "iframeCrossSite": true,
+    "iframeCacheReload": true,
+    "iframeDataFetchesOnReload": 0,
+    "iframeManifestRechecked": true,
+    "classicOnly": true,
+    "experimentalAssetsAbsent": true,
+    "horizontalOverflow": false,
+    "fullViewportIframe": true,
+    "themeColumnEscaped": true,
+    "compactHeaderAndRequestedRemovals": true,
+    "limit": "Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement."
+  },
+  "realDataRelease": {
+    "dataId": "db4c4853823f052f0ca28c0d",
+    "realData": true,
+    "words": 93608,
+    "mysteries": 16143,
+    "dimensions": 500,
+    "vectorMiB": 178.5430908203125,
+    "sourceSha256": "8ec240bf8270138f5bb29232cf93e3f44060a42cacec57b702dbe2dbf67d7976",
+    "controlledTarget": "virtuel",
+    "browser": "156.0.8078.79",
+    "results": [
+      {
+        "mode": "desktop",
+        "loadMs": 4063,
+        "reloadMs": 2034,
+        "dataFetchesFirstLoad": 4,
+        "dataFetchesOnReload": 0,
+        "manifestRechecked": true,
+        "vectorBytesNotFetchedOnReload": 187216000,
+        "lastGuessRoundTripMs": 65,
+        "mainThreadIntervalMaxMs": 266,
+        "mainThreadTicks": 318,
+        "displayedScores": [
+          "1ordinateur39,53 °C982",
+          "2avatar36,02 °C965",
+          "3univers35,34 °C960",
+          "4jeu33,09 °C932"
+        ],
+        "lastGuessDetailsMatchTable": true,
+        "restored": true,
+        "won": true,
+        "neighbors": 1000,
+        "horizontalOverflow": false,
+        "cpuSlowdown": 1
+      },
+      {
+        "mode": "mobile-emulated",
+        "loadMs": 3739,
+        "reloadMs": 1724,
+        "dataFetchesFirstLoad": 4,
+        "dataFetchesOnReload": 0,
+        "manifestRechecked": true,
+        "vectorBytesNotFetchedOnReload": 187216000,
+        "lastGuessRoundTripMs": 217,
+        "mainThreadIntervalMaxMs": 157,
+        "mainThreadTicks": 296,
+        "displayedScores": [
+          "1ordinateur39,53 °C982",
+          "2avatar36,02 °C965",
+          "3univers35,34 °C960",
+          "4jeu33,09 °C932"
+        ],
+        "lastGuessDetailsMatchTable": true,
+        "restored": true,
+        "won": true,
+        "neighbors": 1000,
+        "horizontalOverflow": false,
+        "cpuSlowdown": 4
+      }
+    ],
+    "limitation": "Serveur local sur ordinateur cloud. Le mode mobile est une émulation Chromium avec CPU ralenti, pas un appareil Android physique ni un débit Internet réel."
+  },
+  "codeSha256": {
+    "public/index.html": "940f3267253c329e8ab7b58e4e216ae19f961078b834aad5e4a596d1ec3c4d15",
+    "public/assets/app.js": "3977cf88bfc302a4c2c1e7c77851ecf626eb2f7764c1fa3926e2e1e3228e048f",
+    "public/assets/data.js": "439d0de0193836d72aa01e41e2127c893e5ca5b2593320e99385cea7f85369fb",
+    "public/assets/worker.js": "e4a1ee8396e6df9328dbc436fe758e1130f628d320c7825ab9c73bcb39af267f",
+    "public/assets/mobile-input.js": "bad02c180aa9b6796bdfd80123dafc6b1a1d448f6d98487980bbc44e434ea128",
+    "public/assets/style.css": "888433611cd95780baf7d3c727bce8463e90614ea05caeed03c1f5af476ab209"
+  },
+  "limits": "Tests locaux Chromium, appareil mobile émulé et VisualViewport simulé. Aucun clavier Android physique ni barre native de Chrome observés."
+}

@@ -1,3 +1,5 @@
+import { setupMobileInput } from './mobile-input.js?v=input-loading-1';
+
 const $ = id => document.getElementById(id);
 const storageKey = 'lexicalis.save.v1';
 // Retired modes may still be selected in an older cached page. Keep only the
@@ -39,12 +41,38 @@ function showInputError(message) {
   input.reportValidity();
 }
 
-function showLoading(message) {
-  $('word-input').placeholder = message;
-  announce(message);
+function showLoading(message, details) {
+  const bar = $('word-loading');
+  const status = $('word-loading-status');
+  if (!bar || !status) {
+    $('word-input').placeholder = message;
+    announce(message);
+    return;
+  }
+  $('word-input').setAttribute('aria-describedby', 'word-loading-status');
+  bar.hidden = false;
+  status.hidden = false;
+  bar.dataset.phase = details?.phase || '';
+  bar.setAttribute('aria-label', message);
+  const fraction = Number.isFinite(details?.loaded) && Number.isFinite(details.total) && details.total > 0
+    ? Math.max(0, Math.min(1, details.loaded / details.total)) : null;
+  const percent = fraction === null ? null : Math.floor(fraction * 100);
+  if (percent === null) bar.removeAttribute('aria-valuenow');
+  else bar.setAttribute('aria-valuenow', String(percent));
+  bar.style.setProperty('--loaded', fraction ?? 0);
+  status.textContent = message + (percent === null ? '' : ` ${percent} %`);
+  // Announce stage changes, without reading out every byte/percentage update.
+  if ($('announcer').textContent !== message) announce(message);
+}
+
+function hideLoading() {
+  if ($('word-loading')) $('word-loading').hidden = true;
+  if ($('word-loading-status')) $('word-loading-status').hidden = true;
+  $('word-input').removeAttribute('aria-describedby');
 }
 
 function showLoadError(message) {
+  hideLoading();
   $('word-input').placeholder = 'Chargement indisponible';
   $('retry-button').title = message;
   $('retry-button').hidden = false;
@@ -253,11 +281,15 @@ async function initialize() {
   controls();
   $('retry-button').hidden = true;
   clearInputError();
-  showLoading('Chargement du dictionnaire…');
+  $('word-input').placeholder = 'Préparation du jeu…';
+  showLoading('Lecture du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=mystery-calibration-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=input-loading-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
-    if (data.progress) { showLoading(data.progress); return; }
+    if (data.progress) {
+      if (busy && !ready) showLoading(data.progress, data.progressDetails);
+      return;
+    }
     const request = pending.get(data.id);
     if (!request) return;
     pending.delete(data.id);
@@ -286,6 +318,7 @@ async function initialize() {
     const frequencyCredit = $('frequency-credit');
     if (frequencyCredit) frequencyCredit.hidden = !result.credits?.frequencies;
     ready = true;
+    hideLoading();
     persist();
     render();
     $('word-input').placeholder = 'Écrivez un mot…';
@@ -305,6 +338,7 @@ $('guess-form').addEventListener('submit', event => {
   void action('guess', { word: $('word-input').value });
 });
 $('word-input').addEventListener('input', clearInputError);
+setupMobileInput($('word-input'));
 $('hint-button').addEventListener('click', () => void action('hint'));
 $('give-up-button').addEventListener('click', () => confirmAction('give-up'));
 $('new-button').addEventListener('click', () => confirmAction('new'));

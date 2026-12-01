@@ -7,9 +7,9 @@
   <meta name="description" content="Lexicalis, le jeu de proximité sémantique de La Foire Lunaire. Explorez les mots français, sans limite de parties.">
   <title>Lexicalis · La Foire Lunaire</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23e5bc78' d='M48 49A26 26 0 0119 7a27 27 0 1029 42'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=mystery-calibration-1">
+  <link rel="stylesheet" href="assets/style.css?v=input-loading-1">
   <script src="config.js"></script>
-  <script type="module" src="assets/app.js?v=mystery-calibration-1"></script>
+  <script type="module" src="assets/app.js?v=input-loading-1"></script>
 </head>
 <body>
 <div class="lexicalis">
@@ -33,7 +33,8 @@
         <div id="result" class="result" role="status" hidden></div>
         <form id="guess-form" autocomplete="off">
           <label for="word-input">À quel mot pensez-vous ?</label>
-          <div class="input-row"><input id="word-input" name="word" type="text" placeholder="Écrivez un mot…" autocapitalize="none" spellcheck="false" maxlength="100" disabled><button id="guess-button" class="primary" type="submit" disabled>Proposer <svg class="arrow-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+          <div class="input-row"><div class="word-entry"><input id="word-input" name="lexicalis-guess" type="search" placeholder="Préparation du jeu…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="text" enterkeyhint="send" maxlength="100" aria-describedby="word-loading-status" disabled><div id="word-loading" class="word-loading" role="progressbar" aria-label="Préparation de l’espace des mots" aria-valuemin="0" aria-valuemax="100"><span></span></div></div><button id="guess-button" class="primary" type="submit" disabled>Proposer <svg class="arrow-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+          <p id="word-loading-status" class="loading-status">Lecture du dictionnaire…</p>
         </form>
         <span id="announcer" class="sr-only" role="status" aria-live="polite"></span>
         <button id="retry-button" class="secondary" type="button" hidden>Réessayer le chargement</button>
