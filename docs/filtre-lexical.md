@@ -1,6 +1,6 @@
 # Filtre lexical et rapprochement avec Cémantix
 
-Cette version conserve le modèle `frWac_no_postag_phrase_500_cbow_cut10.bin`, ses 500 dimensions et ses vecteurs normalisés Float32. Elle conserve un ensemble commun pour les propositions acceptées et les mots admissibles au classement, avec une sélection distincte pour les mots mystères. Il reste un seul mode de jeu.
+Cette version conserve le modèle `frWac_no_postag_phrase_500_cbow_cut10.bin`, ses 500 dimensions et ses vecteurs normalisés Float32. Elle conserve un ensemble commun pour les propositions acceptées et les mots admissibles au classement, avec une sélection distincte pour les mots mystères. Ces règles décrivent le mode Proximité ; Motus réutilise ses formes de référence.
 
 ## Propositions acceptées
 
@@ -105,3 +105,24 @@ L’export courant `db4c4853823f052f0ca28c0d` contient **59 890 mots acceptés**
 Les 990 mots communs ne sont donc pas 990 positions identiques. Les écarts restants sont conservés dans le rapport. Des mots tels que `corps-à-corps`, `téléporteur` ou `assertivité` restent admis : leur absence de la référence ne suffit pas à justifier leur exclusion. Trois références ne permettent toujours pas d’identifier exactement le filtre privé de Cémantix.
 
 La transition réelle depuis l’export précédent ne télécharge que le nouveau classement de **352 455 octets**. Les vecteurs restent en cache, la partie et la dernière proposition sont conservées. Une ancienne ligne `les` reste visible après migration ; une nouvelle saisie de cette forme est refusée sans modifier la sauvegarde.
+
+## Corrections ciblées sur « répression » — 2 décembre 2026
+
+La nouvelle [référence de 1 000 mots](references/cemantix-repression.txt) est comparée dans [repression-filter.json](references/repression-filter.json). Tous les mots sont présents dans le modèle original vérifié, dans le même ordre relatif au sein de cette liste. Aucune température serveur n’est fournie ; cet accord ne prouve pas une identité officielle du modèle ni du filtre.
+
+Quatorze lectures autonomes sont ajoutées explicitement dans `config/vocabulary-overrides.json` : `antiautoritaire`, `antigrève`, `armatole`, `atimie`, `blanquiste`, `guesdiste`, `laïciste`, `mapuche`, `marxisation`, `prédélinquant`, `régnicole`, `réitérant`, `stigmatisant` et `victimation`. Toutes possèdent une entrée de nom commun ou d’adjectif dans Morphalou 3.1. `réitérant` et `stigmatisant` sont également des adjectifs directement inscrits dans Grammalecte 7.5, distincts de leur seule lecture de participe présent. L’ajout de leur graphie de référence ne réadmet pas automatiquement les pluriels, féminins ni conjugaisons.
+
+La préparation complète accepte désormais **59 904 mots**, avec les mêmes **93 608 vecteurs** et **16 143 mystères**. Les quatorze vecteurs étaient déjà présents pour la préparation ou les reprises ; aucun vecteur n’a été ajouté ou recalculé différemment. Le vocabulaire physique, les mystères et les fichiers de migration restent identiques. Les ajouts n’étendent pas la sélection des nouveaux mystères.
+
+| Mesure sur « répression » | Avant | Après |
+| --- | ---: | ---: |
+| Mots de référence acceptés | 978 / 1 000 | 992 / 1 000 |
+| Mots communs entre les tops 1 000 | 949 | 949 |
+| Positions exactement identiques | 25 | 25 |
+| Écart absolu moyen de progression, absence du top comptée à 0 | 20,830 | 20,466 |
+
+L’admission s’améliore sans augmenter l’intersection des tops : les nouveaux voisins en font sortir d’autres, dans une liste de taille fixe. Les résultats des références « piège », « frappe » et « virtuel » restent identiques à ceux de l’étape précédente, dont les 39 températures au centième pour « virtuel ». Les 101 mystères historiques restent tirables.
+
+Les huit autres mots absents de l’export restent écartés en attendant une révision lexicale indépendante : `françafricain`, `laogai`, `pasdaran`, `partidaire`, `bakufu`, `zaraguina`, `djemaa` et `kémaliste`. Les mots français supplémentaires du top Lexicalis ne sont pas supprimés au seul motif qu’ils manquent à cette référence. Le générateur ne lit toujours aucune référence Cémantix pour établir ses filtres ou ses rangs.
+
+La migration réelle depuis l’export précédent ne télécharge que le nouveau classement de **352 535 octets**. Les **187 216 000 octets** de vecteurs sont réutilisés ; la partie Proximité, sa dernière proposition et la partie Motus restent conservées. Les quatorze ajouts sont acceptés dans le navigateur, tandis que treize exemples de simples flexions restent refusés sans modifier la sauvegarde. Motus réutilise le classement commun : les neuf ajouts normalisés de 6 à 10 lettres portent ses propositions à **34 548**, avec les mêmes **11 313 mystères** et les mêmes règles.

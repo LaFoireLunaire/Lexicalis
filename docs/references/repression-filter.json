@@ -1,0 +1,715 @@
+{
+  "date": "2026-12-02",
+  "source": "Liste de 1000 voisins de répression fournie par le propriétaire dans la conversation ; date et numéro de l’édition non vérifiés, aucune température serveur fournie, aucune requête au serveur Cémantix.",
+  "referenceFile": "cemantix-repression.txt",
+  "referenceSha256": "18bb1bb8dc189e76fae82f80e31cd2150fc0477b75313d67f6a068d42b28c790",
+  "originalModelCheck": {
+    "sha256": "8ec240bf8270138f5bb29232cf93e3f44060a42cacec57b702dbe2dbf67d7976",
+    "entriesScanned": 1081991,
+    "referenceWordsFound": 1000,
+    "sameRelativePositions": 1000,
+    "relativeOrderDifferences": [],
+    "note": "Ordre comparé à l’intérieur des 1000 mots fournis, pas à un top brut de 1000 mots du modèle. Les températures du CSV sont calculées localement et ne sont pas des températures serveur."
+  },
+  "policy": {
+    "reviewedAdditions": {
+      "antiautoritaire": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "antigrève": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif",
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "armatole": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "atimie": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "blanquiste": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif",
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "guesdiste": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif",
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "laïciste": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif",
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "mapuche": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif",
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "marxisation": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "prédélinquant": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif",
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "régnicole": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif",
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      },
+      "réitérant": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif"
+        ],
+        "grammalecteDirectEntries": [
+          "réitérant/F."
+        ]
+      },
+      "stigmatisant": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Adjectif qualificatif"
+        ],
+        "grammalecteDirectEntries": [
+          "stigmatisant/F."
+        ]
+      },
+      "victimation": {
+        "morphalouLemma": true,
+        "morphalouLexicalReadings": [
+          "Nom commun"
+        ],
+        "grammalecteDirectEntries": []
+      }
+    },
+    "referenceUsedByGenerator": false,
+    "inflectedFormsNotAutomaticallyAdded": true,
+    "refusedFormExamples": [
+      "étoiles",
+      "virtuelle",
+      "ordinateurs",
+      "réitèrent",
+      "réitérait",
+      "stigmatisait",
+      "stigmatisante",
+      "stigmatisants",
+      "réitérantes",
+      "antiautoritaires",
+      "antigrèves",
+      "marxisations",
+      "blanquistes"
+    ],
+    "existingAcceptedWordsPreserved": true,
+    "newMysterySelectionUnchanged": true
+  },
+  "dataset": {
+    "previousDataId": "db4c4853823f052f0ca28c0d",
+    "dataId": "60678a38ab2ffae116ba99aa",
+    "spaceId": "72b946e3e4655d8d7b6a8686",
+    "storedVectors": 93608,
+    "previousAcceptedWords": 59890,
+    "acceptedWords": 59904,
+    "mysteries": 16143,
+    "vocabularyVectorsTargetsAndLegacyFilesUnchanged": true,
+    "vectorBytes": 187216000,
+    "rankingFile": {
+      "url": "ranking-c8aa11bca336d399.json",
+      "sha256": "c8aa11bca336d3991b297dded3ec35e9b7acf9336f093a8daf6bf39f29a601ab",
+      "bytes": 352535
+    },
+    "motusMysteries": 11313,
+    "motusAcceptedNormalizedGuesses": 34548
+  },
+  "comparisons": {
+    "répression": {
+      "before": {
+        "dataId": "db4c4853823f052f0ca28c0d",
+        "target": "répression",
+        "referenceWords": 1000,
+        "referenceSha256": "18bb1bb8dc189e76fae82f80e31cd2150fc0477b75313d67f6a068d42b28c790",
+        "acceptedReferenceWords": 978,
+        "rankableReferenceWords": 978,
+        "top1000Overlap": 949,
+        "samePositions": 25,
+        "meanAbsolutePositionDifferenceOnSharedWords": 11.616438356164384,
+        "meanAbsoluteProgressionDifferenceAcrossReference": 20.83,
+        "missingFromVocabulary": [
+          "françafricain",
+          "laogai",
+          "pasdaran",
+          "partidaire",
+          "bakufu",
+          "zaraguina",
+          "djemaa",
+          "kémaliste"
+        ],
+        "acceptedButNotRankable": [],
+        "refusedReferenceWords": [
+          "réitérant",
+          "blanquiste",
+          "mapuche",
+          "victimation",
+          "antigrève",
+          "marxisation",
+          "stigmatisant",
+          "guesdiste",
+          "laïciste",
+          "armatole",
+          "prédélinquant",
+          "atimie",
+          "régnicole",
+          "antiautoritaire"
+        ],
+        "extraNeighbors": [
+          "illégalisme",
+          "indiscriminé",
+          "correctionnalisation",
+          "psychiatrisation",
+          "contre-sommet",
+          "pédopornographie",
+          "extra-parlementaire",
+          "lacrymo",
+          "contre-manifestation",
+          "antigouvernemental",
+          "sans-papiers",
+          "instrumentalisation",
+          "bolchevisation",
+          "invisibilisation",
+          "décrédibilisation",
+          "disciplinairement",
+          "antirévolutionnaire",
+          "déchristianisation",
+          "antisexisme",
+          "révolutionnarisme",
+          "ultra-nationaliste",
+          "extraparlementaire",
+          "antiparlementaire",
+          "anticoncurrentiel",
+          "eisangélie",
+          "collaborationnisme",
+          "anticolonialiste",
+          "infractionnel",
+          "contraventionnel",
+          "cybercriminalité",
+          "juridicisation",
+          "réquisitionnaire",
+          "inter-ethnique",
+          "pédopornographique",
+          "ultranationaliste",
+          "communautarisation",
+          "quasi-délit",
+          "cybercrime",
+          "remilitarisation",
+          "bolchévik",
+          "infracteur",
+          "coopérativiste",
+          "démocrature",
+          "réislamisation",
+          "bolivarien",
+          "virulemment",
+          "gouvernementalité",
+          "décision-cadre",
+          "cyberpolice",
+          "antitotalitaire",
+          "repolitisation"
+        ],
+        "note": "Ordre fourni par le propriétaire pour une partie terminée ; aucune température serveur déduite. Les mots et rangs divergents sont rapportés sans modifier le filtre pour les forcer."
+      },
+      "after": {
+        "dataId": "60678a38ab2ffae116ba99aa",
+        "target": "répression",
+        "referenceWords": 1000,
+        "referenceSha256": "18bb1bb8dc189e76fae82f80e31cd2150fc0477b75313d67f6a068d42b28c790",
+        "acceptedReferenceWords": 992,
+        "rankableReferenceWords": 992,
+        "top1000Overlap": 949,
+        "samePositions": 25,
+        "meanAbsolutePositionDifferenceOnSharedWords": 17.116965226554267,
+        "meanAbsoluteProgressionDifferenceAcrossReference": 20.466,
+        "missingFromVocabulary": [
+          "françafricain",
+          "laogai",
+          "pasdaran",
+          "partidaire",
+          "bakufu",
+          "zaraguina",
+          "djemaa",
+          "kémaliste"
+        ],
+        "acceptedButNotRankable": [],
+        "refusedReferenceWords": [],
+        "extraNeighbors": [
+          "illégalisme",
+          "indiscriminé",
+          "correctionnalisation",
+          "psychiatrisation",
+          "contre-sommet",
+          "pédopornographie",
+          "extra-parlementaire",
+          "lacrymo",
+          "contre-manifestation",
+          "antigouvernemental",
+          "sans-papiers",
+          "instrumentalisation",
+          "bolchevisation",
+          "invisibilisation",
+          "décrédibilisation",
+          "disciplinairement",
+          "antirévolutionnaire",
+          "déchristianisation",
+          "antisexisme",
+          "révolutionnarisme",
+          "ultra-nationaliste",
+          "extraparlementaire",
+          "antiparlementaire",
+          "anticoncurrentiel",
+          "eisangélie",
+          "collaborationnisme",
+          "anticolonialiste",
+          "infractionnel",
+          "contraventionnel",
+          "cybercriminalité",
+          "juridicisation",
+          "réquisitionnaire",
+          "inter-ethnique",
+          "pédopornographique",
+          "ultranationaliste",
+          "communautarisation",
+          "quasi-délit",
+          "cybercrime",
+          "remilitarisation",
+          "bolchévik",
+          "infracteur",
+          "coopérativiste",
+          "démocrature",
+          "réislamisation",
+          "bolivarien",
+          "virulemment",
+          "gouvernementalité",
+          "décision-cadre",
+          "cyberpolice",
+          "antitotalitaire",
+          "repolitisation"
+        ],
+        "note": "Ordre fourni par le propriétaire pour une partie terminée ; aucune température serveur déduite. Les mots et rangs divergents sont rapportés sans modifier le filtre pour les forcer."
+      }
+    },
+    "piège": {
+      "before": {
+        "dataId": "db4c4853823f052f0ca28c0d",
+        "target": "piège",
+        "referenceWords": 1000,
+        "referenceSha256": "779eccfab727de357229b14844dc343dd1b7d638df22eb4a4783892db81bd4cf",
+        "acceptedReferenceWords": 1000,
+        "rankableReferenceWords": 1000,
+        "top1000Overlap": 990,
+        "samePositions": 166,
+        "meanAbsolutePositionDifferenceOnSharedWords": 3.7434343434343433,
+        "meanAbsoluteProgressionDifferenceAcrossReference": 3.761,
+        "missingFromVocabulary": [],
+        "acceptedButNotRankable": [],
+        "refusedReferenceWords": [],
+        "extraNeighbors": [
+          "corps-à-corps",
+          "téléporteur",
+          "cache-misère",
+          "errement",
+          "assertivité",
+          "entre-soi",
+          "décrédibilisation",
+          "cryogénisé",
+          "inassignable",
+          "mécompréhension"
+        ],
+        "note": "Ordre fourni par le propriétaire pour une partie terminée ; aucune température serveur déduite. Les mots et rangs divergents sont rapportés sans modifier le filtre pour les forcer."
+      },
+      "after": {
+        "dataId": "60678a38ab2ffae116ba99aa",
+        "target": "piège",
+        "referenceWords": 1000,
+        "referenceSha256": "779eccfab727de357229b14844dc343dd1b7d638df22eb4a4783892db81bd4cf",
+        "acceptedReferenceWords": 1000,
+        "rankableReferenceWords": 1000,
+        "top1000Overlap": 990,
+        "samePositions": 166,
+        "meanAbsolutePositionDifferenceOnSharedWords": 3.7434343434343433,
+        "meanAbsoluteProgressionDifferenceAcrossReference": 3.761,
+        "missingFromVocabulary": [],
+        "acceptedButNotRankable": [],
+        "refusedReferenceWords": [],
+        "extraNeighbors": [
+          "corps-à-corps",
+          "téléporteur",
+          "cache-misère",
+          "errement",
+          "assertivité",
+          "entre-soi",
+          "décrédibilisation",
+          "cryogénisé",
+          "inassignable",
+          "mécompréhension"
+        ],
+        "note": "Ordre fourni par le propriétaire pour une partie terminée ; aucune température serveur déduite. Les mots et rangs divergents sont rapportés sans modifier le filtre pour les forcer."
+      }
+    },
+    "frappe": {
+      "before": {
+        "dataId": "db4c4853823f052f0ca28c0d",
+        "target": "frappe",
+        "referenceWords": 1000,
+        "referenceSha256": "63b77649896c08b1668bd932a17450d8ecab7afd7724c171a4a3abfc842bb44b",
+        "acceptedReferenceWords": 970,
+        "rankableReferenceWords": 970,
+        "top1000Overlap": 957,
+        "samePositions": 38,
+        "meanAbsolutePositionDifferenceOnSharedWords": 4.327063740856844,
+        "meanAbsoluteProgressionDifferenceAcrossReference": 23.022,
+        "missingFromVocabulary": [
+          "sochalien",
+          "reculoir",
+          "trévisan",
+          "tonguien",
+          "lensois",
+          "bourillon",
+          "mancunien",
+          "briviste",
+          "scud",
+          "sédunois",
+          "tongien",
+          "stambouliote",
+          "pasdaran",
+          "breaker",
+          "qwertz",
+          "famas",
+          "assist"
+        ],
+        "acceptedButNotRankable": [],
+        "refusedReferenceWords": [
+          "daw",
+          "frape",
+          "tuciste",
+          "renvoyeur",
+          "auscitain",
+          "combattif",
+          "castrais",
+          "lifteur",
+          "lapping",
+          "majorquin",
+          "vexillum",
+          "castelroussin",
+          "contreur"
+        ],
+        "extraNeighbors": [
+          "centre-tir",
+          "dactylographique",
+          "merlus",
+          "mi-temps",
+          "embut",
+          "pénalisable",
+          "ailière",
+          "grosso",
+          "surfrappe",
+          "passing-shot",
+          "flash-ball",
+          "double-clic",
+          "shuriken",
+          "diacrité",
+          "contre-pointe",
+          "scrolling",
+          "copier-coller",
+          "entre-nerfs",
+          "multidirectionnel",
+          "angulation",
+          "diadémé",
+          "bouton-poussoir",
+          "blaster",
+          "atemi",
+          "poinçonneuse",
+          "tilté",
+          "armuré",
+          "éditable",
+          "albigeoise",
+          "agger",
+          "bottage",
+          "fondeuse",
+          "mancelle",
+          "écartométrie",
+          "microtraumatisme",
+          "multicible",
+          "garba",
+          "redimensionnable",
+          "orthographiquement",
+          "sabreuse",
+          "mécane",
+          "porte-copie",
+          "contre-préparation"
+        ],
+        "note": "Ordre fourni par le propriétaire pour une partie terminée ; aucune température serveur déduite. Les mots et rangs divergents sont rapportés sans modifier le filtre pour les forcer."
+      },
+      "after": {
+        "dataId": "60678a38ab2ffae116ba99aa",
+        "target": "frappe",
+        "referenceWords": 1000,
+        "referenceSha256": "63b77649896c08b1668bd932a17450d8ecab7afd7724c171a4a3abfc842bb44b",
+        "acceptedReferenceWords": 970,
+        "rankableReferenceWords": 970,
+        "top1000Overlap": 957,
+        "samePositions": 38,
+        "meanAbsolutePositionDifferenceOnSharedWords": 4.327063740856844,
+        "meanAbsoluteProgressionDifferenceAcrossReference": 23.022,
+        "missingFromVocabulary": [
+          "sochalien",
+          "reculoir",
+          "trévisan",
+          "tonguien",
+          "lensois",
+          "bourillon",
+          "mancunien",
+          "briviste",
+          "scud",
+          "sédunois",
+          "tongien",
+          "stambouliote",
+          "pasdaran",
+          "breaker",
+          "qwertz",
+          "famas",
+          "assist"
+        ],
+        "acceptedButNotRankable": [],
+        "refusedReferenceWords": [
+          "daw",
+          "frape",
+          "tuciste",
+          "renvoyeur",
+          "auscitain",
+          "combattif",
+          "castrais",
+          "lifteur",
+          "lapping",
+          "majorquin",
+          "vexillum",
+          "castelroussin",
+          "contreur"
+        ],
+        "extraNeighbors": [
+          "centre-tir",
+          "dactylographique",
+          "merlus",
+          "mi-temps",
+          "embut",
+          "pénalisable",
+          "ailière",
+          "grosso",
+          "surfrappe",
+          "passing-shot",
+          "flash-ball",
+          "double-clic",
+          "shuriken",
+          "diacrité",
+          "contre-pointe",
+          "scrolling",
+          "copier-coller",
+          "entre-nerfs",
+          "multidirectionnel",
+          "angulation",
+          "diadémé",
+          "bouton-poussoir",
+          "blaster",
+          "atemi",
+          "poinçonneuse",
+          "tilté",
+          "armuré",
+          "éditable",
+          "albigeoise",
+          "agger",
+          "bottage",
+          "fondeuse",
+          "mancelle",
+          "écartométrie",
+          "microtraumatisme",
+          "multicible",
+          "garba",
+          "redimensionnable",
+          "orthographiquement",
+          "sabreuse",
+          "mécane",
+          "porte-copie",
+          "contre-préparation"
+        ],
+        "note": "Ordre fourni par le propriétaire pour une partie terminée ; aucune température serveur déduite. Les mots et rangs divergents sont rapportés sans modifier le filtre pour les forcer."
+      }
+    },
+    "virtuel": {
+      "before": {
+        "pairs": 39,
+        "comparedPairs": 39,
+        "missingPairs": 0,
+        "temperatureMismatches": 0,
+        "progressionMismatches": 38,
+        "sameTemperaturesAtTwoDecimals": 39,
+        "meanAbsoluteProgressionDifferenceExcludingAnswer": 37.421052631578945
+      },
+      "after": {
+        "pairs": 39,
+        "comparedPairs": 39,
+        "missingPairs": 0,
+        "temperatureMismatches": 0,
+        "progressionMismatches": 38,
+        "sameTemperaturesAtTwoDecimals": 39,
+        "meanAbsoluteProgressionDifferenceExcludingAnswer": 37.421052631578945
+      }
+    }
+  },
+  "historicalMysteryCoverage": {
+    "dataId": "60678a38ab2ffae116ba99aa",
+    "referenceWords": 101,
+    "referenceSha256": "d0faf8bd128987fce1310f97237b6e51a8a4f79b08bf45204d705d221d5528f2",
+    "acceptedReferenceWords": 101,
+    "eligibleMysteries": 101,
+    "missingFromDraw": [],
+    "refusedGuesses": [],
+    "drawPoolSize": 16143,
+    "note": "Historique transmis par le propriétaire ; dates et numéros de parties non vérifiés. Une couverture complète ne prouve pas une identité avec le filtre officiel."
+  },
+  "limits": "Accord expérimental sur quatre références seulement, sans identité officielle du modèle ni du filtre. Mots communs et rangs identiques sont deux mesures différentes. Aucun mot supplémentaire n’est exclu au seul motif qu’il manque à cette référence.",
+  "validation": {
+    "fullProductionPreparationCompleted": true,
+    "javascriptTestsPassed": 40,
+    "pythonTestsPassed": 27,
+    "realBrowserMigration": {
+      "realData": true,
+      "httpCache": "no-store",
+      "execution": "Chromium Dedicated Worker et IndexedDB natif",
+      "previousDataId": "db4c4853823f052f0ca28c0d",
+      "dataId": "60678a38ab2ffae116ba99aa",
+      "storedVectors": 93608,
+      "previousAcceptedWords": 59890,
+      "acceptedWords": 59904,
+      "mysteriesUnchanged": true,
+      "coreDataRequestsOnUpgrade": 1,
+      "newRankingBytes": 352535,
+      "vectorRequestsOnUpgrade": 0,
+      "vectorBytesReused": 187216000,
+      "savedGameAndLastGuessPreserved": true,
+      "motusGamePreserved": true,
+      "motusAdditionalDataRequestsOnUpgrade": 0,
+      "pageErrors": [],
+      "historicalNowRefusedWordPreserved": "les",
+      "rejectedWithoutMutation": [
+        "étoiles",
+        "virtuelle",
+        "ordinateurs",
+        "réitèrent",
+        "réitérait",
+        "stigmatisait",
+        "stigmatisante",
+        "stigmatisants",
+        "réitérantes",
+        "antiautoritaires",
+        "antigrèves",
+        "marxisations",
+        "blanquistes"
+      ],
+      "accepted": [
+        "antiautoritaire",
+        "antigrève",
+        "armatole",
+        "atimie",
+        "blanquiste",
+        "guesdiste",
+        "laïciste",
+        "mapuche",
+        "marxisation",
+        "prédélinquant",
+        "régnicole",
+        "réitérant",
+        "stigmatisant",
+        "victimation"
+      ],
+      "warmReloadDataRequests": 0,
+      "files": {
+        "/data/vocabulary-581b65dd6510cda0.json": 1,
+        "/data/targets-82dca6ecb932b57f.json": 1,
+        "/data/vectors-04017e36417f4a03.f32": 1,
+        "/data/ranking-10fa204fd29d8660.json": 1,
+        "/data/ranking-c8aa11bca336d399.json": 1
+      }
+    },
+    "releasePackageChecks": {
+      "archiveIntegrity": true,
+      "allInventoryHashesValid": true,
+      "projectSubpath": "/Lexicalis/",
+      "realDataDesktopAndMobile": true,
+      "separateOriginIframe": true,
+      "parentStylesIsolated": true,
+      "iframeGuessAccepted": true,
+      "iframeCrossSite": true,
+      "iframeCacheReload": true,
+      "iframeDataFetchesOnReload": 0,
+      "iframeManifestRechecked": true,
+      "modes": [
+        "proximity",
+        "motus"
+      ],
+      "experimentalAssetsAbsent": true,
+      "motusRealDictionary": true,
+      "motusSeparateOriginIframe": true,
+      "independentModeSaves": true,
+      "motusDataRequestsFromClassicCache": 0,
+      "classicReturnWithoutDataRequests": true,
+      "motusColdDataRequests": 3,
+      "motusVectorRequests": 0,
+      "motusWarmReloadDataRequests": 0,
+      "motusGivenFirstLetter": true,
+      "motusColorAndOccurrenceFeedback": true,
+      "motusWon": true,
+      "horizontalOverflow": false,
+      "fullViewportIframe": true,
+      "themeColumnEscaped": true,
+      "compactHeaderAndRequestedRemovals": true,
+      "limit": "Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement."
+    }
+  }
+}

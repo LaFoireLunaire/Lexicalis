@@ -43,3 +43,14 @@ python scripts/compare_rankings.py \
   --manifest public/data/manifest.json \
   --reference docs/references/cemantix-piege.txt --target piège
 ```
+
+## Liste de voisins « répression » — 2 décembre 2026
+
+`cemantix-repression.txt` transcrit les **1 000 mots distincts**, réponse comprise, fournis dans la conversation, de `répression` à `violemment`, dans leur ordre. Les espaces et tabulations entourant les mots sont retirés ; un mot par ligne et un saut de ligne final sont conservés. Le SHA-256 est `18bb1bb8dc189e76fae82f80e31cd2150fc0477b75313d67f6a068d42b28c790`. L’édition est présentée par le propriétaire comme celle du jour ; sa date et son numéro ne sont pas vérifiés indépendamment. Aucune température serveur n’est fournie.
+
+Le [rapport de correction](repression-filter.json) distingue l’ordre relatif dans le modèle original, l’admission des propositions et l’appartenance au top 1 000. Les quatorze ajouts ont chacun une lecture autonome attestée dans les ressources lexicales vérifiées. Le modèle et les vecteurs sont conservés ; les simples flexions ne sont pas réadmises par ces ajouts. La préparation ne lit pas cette référence, qui n’est ni une liste blanche ni une liste noire.
+
+```sh
+python scripts/compare_rankings.py \
+  --reference docs/references/cemantix-repression.txt --target répression
+```
