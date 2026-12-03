@@ -54,3 +54,14 @@ Le [rapport de correction](repression-filter.json) distingue l’ordre relatif d
 python scripts/compare_rankings.py \
   --reference docs/references/cemantix-repression.txt --target répression
 ```
+
+## Liste de voisins « apte » — 3 décembre 2026
+
+`cemantix-apte.txt` reprend les **1 000 mots distincts**, réponse comprise, du fichier fourni par le propriétaire dans la conversation, d’`apte` à `sensé`, dans leur ordre. Seules les fins de ligne sont normalisées en LF et un saut de ligne final est ajouté ; les graphies restent inchangées. Le SHA-256 du fichier fourni est `49c5208b23ef5e81d6f90861f2cd7bf69edcce1d26cf3afc9d052da797fe05b7` ; celui de la transcription est `8cf5aec9b6f8bbc4867d524abbff44dd8937564cda6fefb5ea5d237f52cbe776`. Le mot est présenté comme celui du jour ; la date et le numéro de l’édition ne sont pas vérifiés indépendamment. Aucune température serveur n’est fournie.
+
+Le [rapport de correction](apte-filter.json) compare l’ordre relatif dans le modèle original, l’admission des propositions et les tops 1 000. `qualifiant` et `structurant` sont ajoutés pour leur lecture adjectivale autonome, attestée directement dans Grammalecte 7.5 et comme lemme dans Morphalou 3.1. Le générateur ne lit pas cette référence ; les simples flexions ne sont pas automatiquement réadmises.
+
+```sh
+python scripts/compare_rankings.py \
+  --reference docs/references/cemantix-apte.txt --target apte
+```

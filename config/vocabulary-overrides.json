@@ -43,7 +43,9 @@
     "régnicole": "Nom et adjectif autonomes, lemme Morphalou 3.1 ; admission de la forme de référence uniquement.",
     "réitérant": "Adjectif autonome, entrée directe réitérant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de réitérer.",
     "stigmatisant": "Adjectif autonome, entrée directe stigmatisant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de stigmatiser.",
-    "victimation": "Nom commun autonome, lemme Morphalou 3.1 ; admission de la forme de référence uniquement."
+    "victimation": "Nom commun autonome, lemme Morphalou 3.1 ; admission de la forme de référence uniquement.",
+    "qualifiant": "Adjectif autonome, entrée directe qualifiant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de qualifier.",
+    "structurant": "Adjectif autonome, entrée directe structurant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de structurer."
   },
   "exclusions": {
     "www": "Fragment d’adresse Web.",

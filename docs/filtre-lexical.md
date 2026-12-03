@@ -126,3 +126,22 @@ L’admission s’améliore sans augmenter l’intersection des tops : les nouve
 Les huit autres mots absents de l’export restent écartés en attendant une révision lexicale indépendante : `françafricain`, `laogai`, `pasdaran`, `partidaire`, `bakufu`, `zaraguina`, `djemaa` et `kémaliste`. Les mots français supplémentaires du top Lexicalis ne sont pas supprimés au seul motif qu’ils manquent à cette référence. Le générateur ne lit toujours aucune référence Cémantix pour établir ses filtres ou ses rangs.
 
 La migration réelle depuis l’export précédent ne télécharge que le nouveau classement de **352 535 octets**. Les **187 216 000 octets** de vecteurs sont réutilisés ; la partie Proximité, sa dernière proposition et la partie Motus restent conservées. Les quatorze ajouts sont acceptés dans le navigateur, tandis que treize exemples de simples flexions restent refusés sans modifier la sauvegarde. Motus réutilise le classement commun : les neuf ajouts normalisés de 6 à 10 lettres portent ses propositions à **34 548**, avec les mêmes **11 313 mystères** et les mêmes règles.
+
+## Corrections ciblées sur « apte » — 3 décembre 2026
+
+La nouvelle [référence de 1 000 mots](references/cemantix-apte.txt) est comparée dans [apte-filter.json](references/apte-filter.json). Tous les mots sont présents dans le modèle original vérifié, dans le même ordre relatif au sein de la liste fournie. Cela ne signifie pas que le top brut du modèle est identique au top Cémantix. Aucune température serveur n’est fournie.
+
+Deux adjectifs de référence sont ajoutés explicitement : `qualifiant` et `structurant`. Grammalecte 7.5 les contient directement (`qualifiant/F.` et `structurant/F.`) et Morphalou 3.1 les identifie comme des lemmes adjectivaux autonomes. Lexique383 les analyse seulement comme participes présents de `qualifier` et `structurer`, ce qui expliquait leur refus. L’ajout de ces lectures adjectivales suit la politique déjà retenue pour `réitérant` et `stigmatisant`, sans admission générale des participes présents ou de leurs flexions.
+
+La préparation complète accepte désormais **59 906 mots**, avec les mêmes **93 608 vecteurs** et **16 143 mystères**. Les deux vecteurs étaient déjà stockés ; le vocabulaire physique, les vecteurs, les listes de mystères et les fichiers de compatibilité restent identiques. Aucun ancien mot accepté n’est retiré.
+
+| Mesure sur « apte » | Avant | Après |
+| --- | ---: | ---: |
+| Mots de référence acceptés | 998 / 1 000 | 1 000 / 1 000 |
+| Mots communs entre les tops 1 000 | 974 | 974 |
+| Positions exactement identiques | 131 | 131 |
+| Écart absolu moyen de progression, absence du top comptée à 0 | 8,125 | 8,105 |
+
+Les résultats des quatre références précédentes restent identiques, dont les 39 températures au centième de « virtuel ». Les 101 mystères historiques restent tirables. L’admission de tous les mots de la liste ne suffit pas à rendre les classements identiques ; les voisins supplémentaires ne sont pas supprimés au seul motif qu’ils manquent à cette référence.
+
+La migration réelle ne télécharge que le nouveau classement de **352 547 octets**. Les vecteurs restent en cache, la partie Proximité et sa dernière proposition sont conservées, ainsi que la partie Motus. Les deux adjectifs sont acceptés dans le navigateur ; douze exemples de féminins, pluriels et conjugaisons restent refusés sans modifier les essais ni la sauvegarde. Le classement partagé ajoute aussi `qualifiant`, de 10 lettres, aux propositions de Motus : **34 549 propositions normalisées**, avec les mêmes **11 313 mystères** et les mêmes règles.
