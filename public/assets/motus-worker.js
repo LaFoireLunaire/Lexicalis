@@ -1,4 +1,4 @@
-import { MotusGame } from './motus-engine.js?v=motus-1';
+import { MotusGame } from './motus-engine.js?v=motus-2';
 import { loadMotusDataset } from './data.js?v=motus-1';
 
 let game;

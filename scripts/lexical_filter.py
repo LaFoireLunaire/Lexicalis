@@ -13,6 +13,9 @@ import unicodedata
 from download_data import SPELLING_SOURCE, digest
 
 WORD = re.compile(r"[a-zàâäæçéèêëîïôöœùûüÿ]+(?:[-'’][a-zàâäæçéèêëîïôöœùûüÿ]+)*\Z")
+# Flags in the pinned Grammalecte dictionary for regular plurals, gender and
+# number agreement, and regular first-group verb forms, respectively.
+SIMPLE_INFLECTION_FLAGS = frozenset({'S.', 'F.', 'a0'})
 
 
 class FrenchLexicon:
@@ -73,12 +76,17 @@ class FrenchLexicon:
             return False
         if word in self.additions:
             return True
+        return next(self._spelling_forms(word), None) is not None
+
+    def _spelling_forms(self, word, *, exact_spelling=False):
         if len(word) < 3:
-            return False
+            return
         checker = self.dictionary
         if checker.aff.FORBIDDENWORD and checker.dic.has_flag(word, checker.aff.FORBIDDENWORD, for_all=True):
-            return False
+            return
         converted = checker.aff.ICONV(word) if checker.aff.ICONV else word
+        if exact_spelling and converted != word:
+            return
         # Inflections remain enabled. Elision/productive clitic rules must not
         # turn phrases such as "qu'il" into new standalone game concepts.
         for form in checker.lookuper.good_forms(converted, capitalization=False, compound_forms=False):
@@ -86,8 +94,18 @@ class FrenchLexicon:
                 continue
             if any(mark in converted and mark not in form.stem for mark in ("'", '-')):
                 continue
-            return True
-        return False
+            yield form
+
+    def inflection_bases(self, word):
+        """Return the bases when every spelling analysis is a simple inflection."""
+        bases = set()
+        for form in self._spelling_forms(word, exact_spelling=True):
+            if (form.stem == word or not form.suffix or form.suffix.flag not in SIMPLE_INFLECTION_FLAGS
+                    or len(form.all_affixes()) != 1):
+                # Preserve direct dictionary entries and ambiguous analyses.
+                return set()
+            bases.add(form.stem)
+        return bases
 
     def metadata(self):
         return {key: value for key, value in self.source.items() if key != 'files'} | {

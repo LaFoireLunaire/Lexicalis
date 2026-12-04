@@ -1,4 +1,4 @@
-import { normalizeMotusWord } from './motus-engine.js?v=motus-1';
+import { normalizeMotusWord } from './motus-engine.js?v=motus-2';
 import { setupMobileInput } from './mobile-input.js?v=input-loading-1';
 
 const $ = id => document.getElementById(id);
@@ -163,7 +163,7 @@ async function initialize() {
   $('retry-button').hidden = true;
   loading('Lecture du dictionnaire Motus…');
   worker?.terminate();
-  worker = new Worker(new URL('./motus-worker.js?v=motus-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./motus-worker.js?v=motus-2', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) {
       if (busy && !ready) loading(data.progress, data.progressDetails);

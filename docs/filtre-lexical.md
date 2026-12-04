@@ -18,7 +18,7 @@ Le fichier `ranking` contient les indices des mots pouvant participer au top 1 0
 
 1. Les lemmes de Lexique ayant une lecture NOM, ADJ, VER, ADV ou ONO : noms, adjectifs, verbes, adverbes et onomatopées. Les homographes sont conservés dès qu’une de ces lectures existe, même si d’autres lignes sont grammaticales.
 2. Les ajouts manuels révisés.
-3. Le complément orthographique absent du socle Lexique, sauf si Morphalou le connaît uniquement comme forme fléchie sans lemme de même graphie.
+3. Le complément orthographique absent du socle Lexique. Le filtre y écarte les flexions relevées par Morphalou sans lemme de même graphie, ainsi que certaines formes que Grammalecte reconnaît uniquement comme flexions de graphies admises.
 
 Cette politique conserve les infinitifs, les adverbes et les composés. Elle retire notamment des pluriels, féminins et conjugaisons qui occupaient des places supplémentaires. Les formes non sélectionnées sont refusées à la saisie ; seules leurs lignes déjà enregistrées dans une ancienne partie conservent leur température et peuvent afficher une progression absente.
 
@@ -145,3 +145,18 @@ La préparation complète accepte désormais **59 906 mots**, avec les mêmes **
 Les résultats des quatre références précédentes restent identiques, dont les 39 températures au centième de « virtuel ». Les 101 mystères historiques restent tirables. L’admission de tous les mots de la liste ne suffit pas à rendre les classements identiques ; les voisins supplémentaires ne sont pas supprimés au seul motif qu’ils manquent à cette référence.
 
 La migration réelle ne télécharge que le nouveau classement de **352 547 octets**. Les vecteurs restent en cache, la partie Proximité et sa dernière proposition sont conservées, ainsi que la partie Motus. Les deux adjectifs sont acceptés dans le navigateur ; douze exemples de féminins, pluriels et conjugaisons restent refusés sans modifier les essais ni la sauvegarde. Le classement partagé ajoute aussi `qualifiant`, de 10 lettres, aux propositions de Motus : **34 549 propositions normalisées**, avec les mêmes **11 313 mystères** et les mêmes règles.
+
+## Formes de référence révélées par « accueil »
+
+Huit entrées attestées par Morphalou sont admises en proposition et au classement. Il s’agit de `aidant`, `catéchète`, `certifiant`, `déchèterie`, `facilitant`, `médicosocial`, `préinscrire` et `socioéducatif`. Leurs vecteurs figurent déjà dans l’export.
+
+Grammalecte permet de détecter les pluriels, les accords et les formes de verbes réguliers que Morphalou ne connaît pas. Le filtre s’applique aux graphies du seul complément orthographique et exige que chaque analyse les rattache à une forme admise. Une entrée directe, un lemme Morphalou ou une exception validée prime sur ce signal. Six graphies déjà admises sont protégées après relecture de leurs emplois, notamment `ailière`, `référente` et `végane`. Le classement écarte **331 flexions**, dont `podcastez`, `sitographies` et `téléprocédures`.
+
+| Mesure sur les 1 000 mots fournis pour « accueil » | Avant | Après |
+| --- | ---: | ---: |
+| Mots acceptés | 935 | 943 |
+| Mots communs entre les tops 1 000 | 886 | 902 |
+| Positions identiques | 73 | 63 |
+| Écart absolu moyen de progression, en comptant les absents à 0 | 51,104 | 44,233 |
+
+Le générateur calcule son classement à partir des ressources lexicales et des vecteurs. La liste fournie sert à la comparaison hors ligne. Les tests de reprise chargent le classement de **350 640 octets**, réutilisent les vecteurs en cache et restaurent les anciens essais, y compris les flexions qui sont maintenant écartées à la saisie dans les deux modes.

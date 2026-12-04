@@ -45,7 +45,21 @@
     "stigmatisant": "Adjectif autonome, entrée directe stigmatisant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de stigmatiser.",
     "victimation": "Nom commun autonome, lemme Morphalou 3.1 ; admission de la forme de référence uniquement.",
     "qualifiant": "Adjectif autonome, entrée directe qualifiant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de qualifier.",
-    "structurant": "Adjectif autonome, entrée directe structurant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de structurer."
+    "structurant": "Adjectif autonome, entrée directe structurant/F. dans Grammalecte 7.5 et lemme adjectival Morphalou 3.1, distinct de la seule flexion de structurer.",
+    "aidant": "Nom désignant une personne qui accompagne un proche et adjectif autonome, avec lemme dans Morphalou 3.1 et entrée directe dans Grammalecte 7.5.",
+    "catéchète": "Nom désignant une personne qui enseigne le catéchisme, avec lemme dans Morphalou 3.1.",
+    "certifiant": "Adjectif de référence pour une formation qui mène à une certification, avec lemme dans Morphalou 3.1 et entrée directe dans Grammalecte 7.5.",
+    "déchèterie": "Variante orthographique de déchetterie, avec lemme dans Morphalou 3.1.",
+    "facilitant": "Adjectif de référence au sens de qui rend une tâche ou une démarche plus facile, avec lemme dans Morphalou 3.1.",
+    "médicosocial": "Adjectif de référence relatif aux soins et à l’accompagnement social, avec lemme dans Morphalou 3.1.",
+    "préinscrire": "Verbe de référence pour une inscription préalable, avec lemme dans Morphalou 3.1.",
+    "socioéducatif": "Adjectif de référence relatif à l’accompagnement social et à l’éducation, avec lemme dans Morphalou 3.1.",
+    "ailière": "Nom désignant une joueuse qui occupe l’aile. Lecture nominale déjà admise à préserver.",
+    "amateure": "Nom féminin désignant une personne qui pratique une activité en amateur. Lecture nominale déjà admise à préserver.",
+    "covoiturant": "Nom désignant une personne qui participe à un covoiturage. Lecture nominale déjà admise à préserver.",
+    "référente": "Nom désignant une personne chargée du suivi ou servant de référence. Lecture nominale déjà admise à préserver.",
+    "successeure": "Nom féminin désignant une personne qui succède à une autre. Lecture nominale déjà admise à préserver.",
+    "végane": "Graphie de référence épicène de végan. Variante déjà admise à préserver."
   },
   "exclusions": {
     "www": "Fragment d’adresse Web.",

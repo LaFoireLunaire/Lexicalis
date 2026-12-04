@@ -273,7 +273,11 @@ class PreparationTests(unittest.TestCase):
     def test_morphology_preserves_guesses_but_separates_lemmas_ranking_and_new_mysteries(self):
         source_rows = [('étoile', [3, 4, 0]), ('étoiles', [3, 4, 0]), ('courir', [1, 0, 0]),
                        ('virtuel', [0, 1, 0]), ('virtuelle', [0, 1, 0]), ('blog', [0, 0, 1]),
-                       ('blogs', [0, 0, 1]), ('nouveau', [1, 1, 0]), ('http', [1, 0, 1])]
+                       ('blogs', [0, 0, 1]), ('nouveau', [1, 1, 0]), ('http', [1, 0, 1]),
+                       ('sitographie', [1, 0, 1]), ('sitographies', [1, 0, 1]), ('sticker', [0, 1, 0]),
+                       ('stickers', [0, 1, 0]), ('podcaster', [0, 1, 1]), ('podcastez', [0, 1, 1]),
+                       ('référent', [1, 0, 1]), ('référente', [1, 0, 1]), ('vlogs', [1, 1, 0]),
+                       ('label', [1, 0, 0]), ('labels', [1, 0, 0])]
         self.model.write_bytes(f'{len(source_rows)} 3\n'.encode() + b'\n'.join(
             w.encode() + b' ' + np.array(v, dtype='<f4').tobytes() for w, v in source_rows))
         lexique = self.root / 'canonical.tsv'
@@ -284,8 +288,10 @@ class PreparationTests(unittest.TestCase):
                            'virtuel\tvirtuel\tADJ\tm\ts\t2.78\t2.16\n'
                            'virtuelle\tvirtuel\tADJ\tf\ts\t2.78\t2.16\n')
         prefix = self.root / 'fr'
-        prefix.with_suffix('.aff').write_text('SET UTF-8\nSFX S Y 1\nSFX S 0 s [^s]\n')
-        prefix.with_suffix('.dic').write_text('1\nblog/S\n')
+        prefix.with_suffix('.aff').write_text('SET UTF-8\nFLAG long\n'
+            'SFX S. Y 1\nSFX S. 0 s [^s]\nSFX F. Y 1\nSFX F. 0 e [^e]t\nSFX a0 Y 1\nSFX a0 er ez er\n')
+        prefix.with_suffix('.dic').write_text(
+            '9\nblog/S.\nsitographie/S.\nsticker/S.\npodcaster/a0\nréférent/F.\nvlog/S.\nlabel/S.\nlabels\nvirtuel\n')
         spelling_source = {'name': 'TEST-ONLY', 'files': {kind: {'sha256': digest(prefix.with_suffix('.' + kind))}
                                                        for kind in ('aff', 'dic')}}
         morphology_path = self.root / 'morphology'
@@ -295,6 +301,7 @@ class PreparationTests(unittest.TestCase):
             writer = csv.writer(stream)
             writer.writerow(['forme_lemmatise', 'forme_flechie', 'CATÉGORIE'])
             writer.writerows([['blog', 'blogs', 'Nom commun'], ['nouveau', 'nouveaux', 'Adjectif qualificatif'],
+                              ['stickers', 'stickers', 'Nom commun'],
                               ['Paris', 'Paris', 'Nom propre'], ['http', 'http', 'Nom commun']])
         for name in ['license.txt', 'notice.html']:
             (morphology_path / name).write_text('TEST FIXTURE ONLY')
@@ -304,7 +311,8 @@ class PreparationTests(unittest.TestCase):
         self.assertNotIn('Paris', morphology.lemmas)
         self.assertIn('blogs', morphology.forms)
         overrides = self.root / 'overrides.json'
-        overrides.write_text(json.dumps({'schemaVersion': 1, 'additions': {}, 'exclusions': {'http': 'Fragment Web.'}}))
+        overrides.write_text(json.dumps({'schemaVersion': 1, 'additions': {'référente': 'Lecture nominale.'},
+                                         'exclusions': {'http': 'Fragment Web.'}}))
         manifest = export(self.model, self.root / 'canonical-output', lexique=lexique,
                           lexique_sha256=digest(lexique), expected_sha256=digest(self.model), dimensions=3,
                           min_frequency=2, min_words=1, min_targets=1, morphology=morphology,
@@ -314,15 +322,19 @@ class PreparationTests(unittest.TestCase):
             return json.loads((output / manifest['files'][name]['url']).read_text())
         words = read('vocabulary')
         self.assertEqual(set(words), {w for w, v in source_rows} - {'http'})
-        self.assertEqual({words[i] for i in read('ranking')}, {'blog', 'courir', 'virtuel', 'étoile'})
+        self.assertEqual({words[i] for i in read('ranking')}, {'blog', 'courir', 'virtuel', 'étoile',
+                         'sitographie', 'sticker', 'stickers', 'podcaster', 'référent', 'référente',
+                         'vlogs', 'label', 'labels'})
         self.assertEqual({words[i] for i in read('targets')}, {'virtuel', 'étoile', 'courir'})
-        self.assertEqual(manifest['rankedCount'], 4)
-        self.assertEqual(manifest['acceptedCount'], 4)
+        self.assertEqual(manifest['rankedCount'], 13)
+        self.assertEqual(manifest['acceptedCount'], 13)
         self.assertEqual(manifest['inputPolicy'], 'ranking-v1')
-        self.assertEqual(manifest['filtering']['playableWords'], 4)
+        self.assertEqual(manifest['filtering']['playableWords'], 13)
+        self.assertEqual(manifest['filtering']['supplementalInflectionsExcluded'], 2)
         # Original vectors remain for historical rows, including refused forms.
         vectors = np.fromfile(output / manifest['files']['vectors']['url'], dtype='<f4').reshape(-1, 3)
         np.testing.assert_array_equal(vectors[words.index('étoile')], vectors[words.index('étoiles')])
+        np.testing.assert_array_equal(vectors[words.index('sitographie')], vectors[words.index('sitographies')])
 
 
 if __name__ == '__main__':

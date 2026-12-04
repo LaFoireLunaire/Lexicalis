@@ -43,6 +43,7 @@ export class MotusGame {
       throw new Error('Le dictionnaire Motus est invalide.');
     }
     this.id = id;
+    this.words = words;
     this.spellings = new Map();
     for (const index of ranking || words.map((_, i) => i)) {
       const word = normalizeMotusWord(words[index]);
@@ -60,7 +61,14 @@ export class MotusGame {
         !Array.isArray(snapshot.entries) || snapshot.entries.length > MOTUS_ATTEMPTS ||
         new Set(snapshot.entries).size !== snapshot.entries.length ||
         snapshot.entries.some(word => typeof word !== 'string' || word.length !== snapshot.target.length ||
-          normalizeMotusWord(word) !== word || !this.spellings.has(word))) return false;
+          !eligible(word))) return false;
+    // The full vocabulary retains old guesses when the accepted list changes.
+    const historicalEntries = new Set(snapshot.entries.filter(word => !this.spellings.has(word)));
+    for (const word of this.words) {
+      if (!historicalEntries.size) break;
+      historicalEntries.delete(normalizeMotusWord(word));
+    }
+    if (historicalEntries.size) return false;
     const found = snapshot.entries.indexOf(snapshot.target);
     if (snapshot.outcome === 'won') return found === snapshot.entries.length - 1 && found >= 0;
     if (found >= 0) return false;

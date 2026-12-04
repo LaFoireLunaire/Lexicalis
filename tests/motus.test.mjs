@@ -105,12 +105,24 @@ test('Motus saves restore guesses and outcomes and survive vocabulary reordering
     assert.deepEqual(restored.state, game.result().state);
   }
 });
+test('Motus restores a retired guess across successive reloads and refuses new submissions of it', () => {
+  const previous = started({ ...dataset(), id: 'OLDER-MOTUS', ranking: words.map((_, i) => i) });
+  const original = previous.guess('pêches');
+  const game = new MotusGame(dataset(), () => 0);
+  const restored = game.start(original.snapshot);
+  assert.ok(restored.restored);
+  assert.deepEqual(restored.state, original.state);
+  assert.throws(() => game.guess('pêches'), /pas admis/);
+  assert.deepEqual(game.result(), { state: restored.state, snapshot: restored.snapshot });
+  assert.deepEqual(new MotusGame(dataset()).start(restored.snapshot), restored);
+});
 test('Motus rejects inconsistent saves instead of restoring impossible rows', () => {
   const game = started();
   const good = game.result().snapshot;
   for (const bad of [null, { ...good, target: 'INCONNU' }, { ...good, entries: ['CABANE', 'CABANE'] },
     { ...good, entries: ['BANANE'], outcome: 'playing' }, { ...good, outcome: 'won' },
-    { ...good, entries: ['CABANE'], outcome: 'lost' }, { ...good, entries: [null] }]) {
+    { ...good, entries: ['CABANE'], outcome: 'lost' }, { ...good, entries: [null] },
+    { ...good, entries: ['INVENT'] }]) {
     assert.equal(game.start(bad).restored, false);
     assert.equal(game.result().state.attempts, 0);
   }

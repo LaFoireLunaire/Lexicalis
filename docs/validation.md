@@ -1,6 +1,6 @@
 # Validation — données réelles et parcours du jeu
 
-> État courant : les corrections lexicales du 3 décembre 2026 sont décrites dans [filtre-lexical.md](filtre-lexical.md), avec leur [rapport](references/apte-filter.json). Les sections ci-dessous conservent aussi les mesures et comportements historiques de leurs versions.
+> La [documentation du filtre](filtre-lexical.md) décrit les corrections issues de la comparaison sur « accueil ». Les sections ci-dessous conservent les mesures des versions précédentes.
 
 
 ## État initial — 26 novembre 2026
@@ -222,5 +222,11 @@ La référence « apte » passe de **998 à 1 000 mots acceptés**. Les tops par
 Les **40 tests JavaScript** et **27 tests Python** passent. Un contrôle des vraies données dans Chromium, avec Dedicated Worker, IndexedDB natif et cache HTTP désactivé, confirme une unique requête de classement de **352 547 octets** pendant la migration et aucun retéléchargement des vecteurs. La partie Proximité, sa dernière proposition, une ancienne tentative déjà refusée et la partie Motus sont conservées. Les deux ajouts sont soumis et acceptés ; douze exemples de flexions restent refusés sans essai ni sauvegarde modifiés. Le rechargement suivant ne demande aucun fichier de données hors manifeste.
 
 Le paquet de **206 068 022 octets** avant compression passe les vérifications CRC, SHA-256, inventaire et extraction sous `/Lexicalis/`. Les parcours du paquet réel passent sur ordinateur, mobile émulé et dans une iframe d’origine distincte, avec reprise du cache et sauvegardes séparées. Motus conserve ses 11 313 mystères et ses règles ; `qualifiant`, de 10 lettres, porte son vocabulaire partagé à 34 549 propositions normalisées. Les mesures sur téléphone physique et sur une connexion Internet mobile restent distinctes de ces contrôles locaux.
+
+## Filtrage des flexions du complément orthographique
+
+L’export `5da7df98c3283c4fb7b8819a` accepte **59 583 mots**, avec **93 608 vecteurs** et **16 143 mystères**. Le contrôle par empreintes confirme la réutilisation du vocabulaire stocké, des vecteurs, des mystères et des données de compatibilité. Les six références gardent tous leurs mots auparavant admis, et les 101 mystères historiques restent tirables.
+
+Les **41 tests JavaScript** et les **27 tests Python** passent. Les contrôles dans Chromium soumettent les huit ajouts et plusieurs formes écartées, puis reprennent des sauvegardes de Proximité et Motus contenant `podcastez`. Cet ancien essai reste visible après deux actualisations. Le passage au nouveau classement utilise une seule requête de données de **350 640 octets** grâce au cache IndexedDB. Le paquet passe aussi les contrôles d’intégrité et les parcours sur ordinateur, mobile émulé et dans une iframe d’origine distincte.
 
 Le paquet inclut `motus.html` et ses modules. L’archive, l’inventaire et leurs empreintes sont vérifiés. Avec les vraies données dans une iframe d’origine distincte, Motus reprend les listes Proximité sans aucune requête de données ; une proposition est évaluée, la partie Proximité reste intacte, puis Motus est repris et gagné. Un contexte neuf charge exactement les trois listes, aucun vecteur, puis ne charge plus aucune donnée après actualisation. Les parcours restent des émulations locales, sans validation sur un clavier Android physique ni publication d’un nouveau bloc Blogger.

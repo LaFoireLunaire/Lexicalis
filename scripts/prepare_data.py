@@ -186,6 +186,17 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
     if supplemental and supplemental.additions.keys() - rows.keys():
         missing = ', '.join(sorted(supplemental.additions.keys() - rows.keys()))
         raise ValueError(f'Ajouts manuels absents du modèle ou sans vecteur valide : {missing}.')
+    if morphology:
+        inflections = {}
+        for word in rankable - allowed - morphology.lemmas - supplemental.additions.keys():
+            bases = supplemental.inflection_bases(word)
+            if bases and bases <= rankable:
+                inflections[word] = bases
+        # A player must still be able to propose the reference forms. Keep all
+        # bases even if a spelling analysis would otherwise remove one of them.
+        reference_forms = {base for bases in inflections.values() for base in bases}
+        excluded_inflections = inflections.keys() - reference_forms
+        rankable.difference_update(excluded_inflections)
     words = sorted(rows)
     target_words = sorted(candidates.intersection(rows))
     if morphology and not set(target_words).issubset(rankable):
@@ -264,7 +275,7 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         for kind, path in frequencies.inputs.items():
             name = {'source': 'frequencySource', 'license': 'frequencyCodeLicense', 'notice': 'frequencyNotice'}[kind]
             write_asset(name, path.read_bytes(), 'msgpack.gz' if kind == 'source' else 'txt')
-    profile = ('canonical-ranking-v1' if morphology else 'lexique383+grammalecte-classique-v1' if supplemental
+    profile = ('canonical-ranking-v2' if morphology else 'lexique383+grammalecte-classique-v1' if supplemental
                else 'lexique383' if lexique else 'orthographic')
     configuration = {'files': files, 'dimensions': dimensions, 'filter': profile}
     identifier = hashlib.sha256(encoded(configuration)).hexdigest()[:24]
@@ -312,6 +323,7 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         manifest['morphology'] = morphology.metadata()
         manifest['filtering'].update(
             rankedWords=len(rankable),
+            supplementalInflectionsExcluded=len(excluded_inflections),
             rankingLexiqueCategories=sorted(RANK_LEXIQUE_POS),
             playableWords=len(rankable), storedWords=len(words),
             minimumLemmaFrequency=min_frequency, mysteryFrequency='max(freqlemfilms2, freqlemlivres)',
@@ -322,7 +334,8 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
                         'mystères : noms et adjectifs de référence au singulier ou de graphie invariable, verbes à l’infinitif.',
             rankingPolicy='Lemmes Lexique NOM, ADJ, VER, ADV et ONO, avec conservation des homographes lexicaux, '
                           'et ajouts révisés ; complément orthographique absent des formes Lexique, '
-                          'sauf flexions Morphalou sans lemme de même graphie. Les lemmes Morphalou seuls '
+                          'hors flexions Morphalou sans lemme de même graphie et flexions simples uniquement '
+                          'générées par Grammalecte à partir de formes admises. Les lemmes Morphalou seuls '
                           'restent stockés sans être automatiquement admis à la saisie ni au classement.')
         for name in ('morphologySource', 'morphologyLicense', 'morphologyNotice', 'morphologyModifications'):
             manifest['assetLicenses'][name] = 'LGPL-LR'
