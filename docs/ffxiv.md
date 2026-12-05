@@ -4,7 +4,7 @@
 
 La révision confirme 99 libellés français à partir des appellations officielles qui désignaient une seule entité. « Palette soustractive » devient le libellé gagnant et « Subtractive palette » reste une appellation reconnue. Les deux fusions vérifiées portent sur « Sahagin » et « Sahuagin », rattachés à la ligne `BeastTribe:4`, et « Amaurot » et « Amaurote », rattachés à `PlaceName:2985`. Les anciens identifiants redirigent vers les fiches regroupées. Huit libellés restent à confirmer.
 
-Les critères de tirage reprennent ceux de la v0.6. Une cible issue de la présélection doit avoir un nom français confirmé, au moins trois documents, cinq voisins à 50 °C et un à 80 °C. L’export compte 910 mystères. Le navigateur restaure les anciens indices et les parties déjà commencées pour les sept mystères qui sortent du tirage.
+Les critères de tirage reprennent ceux de la v0.6. Une cible issue de la présélection doit avoir un nom français confirmé, au moins trois documents, cinq voisins à 50 °C et un à 80 °C. L’export compte 911 mystères. Le navigateur restaure les anciens indices et les parties déjà commencées pour les sept mystères qui sortent du tirage.
 
 ## Relations
 

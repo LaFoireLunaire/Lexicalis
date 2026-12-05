@@ -20,7 +20,7 @@ La clé `lexicalis.save.motus.v1` garde la partie de lettres et `lexicalis.save.
 
 ## FFXIV
 
-FFXIV partage l’interface et la règle d’indices de Proximité. Il utilise le lexique v0.7 avec **3 120 entités**, **4 219 appellations reconnues** et **910 mystères possibles**. Le jeu demande un choix de sens pour les homonymes. Une autre appellation du mystère atteint 99,99 °C. Pour gagner, saisissez son nom français de référence.
+FFXIV partage l’interface et la règle d’indices de Proximité. Il utilise le lexique v0.7 avec **3 120 entités**, **4 219 appellations reconnues** et **911 mystères possibles**. Le jeu demande un choix de sens pour les homonymes. Une autre appellation du mystère atteint 99,99 °C. Pour gagner, saisissez son nom français de référence.
 
 La partie FFXIV est conservée séparément sous `lexicalis.save.ffxiv.v2`. Une partie enregistrée dans la version précédente est reprise à la première ouverture. Le navigateur vérifie le lexique et la matrice v0.6 avant de proposer le premier essai. [Sources et droits du lexique FFXIV](public/ffxiv/SOURCES_ET_DROITS.md)
 
