@@ -1,4 +1,10 @@
-# Sources et droits — migration 0.6
+# Sources et droits — Lexicalis FFXIV
+
+## Révision 0.7
+
+La révision reprend les profils, les contextes et les provenances de la v0.6. Les corrections s’appuient sur les noms et identifiants localisés, les placements de la table `Level`, les tables de classe et d’action, les recettes et les notices de défis du même commit `xivapi/ffxiv-datamining`. Le paquet public contient le catalogue lexical et les températures calculées. [Exports du jeu au commit de référence](https://github.com/xivapi/ffxiv-datamining/tree/5d45773d35a859bf2ea25c20616554cb508bc5ae)
+
+## Migration 0.6
 
 La v0.6 réutilise les représentations, contextes d’identifiants, vecteurs et provenances de la v0.5. Elle n’a effectué ni nouvelle collecte ni nouvel entraînement. Le manifeste `heritage_v05/MANIFEST.json` fige les fichiers effectivement utilisés.
 

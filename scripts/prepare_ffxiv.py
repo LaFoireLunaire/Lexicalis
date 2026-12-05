@@ -18,14 +18,14 @@ def load_json(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def verified_files(source):
+def verified_files(source, required=REQUIRED_FILES):
     checksums = {}
     for line in local_asset(source, 'MANIFEST.sha256').read_text(encoding='utf-8-sig').splitlines():
         if line.strip():
             checksum, name = line.split(maxsplit=1)
             checksums[name] = checksum
     files = {}
-    for name in REQUIRED_FILES:
+    for name in required:
         path = local_asset(source, name)
         if sha256_file(path) != checksums.get(name):
             raise ValueError(f'Intégrité incorrecte dans l’archive FFXIV : {name}.')
@@ -52,7 +52,17 @@ def prepare(source, output):
     if any(not record['entites'] or not set(record['entites']) <= ids for record in appellations):
         raise ValueError('Appellation FFXIV rattachée à une entité inconnue.')
 
-    manifest = {'schemaVersion': 1, 'version': index['version'], 'entityCount': len(entities), 'files': {}}
+    catalogue = {
+        'entities': [{key: entity[key] for key in ('id', 'libelle_fr', 'type', 'libelle_fr_confirme')}
+                     for entity in entities],
+        'aliases': [{key: record[key] for key in ('id', 'normalise', 'entites')} for record in appellations],
+        'candidates': candidates, 'redirects': redirects,
+    }
+    return write_bundle(output, index['version'], catalogue, files['temperatures.u16'].read_bytes())
+
+
+def write_bundle(output, version, catalogue, temperatures):
+    manifest = {'schemaVersion': 1, 'version': version, 'entityCount': len(catalogue['entities']), 'files': {}}
     output.mkdir(parents=True, exist_ok=True)
 
     def write(path, content):
@@ -74,16 +84,9 @@ def prepare(source, output):
             write(path, content)
         manifest['files'][key] = {'url': filename, 'bytes': len(content), 'sha256': sha}
 
-    def write_json(key, name, data):
-        write_asset(key, name, 'json', json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode())
-
-    write_json('catalogue', 'catalogue', {
-        'entities': [{key: entity[key] for key in ('id', 'libelle_fr', 'type', 'libelle_fr_confirme')}
-                     for entity in entities],
-        'aliases': [{key: record[key] for key in ('id', 'normalise', 'entites')} for record in appellations],
-        'candidates': candidates, 'redirects': redirects,
-    })
-    write_asset('temperatures', 'temperatures', 'u16', files['temperatures.u16'].read_bytes())
+    write_asset('catalogue', 'catalogue', 'json',
+                json.dumps(catalogue, ensure_ascii=False, separators=(',', ':')).encode())
+    write_asset('temperatures', 'temperatures', 'u16', temperatures)
     write(output / 'manifest.json', (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode())
     return manifest
 

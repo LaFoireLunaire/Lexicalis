@@ -11,11 +11,13 @@ function makeEntry(result, kind) {
 export class FfxivGame {
   constructor({ catalogue, temperature }, draw) {
     const { entities, aliases, candidates, redirects } = catalogue;
+    const { previousLabels = {}, previousCandidates = [], previousEntryLimit = 0 } = catalogue;
     this.entities = entities;
     this.candidates = candidates;
-    this.candidateIds = new Set(candidates);
+    this.candidateIds = new Set([...candidates, ...previousCandidates]);
     this.resolver = createResolver(entities, aliases, redirects);
-    this.entryLimit = aliases.reduce((total, alias) => total + alias.entites.length, 0);
+    this.previousLabels = new Map(Object.entries(previousLabels));
+    this.entryLimit = Math.max(previousEntryLimit, aliases.reduce((total, alias) => total + alias.entites.length, 0));
     this.temperature = temperature;
     this.draw = draw;
   }
@@ -38,10 +40,17 @@ export class FfxivGame {
         const kind = legacy ? 'guess' : entry.kind;
         if (kind !== 'guess' && kind !== 'hint') return null;
         const result = guess(this.resolver, entry.text, target, this.temperature, entry.entityId);
-        if (!result.entite_id || (kind === 'hint' && (result.entite_id === target ||
-          entry.text !== result.libelle_fr))) return null;
+        const previousLabel = this.previousLabels.get(entry.entityId);
+        if (!result.entite_id) return null;
+        if (kind === 'hint') {
+          const currentHint = result.entite_id !== target && entry.text === result.libelle_fr;
+          const historicalHint = entry.entityId !== target && entry.text === previousLabel;
+          if (!currentHint && !historicalHint) return null;
+        }
         const row = makeEntry(result, kind);
-        const key = legacy ? row.key : `${row.index}:${row.key}`;
+        // Keep the original ID so two historical senses stay distinct in the save after a merge.
+        row.entityId = entry.entityId;
+        const key = legacy ? row.key : `${entry.entityId}:${row.key}`;
         if (seen.has(key)) return null;
         seen.add(key);
         entries.push(row);

@@ -1,0 +1,232 @@
+"""Recalculate FFXIV from the verified v0.6 archive and pinned game tables."""
+
+import argparse
+import hashlib
+import json
+import sys
+import tempfile
+from collections import Counter, defaultdict
+from pathlib import Path
+from types import ModuleType
+from uuid import NAMESPACE_URL, uuid5
+
+import numpy as np
+
+from ffxiv_relations import REVISION, TABLES, WEIGHTS, clean_legacy_graph, load_tables, official_relations
+from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundle
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILES = (
+    'index.json', 'candidats_mysteres.json', 'couverture_documentaire.json', 'fiches_v04.json',
+    'corpus/contextes.jsonl.gz', 'corpus/tfidf.npz', 'graphe_connaissances.jsonl.gz', 'sources/documents.jsonl.gz',
+    'modeles/e5_vecteurs.npy', 'modeles/fasttext_vecteurs.npy', 'modeles/node2vec_vecteurs.npy',
+    'modeles/word2vec_vecteurs.npy',
+)
+ENGINE = {
+    'commun.py': '717d8311cca453322b2a5d0306b1dd41729d9c953319d7c570c76b1515177d81',
+    'moteur.py': 'ce7347ec690a02c56bb32575d86e8d08898baf5255297ab9ee393d0438fd5cb9',
+}
+IDENTITIES = (
+    ('Sahagin', 'Sahuagin', 'BeastTribe', '4'),
+    ('Amaurot', 'Amaurote', 'PlaceName', '2985'),
+)
+
+
+def load_engine(files):
+    # Pin the two executable files independently of the archive manifest.
+    previous = sys.modules.get('commun')
+    try:
+        for filename, module_name in [('commun.py', 'commun'), ('moteur.py', 'moteur_ffxiv_v06')]:
+            path = files[filename]
+            code = path.read_bytes()
+            if hashlib.sha256(code).hexdigest() != ENGINE[filename]:
+                raise ValueError(f'Version du calcul FFXIV non reconnue. {filename}')
+            module = ModuleType(module_name)
+            module.__file__ = str(path)
+            if module_name == 'commun':
+                sys.modules[module_name] = module
+            exec(compile(code, str(path), 'exec'), vars(module))
+        return module
+    finally:
+        if previous is None:
+            sys.modules.pop('commun', None)
+        else:
+            sys.modules['commun'] = previous
+
+
+def refine_names(entities, aliases, tables, norm):
+    old_labels = {e['id']: e['libelle_fr'] for e in entities}
+    entities_by_label = {e['libelle_fr']: e for e in entities}
+    by_alias = {row['normalise']: row for row in aliases}
+    merged = {}
+    identity_proofs = []
+    for english_name, french_name, sheet, row_id in IDENTITIES:
+        previous, current = entities_by_label[english_name], entities_by_label[french_name]
+        names = {language: tables[f'{language}-{sheet}'][row_id]['Name'] for language in ('fr', 'en')}
+        pair = {previous['id'], current['id']}
+        if (previous['libelle_fr_confirme'] or not current['libelle_fr_confirme']
+                or not pair <= set(by_alias[norm(english_name)]['entites'])
+                or norm(names['en']) != norm(english_name)
+                or {'sheet': sheet, 'row_id': row_id} not in current['references_officielles']):
+            raise ValueError(f'Justification de fusion FFXIV incompatible. {english_name}')
+        merged[previous['id']] = current['id']
+        identity_proofs.append({'from': english_name, 'to': french_name, 'sheet': sheet, 'row': row_id, 'names': names})
+        for key in ('indices_historiques', 'appellations_historiques', 'references_officielles'):
+            for value in previous[key]:
+                if value not in current[key]:
+                    current[key].append(value)
+
+    remaining = [e for e in entities if e['id'] not in merged]
+    french = defaultdict(lambda: defaultdict(set))
+    for alias in aliases:
+        alias['entites'] = list(dict.fromkeys(merged.get(i, i) for i in alias['entites']))
+        if len(alias['entites']) == 1:
+            for form in alias['formes']:
+                if form['langue'] == 'fr' and form['type'] == 'officiel':
+                    identifier = merged.get(form['entite_id'], form['entite_id'])
+                    french[identifier][alias['normalise']].add(form['texte'])
+
+    # Exact localized trait rows recover some English ability names absent from the
+    # original Action alignments. Skip a spelling that already belongs to another entity.
+    traits = defaultdict(list)
+    for row_id, row in tables['en-Trait'].items():
+        localized = tables['fr-Trait'].get(row_id)
+        if row['Name'] and localized and localized['Name'] and int(row['ClassJob']) > 0:
+            traits[norm(row['Name'])].append((row_id, localized['Name']))
+
+    labels = []
+    for entry in remaining:
+        identifier = entry['id']
+        if entry['libelle_fr_confirme']:
+            continue
+        candidates = french[identifier]
+        if entry['type'] == 'action' and not candidates:
+            rows = traits[norm(entry['libelle_fr'])]
+            if len(rows) == 1:
+                row_id, name = rows[0]
+                key = norm(name)
+                if key not in by_alias or by_alias[key]['entites'] == [identifier]:
+                    entry['references_officielles'].append({'sheet': 'Trait', 'row_id': row_id})
+                    if key not in by_alias:
+                        alias = {'id': f'lx:nom:{uuid5(NAMESPACE_URL, "lexicalis:ffxiv:" + key)}',
+                                 'normalise': key, 'entites': [identifier]}
+                        aliases.append(alias)
+                        by_alias[key] = alias
+                    candidates[key].add(name)
+        if len(candidates) == 1:
+            name = sorted(next(iter(candidates.values())))[0]
+            # Use sentence case for display while preserving the choice of spelling.
+            name = name[:1].upper() + name[1:]
+            labels.append({'from': entry['libelle_fr'], 'to': name})
+            entry.update(libelle_fr=name, libelle_fr_confirme=True, origine_libelle='localisation_fr')
+
+    current_by_id = {e['id']: e for e in remaining}
+    past_names = {identifier: label for identifier, label in old_labels.items()
+                  if label != current_by_id[merged.get(identifier, identifier)]['libelle_fr']}
+    return remaining, merged, past_names, {'canonicalLabels': labels, 'mergedIdentities': identity_proofs}
+
+
+def recalculate(engine, files, entities, mapping, tables):
+    with tempfile.TemporaryDirectory(prefix='lexicalis-ffxiv-') as name:
+        work = Path(name)
+        engine.P = work
+        engine.H = work / 'heritage_v05'
+        for subdir in ('corpus', 'modeles'):
+            (work / subdir).mkdir()
+        for relative in PROFILES:
+            path = engine.H / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if relative == 'graphe_connaissances.jsonl.gz':
+                locations = clean_legacy_graph(files[f'heritage_v05/{relative}'], path)
+            else:
+                path.symlink_to(files[f'heritage_v05/{relative}'])
+
+        coverage = engine.coverage(entities, mapping)
+        tfidf = engine.project_profiles(entities, mapping, coverage)
+        ppmi, _ = engine.project_contexts(mapping, len(entities))
+        direct, walk, _, _ = engine.project_graph(entities, mapping)
+        positions = {e['id']: i for i, e in enumerate(entities)}
+        facts = official_relations(entities, tables, engine.norm)
+        strengthened = Counter()
+        for a, b, kind in sorted(facts):
+            i, j = positions[a], positions[b]
+            weight, diffusion = WEIGHTS[kind]
+            if weight > direct[i, j] + 1e-6:
+                strengthened[kind] += 1
+            direct[i, j] = direct[j, i] = max(weight, direct[i, j])
+            walk[i, j] = walk[j, i] = max(diffusion, walk[i, j])
+        print('Recalcul des températures FFXIV…', flush=True)
+        matrix, _ = engine.scores(entities, mapping, direct, walk, tfidf, ppmi)
+
+    names = {e['id']: e['libelle_fr'] for e in entities}
+    report = {
+        **locations,
+        'verifiedRelations': dict(sorted(Counter(kind for a, b, kind in facts).items())),
+        'strengthenedRelations': dict(sorted(strengthened.items())),
+    }
+    proofs = [{'a': names[a], 'b': names[b], 'relation': kind, 'sources': sorted(facts[a, b, kind])}
+              for a, b, kind in sorted(facts)]
+    return matrix, coverage, report, proofs
+
+
+def refine(source, table_directory, output, report_path, download=False):
+    paths = verified_files(source.resolve(), (*REQUIRED_FILES, *ENGINE, *(f'heritage_v05/{name}' for name in PROFILES)))
+    engine = load_engine(paths)
+    index = load_json(paths['index.json'])
+    entities = load_json(paths['entites.json'])['entites']
+    if index['version'] != '0.6' or index['entites'] != [entry['id'] for entry in entities]:
+        raise ValueError('Archive FFXIV 0.6 incompatible.')
+    aliases = load_json(paths['appellations.json'])['appellations']
+    legacy_entry_limit = sum(len(row['entites']) for row in aliases)
+    old_candidates = load_json(paths['candidats_mysteres.json'])['entites']
+    migration = load_json(paths['migration_v05.json'])
+    print('Vérification des tables du jeu…', flush=True)
+    tables = load_tables(table_directory, download)
+    entities, merged, past_names, names_report = refine_names(entities, aliases, tables, engine.norm)
+    positions = {entry['id']: i for i, entry in enumerate(entities)}
+    mapping = np.array([positions[merged.get(i, i)] for i in migration['entites']], dtype=np.int32)
+    redirects = {old: merged.get(current, current) for old, current in migration['redirections_identifiants'].items()}
+    redirects.update(merged)
+
+    matrix, coverage, report, proofs = recalculate(engine, paths, entities, mapping, tables)
+    offered = set(load_json(paths['heritage_v05/candidats_mysteres.json']))
+    old_words = load_json(paths['heritage_v05/index.json'])['termes']
+    eligible = {int(mapping[i]) for i, word in enumerate(old_words) if word in offered}
+    candidates = [e['id'] for i, e in enumerate(entities) if i in eligible and e['libelle_fr_confirme']
+                  and coverage[i]['documents'] >= 3 and np.count_nonzero(matrix[i] >= 5000) >= 6
+                  and np.count_nonzero(matrix[i] >= 8000) >= 2]
+    if not candidates or not np.array_equal(matrix, matrix.T) or not np.all(matrix.diagonal() == 10000):
+        raise ValueError('Matrice ou sélection de mystères FFXIV incompatible.')
+    retired = sorted({merged.get(i, i) for i in old_candidates} - set(candidates))
+    catalogue = {
+        'entities': [{key: entry[key] for key in ('id', 'libelle_fr', 'type', 'libelle_fr_confirme')}
+                     for entry in entities],
+        'aliases': [{key: row[key] for key in ('id', 'normalise', 'entites')} for row in aliases],
+        'candidates': candidates, 'redirects': redirects,
+        'previousLabels': past_names, 'previousEntryLimit': legacy_entry_limit, 'previousCandidates': retired,
+    }
+    values = matrix[np.triu_indices(len(matrix), 1)].astype('<u2').tobytes()
+    manifest = write_bundle(output, '0.7', catalogue, values)
+    result = {'source': REVISION, 'tableHashes': TABLES, 'version': manifest['version'],
+              'entityCount': len(entities), 'confirmedFrenchLabels': sum(e['libelle_fr_confirme'] for e in entities),
+              'candidateCount': len(candidates), 'oldCandidateCount': len(old_candidates),
+              'newCandidates': len(set(candidates) - {merged.get(i, i) for i in old_candidates}),
+              'retiredCandidatesRestorable': len(retired), 'data': manifest,
+              **names_report, **report}
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    report_path.with_name('ffxiv-relations-verifiees.json').write_text(
+        json.dumps(proofs, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps({key: value for key, value in result.items() if key != 'canonicalLabels'}, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', required=True, type=Path)
+    parser.add_argument('--tables', type=Path, default=ROOT / '.cache/ffxiv-tables')
+    parser.add_argument('--download-tables', action='store_true')
+    parser.add_argument('--output', type=Path, default=ROOT / 'public/ffxiv/data')
+    parser.add_argument('--report', type=Path, default=ROOT / 'test-results/ffxiv-refinement.json')
+    args = parser.parse_args()
+    refine(args.source, args.tables, args.output, args.report, args.download_tables)

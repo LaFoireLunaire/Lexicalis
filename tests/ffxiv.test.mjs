@@ -55,3 +55,46 @@ test('FFXIV restores revealed and won games from the previous save format', () =
   assert.equal(won.state.tableEntries.length, 1);
   assert.equal(won.state.tableEntries[0].progression, 1000);
 });
+
+test('FFXIV restores a retired mystery, renamed hints and guesses whose senses were merged', () => {
+  const entities = ['Pictomancien', 'Palette soustractive', 'Sahuagin', 'Archer']
+    .map((label, index) => ({ id: String(index), libelle_fr: label, libelle_fr_confirme: true, type: 'terme' }));
+  const aliases = entities.map(entity => ({ normalise: entity.libelle_fr.toLowerCase(), entites: [entity.id] }));
+  aliases.push({ normalise: 'subtractive palette', entites: ['1'] }, { normalise: 'sahagin', entites: ['2'] });
+  const catalogue = { entities, aliases, candidates: ['3'], redirects: { retiredSahagin: '2' },
+    previousCandidates: ['0'], previousLabels: { 1: 'Subtractive palette' } };
+  const game = new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 9400 - Math.max(a, b) });
+  const previous = { schemaVersion: 2, target: '0', outcome: 'playing', lastSequence: 1, entries: [
+    { text: 'Subtractive palette', entityId: '1', kind: 'hint' },
+    { text: 'Sahagin', entityId: 'retiredSahagin', kind: 'guess' },
+    { text: 'Sahagin', entityId: '2', kind: 'guess' },
+  ] };
+  const { state, snapshot } = game.start(previous);
+  assert.equal(snapshot.target, '0');
+  assert.equal(state.hints, 1);
+  assert.equal(state.attempts, 2);
+  assert.equal(state.tableEntries.length, 2);
+  assert.equal(state.entries[state.lastSequence].attempt, 1);
+  assert.equal(state.entries[0].word, 'Subtractive palette');
+  assert.deepEqual(game.start(snapshot).snapshot, snapshot);
+  assert.equal(game.guess('Pictomancien').state.outcome, 'won');
+  assert.equal(game.start().snapshot.target, '3');
+});
+
+test('FFXIV restores a hint that only became a target alias after an identity merge', () => {
+  const catalogue = {
+    entities: [{ id: 'target', libelle_fr: 'Sahuagin', libelle_fr_confirme: true },
+      { id: 'neighbor', libelle_fr: 'Sastasha', libelle_fr_confirme: true }],
+    aliases: [{ normalise: 'sahuagin', entites: ['target'] }, { normalise: 'sahagin', entites: ['target'] },
+      { normalise: 'sastasha', entites: ['neighbor'] }],
+    candidates: ['target'], redirects: { old: 'target' }, previousLabels: { old: 'Sahagin' },
+  };
+  const game = new FfxivGame({ catalogue, temperature: () => 8500 });
+  const previous = { schemaVersion: 2, target: 'target', outcome: 'playing', lastSequence: 0,
+    entries: [{ text: 'Sahagin', entityId: 'old', kind: 'hint' }] };
+  const { state, snapshot } = game.start(previous);
+  assert.equal(state.hints, 1);
+  assert.equal(state.outcome, 'playing');
+  assert.deepEqual(game.start(snapshot).snapshot, snapshot);
+  assert.equal(game.guess('Sahuagin').state.outcome, 'won');
+});

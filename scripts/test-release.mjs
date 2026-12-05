@@ -216,7 +216,11 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const finishedMotus = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1'));
   const targetFFXIV = catalogue.entities.find(entity => entity.libelle_fr === 'Pictomancien').id;
   const krile = catalogue.entities.find(entity => entity.libelle_fr === 'Krile').id;
+  const palette = catalogue.entities.find(entity => entity.libelle_fr === 'Palette soustractive').id;
+  const sahuagin = catalogue.entities.find(entity => entity.libelle_fr === 'Sahuagin').id;
   assert.ok(catalogue.candidates.includes(targetFFXIV));
+  assert.ok(catalogue.candidates.includes(palette));
+  assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'sahagin').entites, [sahuagin]);
   await context.addInitScript(({ target, krile, url }) => {
     const key = 'lexicalis.save.ffxiv.v1';
     if (location.href.startsWith(url) && !localStorage.getItem(key)) {
@@ -325,6 +329,22 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await frame.locator('#accept-confirm').click();
   await frame.getByText('Le mot mystère était…', { exact: true }).waitFor();
   assert.ok(await frame.locator('#new-button').isVisible());
+
+  await context.addInitScript(({ target, url }) => {
+    if (location.href === url) localStorage.setItem('lexicalis.save.ffxiv.v2', JSON.stringify({
+      game: { schemaVersion: 2, target, outcome: 'playing', lastSequence: null, entries: [] },
+    }));
+  }, { target: palette, url: ffxivUrl });
+  await ffxivFrame.goto(ffxivUrl);
+  await readyFFXIV.waitFor({ timeout: 60000 });
+  assert.equal(JSON.parse(await readFFXIV()).game.target, palette);
+  await submitFFXIV('Subtractive palette');
+  await ffxivLatest.filter({ hasText: 'Subtractive palette' }).waitFor();
+  assert.equal(await frame.locator('#last-guess-temperature').innerText(), '99,99 °C');
+  assert.ok(await frame.locator('#result').isHidden());
+  await submitFFXIV('Palette soustractive');
+  await frame.locator('#result strong').filter({ hasText: /^Palette soustractive$/ }).waitFor();
+
   const ffxivDataUrls = ffxivRequests.filter(url => url.startsWith(ffxivUrl + 'data/'));
   assert.deepEqual(new Set(ffxivDataUrls.map(url => url.split('/').at(-1))),
     new Set(['manifest.json', ffxivManifest.files.catalogue.url, ffxivManifest.files.temperatures.url]));
@@ -348,8 +368,9 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     iframeGuessAccepted: true, iframeCrossSite: true, iframeCacheReload: true,
     iframeDataFetchesOnReload: 0, iframeManifestRechecked: true,
     modes: ['proximity', 'motus', 'ffxiv'], experimentalAssetsAbsent: true,
-    ffxivSeparateOriginIframe: true, ffxivClassicInterface: true, ffxivOriginalTemperatures: true,
+    ffxivSeparateOriginIframe: true, ffxivClassicInterface: true, ffxivKnownTemperatures: true,
     ffxivHintsAndGuessRecall: true, ffxivRetiredFeaturesAbsent: true, ffxivSaveMigratedAndIndependent: true,
+    ffxivPromotedFrenchLabelWins: true, ffxivMergedAliasUnambiguous: true,
     motusRealDictionary: true, motusSeparateOriginIframe: true, independentModeSaves: true,
     motusDataRequestsFromClassicCache: 0, classicReturnWithoutDataRequests: true,
     motusColdDataRequests: 3, motusVectorRequests: 0, motusWarmReloadDataRequests: 0,
