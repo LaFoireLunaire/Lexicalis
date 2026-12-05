@@ -85,6 +85,29 @@ class SitePackageTests(unittest.TestCase):
             self.assertIn('motus.html', bundle.namelist())
             self.assertIn('assets/motus-app.js', bundle.namelist())
 
+    def test_ffxiv_bundle_requires_both_matrices_and_excludes_unlisted_data(self):
+        ffxiv = self.source / 'ffxiv'
+        (ffxiv / 'data').mkdir(parents=True)
+        for name in ['index.html', 'app.js', 'data.js', 'style.css', 'entites_runtime.js', 'SOURCES_ET_DROITS.md']:
+            (ffxiv / name).write_text('Test de packaging uniquement.')
+        manifest = {'schemaVersion': 1, 'entityCount': 2, 'legacyCount': 2, 'files': {}}
+        for name in ['catalogue', 'temperatures', 'legacyTerms', 'legacyTemperatures', 'evidence']:
+            data = bytes((0, 7)) if 'temperature' in name.lower() else b'{}'
+            filename = name + ('.u16' if 'temperature' in name.lower() else '.json')
+            (ffxiv / 'data' / filename).write_bytes(data)
+            manifest['files'][name] = {'url': filename, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+        (ffxiv / 'data' / 'manifest.json').write_text(json.dumps(manifest))
+        (ffxiv / 'data' / 'corpus.jsonl').write_text('Données non destinées à la publication.')
+        build(self.source, self.destination, self.url)
+        with zipfile.ZipFile(self.destination / 'lexicalis-site.zip') as bundle:
+            self.assertIn('ffxiv/index.html', bundle.namelist())
+            self.assertEqual(bundle.read('ffxiv/data/temperatures.u16'), bytes((0, 7)))
+            self.assertEqual(bundle.read('ffxiv/data/legacyTemperatures.u16'), bytes((0, 7)))
+            self.assertNotIn('ffxiv/data/corpus.jsonl', bundle.namelist())
+        (ffxiv / 'data' / 'legacyTemperatures.u16').write_bytes(bytes((7, 0)))
+        with self.assertRaisesRegex(ValueError, 'Intégrité'):
+            build(self.source, self.root / 'bad-ffxiv', self.url)
+
     def test_paths_cannot_escape_or_follow_symlinks(self):
         outside = self.root / 'outside'
         outside.write_bytes(b'not-public')

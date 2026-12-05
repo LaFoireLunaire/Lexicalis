@@ -69,6 +69,9 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.ok(!['lexicalRelations', 'wolfSource', 'wolfLicense'].some(name => Object.hasOwn(dataManifest.files, name)));
   const manifestUrl = new URL('data/manifest.json', appUrl).href;
   const assetUrls = new Set(Object.values(dataManifest.files).map(record => new URL(record.url, manifestUrl).href));
+  const ffxivUrl = new URL('ffxiv/', appUrl).href;
+  const ffxivManifest = JSON.parse(await readFile(path.join(temp, 'Lexicalis/ffxiv/data/manifest.json'), 'utf8'));
+  const catalogue = JSON.parse(await readFile(path.join(temp, 'Lexicalis/ffxiv/data', ffxivManifest.files.catalogue.url), 'utf8'));
   const embed = (await readFile(path.join(release, 'blogger.html'), 'utf8')).replace(releaseInfo.siteUrl, appUrl);
   blogServer = createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -97,10 +100,12 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const page = await context.newPage();
   const errors = [];
   const requests = { manifests: 0, assets: 0 };
+  const ffxivRequests = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
     if (request.url() === manifestUrl) requests.manifests++;
     if (assetUrls.has(request.url())) requests.assets++;
+    if (request.url().startsWith(ffxivUrl)) ffxivRequests.push(request.url());
   });
   // A different hostname also exercises the browser's third-party storage rules.
   await page.goto(`http://localhost:${blogServer.address().port}/`);
@@ -206,6 +211,74 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.equal(requests.assets, beforeMotus.assets);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: path.join(root, 'test-results/release-blogger-motus.png'), fullPage: true });
+  assert.deepEqual(ffxivRequests, []);
+  const finishedMotus = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1'));
+  const targetFFXIV = catalogue.entities.find(entity => entity.libelle_fr === 'Pictomancien').id;
+  assert.ok(catalogue.candidates.includes(targetFFXIV));
+  await context.addInitScript(({ target, url }) => {
+    const key = 'lexicalis.save.ffxiv.v1';
+    if (location.href.startsWith(url) && !localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify({ schemaVersion: 1, target, attempts: [], outcome: 'playing' }));
+    }
+  }, { target: targetFFXIV, url: ffxivUrl });
+  await frame.getByRole('link', { name: 'FFXIV', exact: true }).click();
+  await frame.locator('#content').waitFor({ timeout: 60000 });
+  const ffxivTarget = () => frame.locator('html').evaluate(() => JSON.parse(localStorage.getItem('lexicalis.save.ffxiv.v1'))?.target);
+  assert.equal(await ffxivTarget(), targetFFXIV);
+  assert.equal(await frame.locator('nav[aria-label="Mode de jeu"] a[aria-current="page"]').innerText(), 'FFXIV');
+  assert.equal(requests.assets, beforeMotus.assets);
+  const ffxivDataUrls = ffxivRequests.filter(url => url.startsWith(ffxivUrl + 'data/'));
+  assert.deepEqual(new Set(ffxivDataUrls.map(url => url.split('/').at(-1))),
+    new Set(['manifest.json', ffxivManifest.files.catalogue.url, ffxivManifest.files.temperatures.url]));
+  await frame.locator('#guess').fill('ARC');
+  await frame.locator('#guess-submit').click();
+  assert.equal(await frame.locator('#attempts').innerText(), '0 essai');
+  await frame.locator('#gameChoices button').filter({ hasText: 'Archer' }).click();
+  assert.equal(await frame.locator('#attempts').innerText(), '1 essai');
+  assert.equal(await ffxivTarget(), targetFFXIV);
+  for (const alias of ['PCT', 'Pictomancer']) {
+    await frame.locator('#guess').fill(alias);
+    await frame.locator('#guess-submit').click();
+    assert.match(await frame.locator('#msg').innerText(), /99,99/);
+  }
+  assert.equal(await frame.locator('#results .row').count(), 2);
+  const ffxivSave = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.ffxiv.v1'));
+  await frame.getByRole('link', { name: 'Proximité', exact: true }).click();
+  await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
+  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
+  await frame.getByRole('link', { name: 'FFXIV', exact: true }).click();
+  await frame.locator('#guess:enabled').waitFor({ timeout: 60000 });
+  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.ffxiv.v1')), ffxivSave);
+  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1')), finishedMotus);
+  assert.equal(await frame.locator('#attempts').innerText(), '3 essais');
+  await frame.getByRole('button', { name: 'Explorer le lexique' }).click();
+  await frame.locator('#word').fill('PCT');
+  await frame.getByRole('button', { name: 'Explorer', exact: true }).click();
+  assert.equal(await frame.locator('#word').inputValue(), 'Pictomancien');
+  assert.equal(await frame.locator('#neighbors .row').first().locator('.name').innerText(), 'Pinceau');
+  assert.equal(await frame.locator('#neighbors .row').first().locator('.temp').innerText(), '95,18 °C');
+  await frame.locator('#limit').selectOption('100');
+  const neighbors = await frame.locator('#neighbors .row').evaluateAll(rows => rows.map(row => row.dataset.entityId));
+  assert.equal(neighbors.length, 100);
+  assert.equal(new Set(neighbors).size, 100);
+  assert.ok(!neighbors.includes(targetFFXIV));
+  await frame.locator('#pairA').fill('PCT');
+  await frame.locator('#pairB').fill('Pictomancien');
+  await frame.getByRole('button', { name: 'Comparer' }).click();
+  assert.equal(await frame.locator('#pairScore').innerText(), '99,99 °C');
+  await frame.getByText('Version 0.5 : 98,50 °C · écart +1,49 °C', { exact: true }).waitFor();
+  await frame.locator('#neighbors .row').nth(1).locator('.name').click();
+  await frame.locator('#proof a').first().waitFor();
+  for (const size of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    assert.ok(await frame.locator('html').evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await frame.getByRole('button', { name: 'Jouer', exact: true }).click();
+  await frame.locator('#guess').fill('Pictomancien');
+  await frame.locator('#guess-submit').click();
+  assert.match(await frame.locator('#msg').innerText(), /Trouvé : Pictomancien/);
+  assert.ok(await frame.locator('#guess').isDisabled());
+  assert.deepEqual(errors, []);
   const coldContext = await browser.newContext({ ...devices['Pixel 7'] });
   const coldPage = await coldContext.newPage();
   const coldRequests = [];
@@ -224,7 +297,9 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     realDataDesktopAndMobile: true, separateOriginIframe: true, parentStylesIsolated: true,
     iframeGuessAccepted: true, iframeCrossSite: true, iframeCacheReload: true,
     iframeDataFetchesOnReload: 0, iframeManifestRechecked: true,
-    modes: ['proximity', 'motus'], experimentalAssetsAbsent: true,
+    modes: ['proximity', 'motus', 'ffxiv'], experimentalAssetsAbsent: true,
+    ffxivSeparateOriginIframe: true, ffxivGameAndExplorer: true, ffxivOriginalTemperatures: true,
+    ffxivLegacyAndSourcesOnDemand: true, ffxivSaveIndependent: true,
     motusRealDictionary: true, motusSeparateOriginIframe: true, independentModeSaves: true,
     motusDataRequestsFromClassicCache: 0, classicReturnWithoutDataRequests: true,
     motusColdDataRequests: 3, motusVectorRequests: 0, motusWarmReloadDataRequests: 0,

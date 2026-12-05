@@ -1,12 +1,12 @@
 # Lexicalis — La Foire Lunaire
 
-Jeu de [La Foire Lunaire](https://lafoirelunaire.blogspot.com/) : deux modes français, Proximité et Motus, à parties illimitées, conçu pour un hébergement statique et une intégration Blogger par iframe. Aucun compte, service d’IA payant ou serveur de calcul. Les calculs se font dans un Web Worker du navigateur.
+Lexicalis propose trois modes français à parties illimitées, Proximité, Motus et FFXIV. Le jeu fonctionne dans le navigateur et s’intègre à Blogger par iframe. [La Foire Lunaire](https://lafoirelunaire.blogspot.com/)
 
 **Mode Proximité.** Le jeu conserve le modèle frWaC original à 500 dimensions Float32. Le classement et les indices utilisent les formes de référence que le jeu accepte en proposition. Les flexions écartées sont refusées sans compter d’essai. Le tirage choisit parmi les noms et adjectifs de référence au singulier ou invariables et les verbes à l’infinitif courants. La version préparée compte **59 583 mots acceptés**, **93 608 vecteurs conservés pour la reprise des parties** et **16 143 mystères**. Les fichiers volumineux sont générés dans `public/data/` et ignorés par Git. [Règles du filtre et comparaison sur six références](docs/filtre-lexical.md)
 
 Le [cahier des charges initial](docs/specification.md) est conservé dans le dépôt. Motus a été ajouté à la demande du propriétaire le 1er décembre 2026 ; les défis quotidiens et le multijoueur ne sont pas implémentés.
 
-Le mode **Proximité** conserve le moteur classique et sa partie. Le mode **Motus** est accessible depuis le choix en haut du jeu et sur `motus.html`. Chaque mode possède sa sauvegarde. Les anciennes variantes sémantique/comparaison restent retirées ; leur nettoyage conserve les deux modes actuels et le cache de vecteurs.
+La barre de modes ouvre **Proximité**, **Motus** (`motus.html`) et **FFXIV** (`ffxiv/`). Chaque mode possède sa sauvegarde.
 
 ## Motus
 
@@ -16,7 +16,15 @@ Un carré rouge indique une lettre bien placée, un cercle jaune une lettre mal 
 
 La sélection courante contient **11 313 mystères** et **34 383 propositions normalisées**. Motus charge le vocabulaire, les mystères et le classement du même export, soit environ **1,60 Mo**. Ces listes peuvent être reprises depuis le cache Proximité après contrôle des tailles et SHA-256. Elles sont aussi conservées sous une clé de cache distincte. Un échec de stockage laisse le mode jouable.
 
-La clé `lexicalis.save.motus.v1` garde la partie de lettres ; `lexicalis.save.v1` reste celle de Proximité. Passer d’un mode à l’autre dans l’iframe ne remplace aucune partie. Après victoire, six erreurs ou abandon confirmé, une nouvelle partie peut être lancée. Le même bloc Blogger donne accès aux deux modes.
+La clé `lexicalis.save.motus.v1` garde la partie de lettres et `lexicalis.save.v1` garde celle de Proximité. Après victoire, six erreurs ou abandon confirmé, une nouvelle grille peut être lancée.
+
+## FFXIV
+
+L’onglet reprend la v0.6 fournie avec **3 122 entités**, **4 219 appellations reconnues** et **885 mystères possibles**. Le jeu demande un choix de sens pour les homonymes. Une autre appellation du mystère atteint 99,99 °C et seul le libellé français de référence atteint 100 °C. L’explorateur affiche 20, 50 ou 100 voisins distincts. La comparaison de deux appellations montre leur score, celui de la v0.5 et les liens vers leurs sources quand elles sont disponibles.
+
+La partie FFXIV utilise `lexicalis.save.ffxiv.v1`. Le navigateur charge son lexique et la matrice v0.6 à l’ouverture de l’onglet, puis les données de la v0.5 et les références documentaires à la demande. Les fichiers prêts pour la publication sont dans `public/ffxiv/`. [Sources et droits du lexique FFXIV](public/ffxiv/SOURCES_ET_DROITS.md)
+
+Pour régénérer les données à partir de l’archive FFXIV décompressée, utiliser `python scripts/prepare_ffxiv.py --source /chemin/vers/lexicalis_ffxiv_v06`. Le script vérifie les empreintes des fichiers utilisés et extrait les données nécessaires au navigateur. Le paquet Pages vérifie ensuite le manifeste du mode avant de le publier.
 
 ## Développement
 

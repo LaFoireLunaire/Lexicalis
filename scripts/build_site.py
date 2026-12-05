@@ -37,6 +37,15 @@ def local_asset(root, relative):
     return candidate
 
 
+def manifest_assets(root, files):
+    for name, record in files.items():
+        path = local_asset(root, record['url'])
+        if (not re.fullmatch('[a-f0-9]{64}', record['sha256'])
+                or path.stat().st_size != record['bytes'] or sha256_file(path) != record['sha256']):
+            raise ValueError(f'Intégrité incorrecte : {name}.')
+        yield path
+
+
 def canonical_site_url(value):
     parsed = urlsplit(value)
     if (parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password
@@ -122,14 +131,26 @@ def build(source, destination, site_url):
             selected.add(path.relative_to(source).as_posix())
     if not {'vocabulary', 'targets', 'vectors'}.issubset(manifest['files']):
         raise ValueError('Ressources de jeu manquantes dans le manifeste.')
-    for name, record in manifest['files'].items():
-        path = local_asset(source / 'data', record['url'])
-        if (not re.fullmatch('[a-f0-9]{64}', record['sha256'])
-                or path.stat().st_size != record['bytes'] or sha256_file(path) != record['sha256']):
-            raise ValueError(f'Intégrité incorrecte : {name}.')
+    for path in manifest_assets(source / 'data', manifest['files']):
         selected.add(path.relative_to(source).as_posix())
     if manifest['files']['vectors']['bytes'] != manifest['count'] * 500 * 4:
         raise ValueError('Taille des vecteurs incompatible.')
+    ffxiv = source / 'ffxiv'
+    if ffxiv.exists():
+        ffxiv_manifest = json.loads(local_asset(ffxiv, 'data/manifest.json').read_text('utf-8'))
+        required = {'catalogue', 'temperatures', 'legacyTerms', 'legacyTemperatures', 'evidence'}
+        if ffxiv_manifest.get('schemaVersion') != 1 or not required.issubset(ffxiv_manifest.get('files', {})):
+            raise ValueError('Le manifeste FFXIV est incomplet ou incompatible.')
+        for key, name in [('entityCount', 'temperatures'), ('legacyCount', 'legacyTemperatures')]:
+            count = ffxiv_manifest.get(key)
+            if (not isinstance(count, int) or count < 2
+                    or ffxiv_manifest['files'][name]['bytes'] != count * (count - 1)):
+                raise ValueError(f'Taille de matrice FFXIV incompatible : {name}.')
+        selected.update('ffxiv/' + name for name in (
+            'index.html', 'app.js', 'data.js', 'style.css', 'entites_runtime.js', 'SOURCES_ET_DROITS.md', 'data/manifest.json',
+        ))
+        selected.update(path.relative_to(source).as_posix()
+                        for path in manifest_assets(ffxiv / 'data', ffxiv_manifest['files']))
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix='.lexicalis-build-', dir=destination.parent))
     try:

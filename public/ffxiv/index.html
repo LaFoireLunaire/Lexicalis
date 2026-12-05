@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101421">
+  <meta name="description" content="Retrouvez un nom mystère de Final Fantasy XIV grâce à la proximité et explorez les associations de son lexique français.">
+  <title>FFXIV · Lexicalis · La Foire Lunaire</title>
+  <link rel="stylesheet" href="style.css?v=ffxiv-06">
+  <script type="module" src="app.js?v=ffxiv-06"></script>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Final Fantasy XIV · édition française · version 0.6</div>
+    <h1>Lexicalis</h1>
+    <p>Un univers, des milliers de pistes. Trouvez le mot qui les relie.</p>
+    <span class="small"><span id="entity-count">3 122</span> entités · 3 269 appellations historiques · Spoilers</span>
+  </header>
+  <nav class="game-modes" aria-label="Mode de jeu">
+    <a href="../">Proximité</a>
+    <a href="../motus.html">Motus</a>
+    <a href="./" aria-current="page">FFXIV</a>
+  </nav>
+  <main>
+    <p id="loading" role="status">Chargement du lexique FFXIV…</p>
+    <button id="retry" class="secondary" type="button" hidden>Réessayer le chargement</button>
+    <div id="content" hidden>
+      <nav class="mode" aria-label="Activité FFXIV">
+        <button id="gameMode" type="button" aria-pressed="true" aria-controls="game">Jouer</button>
+        <button id="analysisMode" type="button" aria-pressed="false" aria-controls="analysis">Explorer le lexique</button>
+      </nav>
+      <section id="game" aria-labelledby="game-title">
+        <h2 id="game-title">Quel est le mot mystère ?</h2>
+        <p class="notice small">Seul le nom français de référence permet de gagner. Les autres appellations de la réponse atteignent 99,99 °C.</p>
+        <form id="guessForm" autocomplete="off">
+          <label for="guess">Votre proposition</label>
+          <div class="line">
+            <input id="guess" name="lexicalis-ffxiv-guess" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Un personnage, un lieu, un concept…" required>
+            <button id="guess-submit" type="submit">Tester</button>
+          </div>
+        </form>
+        <p id="msg" role="status"></p>
+        <div id="gameChoices" class="choices" aria-live="polite"></div>
+        <div class="line">
+          <button id="new" class="secondary" type="button">Nouveau mot</button>
+          <button id="reveal" class="secondary" type="button">Révéler la réponse</button>
+          <span id="attempts" class="counter">0 essai</span>
+        </div>
+        <div id="results"></div>
+      </section>
+      <section id="analysis" aria-labelledby="analysis-title" hidden>
+        <h2 id="analysis-title">Explorer les associations</h2>
+        <form id="analysisForm">
+          <label for="word">Nom ou appellation à explorer</label>
+          <div class="line">
+            <input id="word" list="words" value="Estinien" required>
+            <select id="limit" aria-label="Nombre de voisins">
+              <option value="20">20 voisins</option>
+              <option value="50">50 voisins</option>
+              <option value="100">100 voisins</option>
+            </select>
+            <button type="submit">Explorer</button>
+          </div>
+        </form>
+        <div id="analysisChoices" class="choices" aria-live="polite"></div>
+        <p id="quality" class="small" role="status"></p>
+        <details id="aliasesPanel" hidden>
+          <summary id="aliasesTitle"></summary>
+          <p id="aliasList" class="small aliases"></p>
+        </details>
+        <div id="neighbors"></div>
+      </section>
+      <section id="compare" aria-labelledby="compare-title">
+        <h2 id="compare-title">Comparer deux appellations</h2>
+        <form id="pairForm">
+          <div class="line">
+            <input id="pairA" list="words" aria-label="Première appellation" value="Estinien" required>
+            <input id="pairB" list="words" aria-label="Seconde appellation" value="Nidhogg" required>
+            <button type="submit">Comparer</button>
+          </div>
+        </form>
+        <div id="pairChoices" class="choices" aria-live="polite"></div>
+        <div id="pairScore" class="score" role="status"></div>
+        <p id="pairBaseline" class="small" role="status" hidden></p>
+        <div id="proof" class="small" hidden></div>
+      </section>
+      <datalist id="words"></datalist>
+    </div>
+  </main>
+  <footer>
+    <p>Les voisins représentent des entités distinctes. Les homonymes demandent un choix de sens. La casse, les accents et les apostrophes sont harmonisés.</p>
+    <p>Sources du lexique. Archives de Gubal, Console Games Wiki, Gamer Escape, XIVAPI, exports xivapi/ffxiv-datamining et guides officiels. <a href="SOURCES_ET_DROITS.md" target="_blank" rel="noopener">Sources et droits</a></p>
+    <p>FINAL FANTASY XIV © SQUARE ENIX. Projet non officiel.</p>
+  </footer>
+</body>
+</html>
