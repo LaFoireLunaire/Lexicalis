@@ -2,7 +2,7 @@
 
 Lexicalis propose trois modes français à parties illimitées, Proximité, Motus et FFXIV. Le jeu fonctionne dans le navigateur et s’intègre à Blogger par iframe. [La Foire Lunaire](https://lafoirelunaire.blogspot.com/)
 
-**Mode Proximité.** Le jeu conserve le modèle frWaC original à 500 dimensions Float32. Le classement et les indices utilisent les formes de référence que le jeu accepte en proposition. Les flexions écartées sont refusées sans compter d’essai. Le tirage choisit parmi les noms et adjectifs de référence au singulier ou invariables et les verbes à l’infinitif courants. La version préparée compte **59 583 mots acceptés**, **93 608 vecteurs conservés pour la reprise des parties** et **16 143 mystères**. Les fichiers volumineux sont générés dans `public/data/` et ignorés par Git. [Règles du filtre et comparaison sur six références](docs/filtre-lexical.md)
+**Mode Proximité.** Le jeu conserve le modèle frWaC original à 500 dimensions Float32. Le classement et les indices utilisent les formes de référence que le jeu accepte en proposition. Les flexions écartées sont refusées sans compter d’essai. Le tirage choisit parmi les noms et adjectifs de référence au singulier ou invariables et les verbes à l’infinitif courants. La version préparée compte **59 591 mots acceptés**, **93 608 vecteurs conservés pour la reprise des parties** et **16 143 mystères**. Les fichiers volumineux sont générés dans `public/data/` et ignorés par Git. [Règles du filtre et références de comparaison](docs/filtre-lexical.md)
 
 Le [cahier des charges initial](docs/specification.md) est conservé dans le dépôt. Motus a été ajouté à la demande du propriétaire le 1er décembre 2026 ; les défis quotidiens et le multijoueur ne sont pas implémentés.
 
@@ -14,7 +14,7 @@ Six propositions permettent de trouver un mot de **6 à 10 lettres**, avec la pr
 
 Un carré rouge indique une lettre bien placée, un cercle jaune une lettre mal placée, une case bleue une lettre absente ou proposée en trop. Le moteur réserve d’abord les correspondances exactes puis distribue les occurrences restantes : les lettres répétées ne sont pas signalées plus souvent qu’elles n’existent dans la réponse. Les états sont aussi décrits pour les lecteurs d’écran.
 
-La sélection courante contient **11 313 mystères** et **34 383 propositions normalisées**. Motus charge le vocabulaire, les mystères et le classement du même export, soit environ **1,60 Mo**. Ces listes peuvent être reprises depuis le cache Proximité après contrôle des tailles et SHA-256. Elles sont aussi conservées sous une clé de cache distincte. Un échec de stockage laisse le mode jouable.
+La sélection courante contient **11 313 mystères** et **34 388 propositions normalisées**. Motus charge le vocabulaire, les mystères et le classement du même export, soit environ **1,60 Mo**. Ces listes peuvent être reprises depuis le cache Proximité après contrôle des tailles et SHA-256. Elles sont aussi conservées sous une clé de cache distincte. Un échec de stockage laisse le mode jouable.
 
 La clé `lexicalis.save.motus.v1` garde la partie de lettres et `lexicalis.save.v1` garde celle de Proximité. Après victoire, six erreurs ou abandon confirmé, une nouvelle grille peut être lancée.
 
@@ -162,6 +162,7 @@ python scripts/compare_temperatures.py --references docs/references/cemantix-vir
 python scripts/compare_rankings.py --target frappe --reference docs/references/cemantix-frappe.txt
 python scripts/compare_rankings.py --target répression --reference docs/references/cemantix-repression.txt
 python scripts/compare_rankings.py --target apte --reference docs/references/cemantix-apte.txt
+python scripts/compare_rankings.py --target blessure --reference docs/references/cemantix-blessure.txt
 python scripts/compare_mysteries.py --reference docs/references/cemantix-mysteries.txt
 ```
 

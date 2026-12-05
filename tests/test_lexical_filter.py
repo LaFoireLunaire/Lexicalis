@@ -26,10 +26,11 @@ class LexicalFilterTests(unittest.TestCase):
                        'files': {kind: {'sha256': hashlib.sha256(self.prefix.with_suffix('.' + kind).read_bytes()).hexdigest()}
                                  for kind in ('aff', 'dic')}}
 
-    def lexicon(self, additions=None, exclusions=None):
+    def lexicon(self, additions=None, exclusions=None, ranking_exclusions=None):
         path = self.root / 'overrides.json'
         path.write_text(json.dumps({'schemaVersion': 1, 'additions': additions or {},
-                                    'exclusions': exclusions or {}}, ensure_ascii=False), encoding='utf-8')
+                                    'exclusions': exclusions or {}, 'rankingExclusions': ranking_exclusions or {}},
+                                   ensure_ascii=False), encoding='utf-8')
         return FrenchLexicon(self.prefix, path, source=self.source)
 
     def test_inflections_and_listed_compounds_are_allowed_without_guessing_accents_or_case(self):
@@ -41,18 +42,22 @@ class LexicalFilterTests(unittest.TestCase):
         self.assertFalse(lexicon.accepts('blog-' * 30 + 'absent'))
 
     def test_manual_corrections_are_explicit_and_persistent(self):
-        lexicon = self.lexicon({'monojoueur': 'Reviewed French game term.'}, {'blog': 'Test exclusion.'})
+        lexicon = self.lexicon({'monojoueur': 'Reviewed French game term.'}, {'blog': 'Test exclusion.'},
+                               {'webcam': 'Test ranking exclusion.'})
         self.assertTrue(lexicon.accepts('monojoueur'))
         self.assertFalse(lexicon.accepts('blog'))
+        self.assertTrue(lexicon.accepts('webcam'))
         self.assertEqual(lexicon.metadata()['manualAdditions'], ['monojoueur'])
         self.assertEqual(lexicon.metadata()['manualExclusions'], ['blog'])
+        self.assertEqual(lexicon.metadata()['manualRankingExclusions'], ['webcam'])
         self.assertTrue(lexicon.metadata()['overridesSha256'])
 
     def test_bad_or_ambiguous_manual_corrections_are_rejected(self):
-        for additions, exclusions in [({'Blog': 'bad case'}, {}), ({'blog': ''}, {}),
-                                      ({'two words': 'spaces'}, {}), ({'blog': 'yes'}, {'blog': 'no'})]:
+        for corrections in [({'Blog': 'bad case'},), ({'blog': ''},), ({'two words': 'spaces'},),
+                            ({'blog': 'yes'}, {'blog': 'no'}), ({}, {'blog': 'no'}, {'blog': 'omit'}),
+                            ({'blog': 'yes'}, {}, {'blog': 'omit'}), ({}, {}, {'Blog': 'bad case'})]:
             with self.assertRaises(ValueError):
-                self.lexicon(additions, exclusions)
+                self.lexicon(*corrections)
 
     def test_dictionary_corruption_is_not_silently_accepted(self):
         self.prefix.with_suffix('.dic').write_text('1\ncorrupted\n')

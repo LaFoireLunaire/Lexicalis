@@ -59,7 +59,16 @@
     "covoiturant": "Nom désignant une personne qui participe à un covoiturage. Lecture nominale déjà admise à préserver.",
     "référente": "Nom désignant une personne chargée du suivi ou servant de référence. Lecture nominale déjà admise à préserver.",
     "successeure": "Nom féminin désignant une personne qui succède à une autre. Lecture nominale déjà admise à préserver.",
-    "végane": "Graphie de référence épicène de végan. Variante déjà admise à préserver."
+    "végane": "Graphie de référence épicène de végan. Variante déjà admise à préserver.",
+    "auscitain": "Adjectif relatif à Auch, avec lemme dans Morphalou 3.1.",
+    "biarrot": "Adjectif relatif à Biarritz, avec lemme dans Morphalou 3.1.",
+    "nigelle": "Nom de plante attesté comme lemme dans Morphalou 3.1 et comme entrée directe dans Grammalecte 7.5.",
+    "noma": "Nom médical avec une entrée autonome dans Morphalou 3.1.",
+    "pathie": "Nom commun avec une entrée autonome dans Morphalou 3.1.",
+    "psore": "Nom médical avec une entrée autonome dans Morphalou 3.1.",
+    "renvoyeur": "Nom commun avec une entrée autonome dans Morphalou 3.1.",
+    "strapping": "Nom employé pour un bandage de contention, avec lemme dans Morphalou 3.1.",
+    "synovectomie": "Nom d’une intervention médicale, avec lemme dans Morphalou 3.1."
   },
   "exclusions": {
     "www": "Fragment d’adresse Web.",
@@ -73,5 +82,8 @@
     "coll": "Abréviation bibliographique.",
     "pts": "Abréviation de points.",
     "cedex": "Code d’acheminement postal."
+  },
+  "rankingExclusions": {
+    "sédaté": "Grammalecte 7.5 analyse cette graphie uniquement comme le participe passé de sédater. Le vecteur reste disponible pour la reprise des essais historiques."
   }
 }

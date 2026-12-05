@@ -8,6 +8,8 @@ Les nouvelles propositions doivent appartenir au vocabulaire de référence du f
 
 Les anciens vecteurs sont conservés uniquement pour reprendre les parties et afficher les essais historiques. Il n’y a pas de suppression par suffixe, de conversion automatique au singulier ou de remplacement par un autre vecteur.
 
+Une entrée dans `rankingExclusions` écarte une forme du classement, des nouvelles propositions et du tirage. Le navigateur conserve son vecteur pour relire les essais historiques.
+
 Les caractères autorisés, accents et graphies restent inchangés. Les noms propres ne sont pas transformés en minuscules. Les exclusions révisées, notamment `http`, `https`, `nbsp` et `cedex`, restent prioritaires. Le modèle n’est ni remplacé ni modifié pour faire correspondre un exemple Cémantix.
 
 Le fichier `config/vocabulary-overrides.json` ajoute aussi des termes sportifs révisés tels que `scorer`, `dunk`, `jab` et `maul`. Deux homographes sont explicitement reconnus : `jouée`, nom d’architecture identifié par Morphalou, et `tamponnais`, gentilé distinct de la conjugaison de tamponner. Ces ajouts ne deviennent pas automatiquement des mystères.
@@ -160,3 +162,18 @@ Grammalecte permet de détecter les pluriels, les accords et les formes de verbe
 | Écart absolu moyen de progression, en comptant les absents à 0 | 51,104 | 44,233 |
 
 Le générateur calcule son classement à partir des ressources lexicales et des vecteurs. La liste fournie sert à la comparaison hors ligne. Les tests de reprise chargent le classement de **350 640 octets**, réutilisent les vecteurs en cache et restaurent les anciens essais, y compris les flexions qui sont maintenant écartées à la saisie dans les deux modes.
+
+## Formes de référence révélées par « blessure »
+
+Les formes `auscitain`, `biarrot`, `nigelle`, `noma`, `pathie`, `psore`, `renvoyeur`, `strapping` et `synovectomie` sont admises en proposition et au classement. Morphalou 3.1 les identifie toutes comme des lemmes autonomes. Grammalecte 7.5 contient aussi `nigelle` directement. Il analyse `sédaté` uniquement comme participe passé de `sédater`, dont frWaC ne fournit pas de vecteur. La correction écarte `sédaté` des nouvelles propositions et conserve son vecteur pour retrouver les essais enregistrés.
+
+Le modèle original reproduit l’ordre relatif des 1 000 entrées fournies. La comparaison ci-dessous utilise l’export avant et après correction. [Référence de « blessure »](references/cemantix-blessure.txt)
+
+| Mesure sur « blessure » | Avant | Après |
+| --- | ---: | ---: |
+| Mots de référence acceptés | 985 | 994 |
+| Mots communs entre les tops 1 000 | 985 | 986 |
+| Positions identiques | 343 | 151 |
+| Écart absolu moyen de progression, en comptant les absents à 0 | 6,867 | 6,607 |
+
+L’export `efdf7ef44ca7304d043bef0e` admet **59 591 formes**. Les fichiers de vocabulaire, des vecteurs et des mystères ont les mêmes tailles et empreintes SHA-256 que ceux de l’export précédent. Le cache réutilise donc les vecteurs et charge le classement mis à jour de **350 686 octets**. Motus utilise également cette liste et compte **34 388 propositions normalisées**.

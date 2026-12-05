@@ -197,6 +197,8 @@ def export(model, output, *, lexique=None, targets_file=None, expected_sha256=No
         reference_forms = {base for bases in inflections.values() for base in bases}
         excluded_inflections = inflections.keys() - reference_forms
         rankable.difference_update(excluded_inflections)
+        rankable.difference_update(supplemental.ranking_exclusions)
+        candidates.difference_update(supplemental.ranking_exclusions)
     words = sorted(rows)
     target_words = sorted(candidates.intersection(rows))
     if morphology and not set(target_words).issubset(rankable):

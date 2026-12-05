@@ -1,6 +1,6 @@
 # Validation — données réelles et parcours du jeu
 
-> La [documentation du filtre](filtre-lexical.md) décrit les corrections issues de la comparaison sur « accueil ». Les sections ci-dessous conservent les mesures des versions précédentes.
+> Les corrections issues de la comparaison sur « blessure » sont décrites dans la documentation du filtre. Les sections ci-dessous conservent les mesures des versions précédentes. [Filtre lexical](filtre-lexical.md)
 
 
 ## État initial — 26 novembre 2026

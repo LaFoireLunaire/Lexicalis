@@ -277,7 +277,8 @@ class PreparationTests(unittest.TestCase):
                        ('sitographie', [1, 0, 1]), ('sitographies', [1, 0, 1]), ('sticker', [0, 1, 0]),
                        ('stickers', [0, 1, 0]), ('podcaster', [0, 1, 1]), ('podcastez', [0, 1, 1]),
                        ('référent', [1, 0, 1]), ('référente', [1, 0, 1]), ('vlogs', [1, 1, 0]),
-                       ('label', [1, 0, 0]), ('labels', [1, 0, 0])]
+                       ('label', [1, 0, 0]), ('labels', [1, 0, 0]), ('sédaté', [0, 0, 1]),
+                       ('orange', [1, 1, 0])]
         self.model.write_bytes(f'{len(source_rows)} 3\n'.encode() + b'\n'.join(
             w.encode() + b' ' + np.array(v, dtype='<f4').tobytes() for w, v in source_rows))
         lexique = self.root / 'canonical.tsv'
@@ -286,12 +287,14 @@ class PreparationTests(unittest.TestCase):
                            'étoiles\tétoile\tNOM\tf\tp\t15\t15\n'
                            'courir\tcourir\tVER\t\t\t15\t15\tinf;\n'
                            'virtuel\tvirtuel\tADJ\tm\ts\t2.78\t2.16\n'
-                           'virtuelle\tvirtuel\tADJ\tf\ts\t2.78\t2.16\n')
+                           'virtuelle\tvirtuel\tADJ\tf\ts\t2.78\t2.16\n'
+                           'orange\torange\tNOM\tf\ts\t15\t15\n')
         prefix = self.root / 'fr'
         prefix.with_suffix('.aff').write_text('SET UTF-8\nFLAG long\n'
-            'SFX S. Y 1\nSFX S. 0 s [^s]\nSFX F. Y 1\nSFX F. 0 e [^e]t\nSFX a0 Y 1\nSFX a0 er ez er\n')
+            'SFX S. Y 1\nSFX S. 0 s [^s]\nSFX F. Y 1\nSFX F. 0 e [^e]t\nSFX a0 Y 1\nSFX a0 er ez er\n'
+            'SFX p+ Y 1\nSFX p+ er é er\n')
         prefix.with_suffix('.dic').write_text(
-            '9\nblog/S.\nsitographie/S.\nsticker/S.\npodcaster/a0\nréférent/F.\nvlog/S.\nlabel/S.\nlabels\nvirtuel\n')
+            '10\nblog/S.\nsitographie/S.\nsticker/S.\npodcaster/a0\nréférent/F.\nvlog/S.\nlabel/S.\nlabels\nvirtuel\nsédater/p+\n')
         spelling_source = {'name': 'TEST-ONLY', 'files': {kind: {'sha256': digest(prefix.with_suffix('.' + kind))}
                                                        for kind in ('aff', 'dic')}}
         morphology_path = self.root / 'morphology'
@@ -311,11 +314,16 @@ class PreparationTests(unittest.TestCase):
         self.assertNotIn('Paris', morphology.lemmas)
         self.assertIn('blogs', morphology.forms)
         overrides = self.root / 'overrides.json'
-        overrides.write_text(json.dumps({'schemaVersion': 1, 'additions': {'référente': 'Lecture nominale.'},
-                                         'exclusions': {'http': 'Fragment Web.'}}))
-        manifest = export(self.model, self.root / 'canonical-output', lexique=lexique,
-                          lexique_sha256=digest(lexique), expected_sha256=digest(self.model), dimensions=3,
-                          min_frequency=2, min_words=1, min_targets=1, morphology=morphology,
+        corrections = {'schemaVersion': 1, 'additions': {'référente': 'Lecture nominale.'},
+                       'exclusions': {'http': 'Fragment Web.'}}
+        options = dict(lexique=lexique, lexique_sha256=digest(lexique), expected_sha256=digest(self.model),
+                       dimensions=3, min_frequency=2, min_words=1, min_targets=1, morphology=morphology)
+        overrides.write_text(json.dumps(corrections))
+        before = export(self.model, self.root / 'before', **options,
+                        supplemental=FrenchLexicon(prefix, overrides, source=spelling_source))
+        corrections['rankingExclusions'] = {'sédaté': 'Participe passé.', 'orange': 'Exclusion de test du tirage.'}
+        overrides.write_text(json.dumps(corrections))
+        manifest = export(self.model, self.root / 'canonical-output', **options,
                           supplemental=FrenchLexicon(prefix, overrides, source=spelling_source))
         output = self.root / 'canonical-output'
         def read(name):
@@ -328,6 +336,10 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual({words[i] for i in read('targets')}, {'virtuel', 'étoile', 'courir'})
         self.assertEqual(manifest['rankedCount'], 13)
         self.assertEqual(manifest['acceptedCount'], 13)
+        self.assertEqual(before['acceptedCount'], manifest['acceptedCount'] + 2)
+        self.assertEqual(before['targetCount'], manifest['targetCount'] + 1)
+        for name in ('vocabulary', 'vectors', 'legacyVocabulary'):
+            self.assertEqual(manifest['files'][name], before['files'][name])
         self.assertEqual(manifest['inputPolicy'], 'ranking-v1')
         self.assertEqual(manifest['filtering']['playableWords'], 13)
         self.assertEqual(manifest['filtering']['supplementalInflectionsExcluded'], 2)

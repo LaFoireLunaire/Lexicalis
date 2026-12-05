@@ -38,7 +38,7 @@ class FrenchLexicon:
             if digest(notice) != source['files']['notice']['sha256']:
                 raise ValueError('SHA-256 incorrect pour la notice du dictionnaire complémentaire.')
             self.inputs['notice'] = notice
-        self.additions, self.exclusions = {}, {}
+        self.additions, self.exclusions, self.ranking_exclusions = {}, {}, {}
         self.overrides_sha256 = None
         self.overrides_path = Path(overrides) if overrides else None
         if overrides:
@@ -46,7 +46,9 @@ class FrenchLexicon:
             data = json.loads(Path(overrides).read_text('utf-8'))
             if data.get('schemaVersion') != 1:
                 raise ValueError('Version des corrections lexicales incompatible.')
-            for key in ('additions', 'exclusions'):
+            seen = set()
+            for key, attribute in (('additions', 'additions'), ('exclusions', 'exclusions'),
+                                   ('rankingExclusions', 'ranking_exclusions')):
                 values = data.get(key, {})
                 if not isinstance(values, dict) or any(
                     not isinstance(word, str) or not WORD.fullmatch(word) or
@@ -55,9 +57,10 @@ class FrenchLexicon:
                     for word, reason in values.items()
                 ):
                     raise ValueError(f'Corrections lexicales invalides : {key}.')
-                setattr(self, key, values)
-            if self.additions.keys() & self.exclusions.keys():
-                raise ValueError('Un mot ne peut pas être ajouté et exclu simultanément.')
+                if seen.intersection(values):
+                    raise ValueError('Un mot ne peut figurer que dans une liste de corrections lexicales.')
+                seen.update(values)
+                setattr(self, attribute, values)
         class Utf8Reader(BaseReader):
             def reset_encoding(self, encoding):
                 if encoding.lower().replace('-', '') != 'utf8':
@@ -116,4 +119,5 @@ class FrenchLexicon:
             'minimumSupplementLength': 3, 'productiveElisions': False,
             'usage': 'Validation des propositions issues du modèle ; aucun nouveau mot mystère.',
             'manualAdditions': sorted(self.additions), 'manualExclusions': sorted(self.exclusions),
+            'manualRankingExclusions': sorted(self.ranking_exclusions),
         }

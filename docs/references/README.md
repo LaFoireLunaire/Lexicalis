@@ -65,3 +65,12 @@ Le [rapport de correction](apte-filter.json) compare l’ordre relatif dans le m
 python scripts/compare_rankings.py \
   --reference docs/references/cemantix-apte.txt --target apte
 ```
+
+## Liste de voisins « blessure » — 5 décembre 2026
+
+La liste transcrit les 1 000 entrées fournies par le propriétaire, de `blessure` à `médecin`, dans leur ordre. Les espaces et tabulations autour des mots sont retirés. Le fichier contient un mot par ligne et se termine par un saut de ligne. Son SHA-256 est `7e1dd49a9fe7842ded6756362fa21428ff5671735e63bf2fd7af31be188d5ee9`. Elle sert à la comparaison hors ligne. [Classement fourni pour « blessure »](cemantix-blessure.txt)
+
+```sh
+python scripts/compare_rankings.py \
+  --reference docs/references/cemantix-blessure.txt --target blessure
+```
