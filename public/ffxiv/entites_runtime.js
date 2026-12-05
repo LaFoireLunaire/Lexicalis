@@ -26,13 +26,6 @@
     const centi=won?10000:same?9999:getTemperature(r.index,target.index);
     return {...r,statut:won?'victoire':same?'appellation_cible':'proposition',gagne:won,temperature_centi:centi,temperature:centi/100};
   }
-  function compare(resolver,a,b,getTemperature,hintA,hintB){
-    const ra=resolver.resolve(a,hintA),rb=resolver.resolve(b,hintB);
-    if(ra.statut!=='resolu'||rb.statut!=='resolu')return {statut:'a_resoudre',a:ra,b:rb};
-    const same=ra.entite_id===rb.entite_id;
-    const centi=same&&!(ra.est_reference_fr&&rb.est_reference_fr)?9999:getTemperature(ra.index,rb.index);
-    return {statut:'ok',a:ra,b:rb,meme_entite:same,temperature_centi:centi,temperature:centi/100};
-  }
-  const api={norm,createResolver,guess,compare};root.LexicalisEntities=api;
+  const api={norm,createResolver,guess};root.LexicalisEntities=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);

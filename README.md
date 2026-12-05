@@ -20,9 +20,9 @@ La clé `lexicalis.save.motus.v1` garde la partie de lettres et `lexicalis.save.
 
 ## FFXIV
 
-L’onglet reprend la v0.6 fournie avec **3 122 entités**, **4 219 appellations reconnues** et **885 mystères possibles**. Le jeu demande un choix de sens pour les homonymes. Une autre appellation du mystère atteint 99,99 °C et seul le libellé français de référence atteint 100 °C. L’explorateur affiche 20, 50 ou 100 voisins distincts. La comparaison de deux appellations montre leur score, celui de la v0.5 et les liens vers leurs sources quand elles sont disponibles.
+FFXIV partage l’interface et la règle d’indices de Proximité. Il utilise le lexique v0.6 avec **3 122 entités**, **4 219 appellations reconnues** et **885 mystères possibles**. Le jeu demande un choix de sens pour les homonymes. Une autre appellation du mystère atteint 99,99 °C. Pour gagner, saisissez son nom français de référence.
 
-La partie FFXIV utilise `lexicalis.save.ffxiv.v1`. Le navigateur charge son lexique et la matrice v0.6 à l’ouverture de l’onglet, puis les données de la v0.5 et les références documentaires à la demande. Les fichiers prêts pour la publication sont dans `public/ffxiv/`. [Sources et droits du lexique FFXIV](public/ffxiv/SOURCES_ET_DROITS.md)
+La partie FFXIV est conservée séparément sous `lexicalis.save.ffxiv.v2`. Une partie enregistrée dans la version précédente est reprise à la première ouverture. Le navigateur vérifie le lexique et la matrice v0.6 avant de proposer le premier essai. [Sources et droits du lexique FFXIV](public/ffxiv/SOURCES_ET_DROITS.md)
 
 Pour régénérer les données à partir de l’archive FFXIV décompressée, utiliser `python scripts/prepare_ffxiv.py --source /chemin/vers/lexicalis_ffxiv_v06`. Le script vérifie les empreintes des fichiers utilisés et extrait les données nécessaires au navigateur. Le paquet Pages vérifie ensuite le manifeste du mode avant de le publier.
 

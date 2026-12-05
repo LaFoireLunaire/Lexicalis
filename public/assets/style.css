@@ -523,6 +523,14 @@ dialog::backdrop {
   flex-wrap:wrap;
   margin-top:25px
 }
+.guess-choices {
+  display:grid;
+  gap:8px;
+  margin-top:18px
+}
+.guess-choices button {
+  text-align:left
+}
 .sr-only {
   position:absolute;
   clip:rect(0,0,0,0);

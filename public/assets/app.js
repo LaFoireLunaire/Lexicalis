@@ -1,15 +1,18 @@
 import { setupMobileInput } from './mobile-input.js?v=input-loading-1';
 
 const $ = id => document.getElementById(id);
-const storageKey = 'lexicalis.save.v1';
+const mode = document.documentElement.dataset.gameMode;
+const storageKey = mode === 'ffxiv' ? 'lexicalis.save.ffxiv.v2' : 'lexicalis.save.v1';
 // Retired modes may still be selected in an older cached page. Keep only the
 // original game and remove their small, optional browser state.
-for (const selector of ['.mode-picker', '#wolf-credit', '#semantic-neighbors-panel', '#classic-neighbors-title']) {
-  document.querySelector(selector)?.remove();
+if (mode !== 'ffxiv') {
+  for (const selector of ['.mode-picker', '#wolf-credit', '#semantic-neighbors-panel', '#classic-neighbors-title']) {
+    document.querySelector(selector)?.remove();
+  }
+  try {
+    for (const key of ['lexicalis.mode.v1', 'lexicalis.save.semantic.v1', 'lexicalis.save.comparison.v1']) localStorage.removeItem(key);
+  } catch { /* Cleanup is optional when browser storage is unavailable. */ }
 }
-try {
-  for (const key of ['lexicalis.mode.v1', 'lexicalis.save.semantic.v1', 'lexicalis.save.comparison.v1']) localStorage.removeItem(key);
-} catch { /* Cleanup is optional when browser storage is unavailable. */ }
 const formatter = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let worker;
 let nextId = 0;
@@ -20,7 +23,10 @@ let busy = false;
 let ready = false;
 let saveWarning = '';
 let saved;
-try { saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); }
+try {
+  const raw = localStorage.getItem(storageKey) ?? (mode === 'ffxiv' ? localStorage.getItem('lexicalis.save.ffxiv.v1') : null);
+  saved = JSON.parse(raw ?? 'null');
+}
 catch (error) { saveWarning = error.name === 'SyntaxError'
   ? 'La sauvegarde n’a pas pu être lue : une nouvelle partie commence.'
   : 'La sauvegarde locale est indisponible dans ce navigateur.'; }
@@ -163,6 +169,7 @@ function guessRow(entry, { latest = false, animate = false, summary = false } = 
     word.append(dot);
   }
   if (entry.kind === 'hint') word.append(element('span', ' · indice', 'hint-tag'));
+  if (entry.targetAlias) word.append(element('span', ' · nom français requis', 'hint-tag'));
   const score = element('td', temperature(entry.temperature), 'numeric temperature');
   const rank = element('td');
   if (entry.progression) rank.append(progression(entry, animate));
@@ -191,7 +198,7 @@ function renderLastGuess(animatedSequence = null) {
 function renderTable({ animatedSequence = null, resetScroll = false } = {}) {
   const wrap = document.querySelector('.table-wrap');
   const scrollTop = resetScroll ? 0 : wrap.scrollTop;
-  const entries = [...current.entries];
+  const entries = [...(current.tableEntries ?? current.entries)];
   entries.sort((a, b) => b.temperature - a.temperature || a.sequence - b.sequence);
   const fragment = document.createDocumentFragment();
   for (const entry of entries) fragment.append(guessRow(entry, {
@@ -232,6 +239,21 @@ function render({ animateLatest = false, resetScroll = false } = {}) {
   controls();
 }
 
+function chooseMeaning(word, choices) {
+  const dialog = $('choice-dialog');
+  $('choice-word').textContent = `« ${word.trim()} » désigne plusieurs éléments.`;
+  $('choice-options').replaceChildren(...choices.map(choice => {
+    const button = element('button', `${choice.libelle_fr} · ${choice.type}`, 'secondary');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      dialog.close();
+      void action('guess', { word, selectedId: choice.id });
+    });
+    return button;
+  }));
+  dialog.showModal();
+}
+
 async function action(name, payload) {
   if (busy || !ready) return;
   clearInputError();
@@ -239,6 +261,10 @@ async function action(name, payload) {
   controls();
   try {
     const result = await call(name, payload);
+    if (result.choices) {
+      if ($('word-input').value === payload.word) chooseMeaning(payload.word, result.choices);
+      return;
+    }
     const addedEntry = result.state.entries.length > current.entries.length;
     current = result.state;
     snapshot = result.snapshot;
@@ -252,7 +278,7 @@ async function action(name, payload) {
   } finally {
     busy = false;
     controls();
-    if (current?.outcome === 'playing') $('word-input').focus({ preventScroll: true });
+    if (current?.outcome === 'playing' && !$('choice-dialog')?.open) $('word-input').focus({ preventScroll: true });
   }
 }
 
@@ -284,7 +310,7 @@ async function initialize() {
   $('word-input').placeholder = 'Préparation du jeu…';
   showLoading('Lecture du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=hint-progression-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=ffxiv-proximity-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) {
       if (busy && !ready) showLoading(data.progress, data.progressDetails);
@@ -307,10 +333,11 @@ async function initialize() {
   };
   try {
     const manifestUrl = new URL(globalThis.LEXICALIS_CONFIG?.manifestUrl || '../data/manifest.json', import.meta.url).href;
-    const result = await call('init', { manifestUrl, snapshot: snapshot || saved?.game || null });
+    const result = await call('init', { mode, manifestUrl, snapshot: snapshot ?? saved?.game ?? (mode === 'ffxiv' ? saved : null) });
     current = result.state;
     snapshot = result.snapshot;
-    $('lexique-credit').hidden = !result.credits?.lexique;
+    const lexiqueCredit = $('lexique-credit');
+    if (lexiqueCredit) lexiqueCredit.hidden = !result.credits?.lexique;
     const spellingCredit = $('grammalecte-credit');
     if (spellingCredit) spellingCredit.hidden = !result.credits?.grammalecte;
     const morphologyCredit = $('morphalou-credit');
@@ -344,5 +371,8 @@ $('give-up-button').addEventListener('click', () => confirmAction('give-up'));
 $('new-button').addEventListener('click', () => confirmAction('new'));
 $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
 $('cancel-confirm').addEventListener('click', () => $('confirm-dialog').close());
+$('choice-dialog')?.addEventListener('close', () => {
+  if (!busy && current?.outcome === 'playing') $('word-input').focus({ preventScroll: true });
+});
 $('retry-button').addEventListener('click', () => void initialize());
 void initialize();

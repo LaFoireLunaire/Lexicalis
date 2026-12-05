@@ -13,6 +13,14 @@ export function randomIndex(length, draw = () => crypto.getRandomValues(new Uint
 
 export class GameError extends Error {}
 
+export function chooseHint(nearest, ranks, target, seen, best) {
+  const desired = Math.min(999, best + 100, best + (1000 - best) / 2);
+  const available = nearest.filter(index => index !== target && !seen.has(index));
+  if (!available.length) throw new GameError('Tous les indices ont déjà été découverts.');
+  available.sort((a, b) => Math.abs(ranks[a] - desired) - Math.abs(ranks[b] - desired) || a - b);
+  return available[0];
+}
+
 export class Game {
   constructor({ id, words, vectors, dimensions, targets, ranking = null, spaceId = null, legacyVocabulary = null }, draw) {
     const ranked = Array.isArray(ranking) ? new Set(ranking) : null;
@@ -141,11 +149,8 @@ export class Game {
     this.assertPlaying();
     const seen = new Set(this.entries.map(entry => entry.index));
     const best = this.entries.reduce((rank, entry) => Math.max(rank, this.ranks[entry.index]), 0);
-    const desired = Math.min(999, best + 100, best + (1000 - best) / 2);
-    const available = this.nearest.filter(index => index !== this.target && !seen.has(index));
-    if (!available.length) throw new GameError('Tous les indices ont déjà été découverts.');
-    available.sort((a, b) => Math.abs(this.ranks[a] - desired) - Math.abs(this.ranks[b] - desired) || a - b);
-    this.entries.push({ index: available[0], kind: 'hint' });
+    const index = chooseHint(this.nearest, this.ranks, this.target, seen, best);
+    this.entries.push({ index, kind: 'hint' });
     this.lastSequence = this.entries.length - 1;
     return this.result();
   }

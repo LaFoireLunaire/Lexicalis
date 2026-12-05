@@ -8,7 +8,7 @@ function expect(condition, message = 'Données de jeu incompatibles ou endommag�
   if (!condition) throw new Error(message);
 }
 
-async function fetchOK(url, options) {
+export async function fetchOK(url, options) {
   let response;
   try { response = await fetch(url, options); }
   catch (error) {
@@ -19,7 +19,7 @@ async function fetchOK(url, options) {
   return response;
 }
 
-function assetRecord(record) {
+export function assetRecord(record) {
   expect(record && typeof record.url === 'string' && /^[a-f0-9]{64}$/.test(record.sha256) &&
     Number.isSafeInteger(record.bytes) && record.bytes > 0);
   return record;
@@ -34,8 +34,8 @@ async function checkAsset(buffer, record) {
 
 // Measure decoded bytes against the manifest, rather than Content-Length:
 // HTTP compression can make the latter differ from the actual asset size.
-async function fetchAsset(url, record, signal, received) {
-  const response = await fetchOK(url, { signal });
+export async function fetchAsset(url, record, signal, received, cache) {
+  const response = await fetchOK(url, { signal, cache });
   if (!response.body?.getReader) {
     const buffer = await response.arrayBuffer();
     received(buffer.byteLength);
@@ -60,7 +60,7 @@ async function fetchAsset(url, record, signal, received) {
   }
 }
 
-function assetProgress(progress, message, phase, records) {
+export function assetProgress(progress, message, phase, records) {
   const loaded = records.map(() => 0);
   const total = records.reduce((sum, record) => sum + record.bytes, 0);
   let lastPercent = -1;
@@ -77,7 +77,7 @@ function assetProgress(progress, message, phase, records) {
   return update;
 }
 
-async function verifyAssets(buffers, records, progress, alreadyVerified = []) {
+export async function verifyAssets(buffers, records, progress, alreadyVerified = []) {
   const update = assetProgress(progress, 'Vérification de l’intégrité…', 'integrity', records);
   await Promise.all(records.map(async (record, index) => {
     if (!alreadyVerified[index]) await checkAsset(buffers[index], record);

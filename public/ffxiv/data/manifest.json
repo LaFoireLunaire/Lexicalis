@@ -2,32 +2,16 @@
   "schemaVersion": 1,
   "version": "0.6",
   "entityCount": 3122,
-  "legacyCount": 3269,
   "files": {
     "catalogue": {
-      "url": "catalogue-d10c1edf192ff3af.json",
-      "bytes": 1329266,
-      "sha256": "d10c1edf192ff3af8e21631203d20e5ef18cf800a409302628df4406a06d83f3"
+      "url": "catalogue-a9ec554a3d4b6f75.json",
+      "bytes": 1035190,
+      "sha256": "a9ec554a3d4b6f753dbdb9ecb5113773760f806a0b1563a7c72ba546ac4c8668"
     },
     "temperatures": {
       "url": "temperatures-4ce01bd434609f00.u16",
       "bytes": 9743762,
       "sha256": "4ce01bd434609f00aa6185838b5677ee7e99b8964c7415e284397df2cfcaa7e9"
-    },
-    "legacyTerms": {
-      "url": "appellations-v05-6000b3c6bb4c16bb.json",
-      "bytes": 43630,
-      "sha256": "6000b3c6bb4c16bbc658a1334999d8a4c9c9cd3452002226d89d6664722f2b59"
-    },
-    "legacyTemperatures": {
-      "url": "temperatures-v05-3e8633cd3cae6274.u16",
-      "bytes": 10683092,
-      "sha256": "3e8633cd3cae62743f2b02727b411e1758175091a2509a00ebdaa8a1a226443c"
-    },
-    "evidence": {
-      "url": "sources-baebf16594058cbb.json",
-      "bytes": 3848262,
-      "sha256": "baebf16594058cbb14464d6849a10ece88cda73f452dd21835dac74ca45e00da"
     }
   }
 }

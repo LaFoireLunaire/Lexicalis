@@ -18,7 +18,7 @@ function run(command, args) {
     child.on('exit', code => code === 0 ? resolve() : reject(new Error(`${command}: exit ${code}`)));
   });
 }
-let siteServer, blogServer, browser;
+let siteServer, blogServer, browser, delayedMatrix;
 try {
   await run('python3', ['-c', `
 import hashlib,json,sys,zipfile
@@ -43,6 +43,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   siteServer = createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://local.test').pathname);
+      if (pathname === delayedMatrix?.path) await delayedMatrix.ready;
       let filename = path.resolve(temp, '.' + pathname);
       if (!filename.startsWith(temp + path.sep)) { res.writeHead(403).end(); return; }
       let info = await stat(filename);
@@ -214,70 +215,119 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.deepEqual(ffxivRequests, []);
   const finishedMotus = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1'));
   const targetFFXIV = catalogue.entities.find(entity => entity.libelle_fr === 'Pictomancien').id;
+  const krile = catalogue.entities.find(entity => entity.libelle_fr === 'Krile').id;
   assert.ok(catalogue.candidates.includes(targetFFXIV));
-  await context.addInitScript(({ target, url }) => {
+  await context.addInitScript(({ target, krile, url }) => {
     const key = 'lexicalis.save.ffxiv.v1';
     if (location.href.startsWith(url) && !localStorage.getItem(key)) {
-      localStorage.setItem(key, JSON.stringify({ schemaVersion: 1, target, attempts: [], outcome: 'playing' }));
+      localStorage.setItem(key, JSON.stringify({ schemaVersion: 1, target, outcome: 'playing',
+        attempts: [{ text: 'Krile', entityId: krile }] }));
     }
-  }, { target: targetFFXIV, url: ffxivUrl });
-  await frame.getByRole('link', { name: 'FFXIV', exact: true }).click();
-  await frame.locator('#content').waitFor({ timeout: 60000 });
-  const ffxivTarget = () => frame.locator('html').evaluate(() => JSON.parse(localStorage.getItem('lexicalis.save.ffxiv.v1'))?.target);
-  assert.equal(await ffxivTarget(), targetFFXIV);
+  }, { target: targetFFXIV, krile, url: ffxivUrl });
+  let releaseMatrix;
+  delayedMatrix = {
+    path: new URL(`data/${ffxivManifest.files.temperatures.url}`, ffxivUrl).pathname,
+    ready: new Promise(resolve => { releaseMatrix = resolve; }),
+  };
+  try {
+    await frame.getByRole('link', { name: 'FFXIV', exact: true }).click();
+    await frame.locator('#word-loading[data-phase="download"]').waitFor();
+    assert.ok(await frame.locator('#word-input').isDisabled());
+  } finally {
+    releaseMatrix();
+    delayedMatrix = null;
+  }
+  const readyFFXIV = frame.locator('html[data-game-mode="ffxiv"] #word-input:enabled');
+  await readyFFXIV.waitFor({ timeout: 60000 });
+  const readFFXIV = () => frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.ffxiv.v2'));
+  const migratedFFXIV = JSON.parse(await readFFXIV()).game;
+  assert.equal(migratedFFXIV.target, targetFFXIV);
+  assert.equal(migratedFFXIV.schemaVersion, 2);
+  assert.equal(await frame.locator('#last-guess-word').innerText(), 'Krile');
+  assert.equal(await frame.locator('#last-guess-temperature').innerText(), '93,33 °C');
   assert.equal(await frame.locator('nav[aria-label="Mode de jeu"] a[aria-current="page"]').innerText(), 'FFXIV');
   assert.equal(requests.assets, beforeMotus.assets);
+  assert.equal(await frame.getByText('Explorer le lexique', { exact: true }).count(), 0);
+  assert.equal(await frame.getByText('Comparer deux appellations', { exact: true }).count(), 0);
+  const ffxivInput = frame.locator('#word-input');
+  const ffxivLatest = frame.locator('#last-guess-word');
+  const submitFFXIV = async word => {
+    await ffxivInput.fill(word);
+    await frame.locator('#guess-button').click();
+  };
+  await submitFFXIV('ARC');
+  const choices = frame.getByRole('dialog', { name: 'Quel sens voulez-vous proposer ?' });
+  await choices.waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '1');
+  await choices.getByRole('button', { name: 'Annuler' }).click();
+  assert.equal(await frame.locator('#attempts').innerText(), '1');
+  await submitFFXIV('ARC');
+  await choices.getByRole('button', { name: 'Archer · profession' }).click();
+  await ffxivLatest.filter({ hasText: 'ARC' }).waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '2');
+
+  await frame.locator('#hint-button').click();
+  await ffxivLatest.filter({ hasText: 'Pinceau' }).waitFor();
+  assert.equal(await frame.locator('#last-guess-temperature').innerText(), '95,18 °C');
+  assert.equal(await frame.locator('#last-guess-progression .progress-count').innerText(), '999');
+  await frame.locator('#last-guess-row .animate-progress').waitFor({ state: 'attached' });
+  assert.equal(await frame.locator('#attempts').innerText(), '2');
+  assert.equal(await frame.locator('#hint-count').innerText(), '1');
+
+  for (const alias of ['PCT', 'Pictomancer']) {
+    await submitFFXIV(alias);
+    await ffxivLatest.filter({ hasText: alias }).waitFor();
+    assert.equal(await frame.locator('#last-guess-temperature').innerText(), '99,99 °C');
+    assert.ok(await frame.locator('#result').isHidden());
+  }
+  await submitFFXIV('pct');
+  await ffxivLatest.filter({ hasText: 'PCT' }).waitFor();
+  assert.equal(await frame.locator('#last-guess-number').innerText(), '3');
+  assert.equal(await frame.locator('#attempts').innerText(), '4');
+  assert.equal(await frame.locator('#guesses tr').count(), 4);
+  assert.equal(await frame.locator('#last-guess-row .animate-progress').count(), 0);
+  const ffxivSave = await readFFXIV();
+  await frame.getByRole('link', { name: 'Proximité', exact: true }).click();
+  await frame.locator('html:not([data-game-mode]) #word-input:enabled').waitFor({ timeout: 180000 });
+  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
+  await frame.getByRole('link', { name: 'FFXIV', exact: true }).click();
+  await readyFFXIV.waitFor({ timeout: 60000 });
+  assert.equal(await readFFXIV(), ffxivSave);
+  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1')), finishedMotus);
+  assert.equal(await frame.locator('#attempts').innerText(), '4');
+  await ffxivLatest.filter({ hasText: 'PCT' }).waitFor();
+  const ffxivFrame = page.frame({ url: ffxivUrl });
+  for (const size of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    await ffxivFrame.waitForFunction(width => innerWidth === width, size.width, { timeout: 10000 });
+    assert.ok(await frame.locator('html').evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await frame.locator('.game-logo').evaluate(logo => getComputedStyle(logo).width),
+      size.width <= 680 ? '120px' : '240px');
+  }
+  await submitFFXIV('PICTOMANCIEN');
+  await frame.locator('#result strong').waitFor();
+  assert.equal(await frame.locator('#result strong').innerText(), 'Pictomancien');
+  assert.equal(await frame.locator('#last-guess-progression .progress-count').innerText(), '1000');
+  assert.ok(await ffxivInput.isDisabled());
+  await frame.getByText('Voir les mots voisins', { exact: true }).click();
+  assert.equal(await frame.locator('#neighbors li').count(), 1000);
+  assert.equal(await frame.locator('#neighbors li').nth(1).locator('b').innerText(), 'Pinceau');
+  assert.match(await frame.locator('#neighbors li').nth(1).locator('span').innerText(), /95,18 °C/);
+
+  await frame.locator('#new-button').click();
+  await frame.locator('#word-input:enabled').waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '0');
+  assert.equal(await frame.locator('#hint-count').innerText(), '0');
+  await frame.locator('#give-up-button').click();
+  await frame.locator('#cancel-confirm').click();
+  assert.ok(await ffxivInput.isEnabled());
+  await frame.locator('#give-up-button').click();
+  await frame.locator('#accept-confirm').click();
+  await frame.getByText('Le mot mystère était…', { exact: true }).waitFor();
+  assert.ok(await frame.locator('#new-button').isVisible());
   const ffxivDataUrls = ffxivRequests.filter(url => url.startsWith(ffxivUrl + 'data/'));
   assert.deepEqual(new Set(ffxivDataUrls.map(url => url.split('/').at(-1))),
     new Set(['manifest.json', ffxivManifest.files.catalogue.url, ffxivManifest.files.temperatures.url]));
-  await frame.locator('#guess').fill('ARC');
-  await frame.locator('#guess-submit').click();
-  assert.equal(await frame.locator('#attempts').innerText(), '0 essai');
-  await frame.locator('#gameChoices button').filter({ hasText: 'Archer' }).click();
-  assert.equal(await frame.locator('#attempts').innerText(), '1 essai');
-  assert.equal(await ffxivTarget(), targetFFXIV);
-  for (const alias of ['PCT', 'Pictomancer']) {
-    await frame.locator('#guess').fill(alias);
-    await frame.locator('#guess-submit').click();
-    assert.match(await frame.locator('#msg').innerText(), /99,99/);
-  }
-  assert.equal(await frame.locator('#results .row').count(), 2);
-  const ffxivSave = await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.ffxiv.v1'));
-  await frame.getByRole('link', { name: 'Proximité', exact: true }).click();
-  await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
-  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
-  await frame.getByRole('link', { name: 'FFXIV', exact: true }).click();
-  await frame.locator('#guess:enabled').waitFor({ timeout: 60000 });
-  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.ffxiv.v1')), ffxivSave);
-  assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1')), finishedMotus);
-  assert.equal(await frame.locator('#attempts').innerText(), '3 essais');
-  await frame.getByRole('button', { name: 'Explorer le lexique' }).click();
-  await frame.locator('#word').fill('PCT');
-  await frame.getByRole('button', { name: 'Explorer', exact: true }).click();
-  assert.equal(await frame.locator('#word').inputValue(), 'Pictomancien');
-  assert.equal(await frame.locator('#neighbors .row').first().locator('.name').innerText(), 'Pinceau');
-  assert.equal(await frame.locator('#neighbors .row').first().locator('.temp').innerText(), '95,18 °C');
-  await frame.locator('#limit').selectOption('100');
-  const neighbors = await frame.locator('#neighbors .row').evaluateAll(rows => rows.map(row => row.dataset.entityId));
-  assert.equal(neighbors.length, 100);
-  assert.equal(new Set(neighbors).size, 100);
-  assert.ok(!neighbors.includes(targetFFXIV));
-  await frame.locator('#pairA').fill('PCT');
-  await frame.locator('#pairB').fill('Pictomancien');
-  await frame.getByRole('button', { name: 'Comparer' }).click();
-  assert.equal(await frame.locator('#pairScore').innerText(), '99,99 °C');
-  await frame.getByText('Version 0.5 : 98,50 °C · écart +1,49 °C', { exact: true }).waitFor();
-  await frame.locator('#neighbors .row').nth(1).locator('.name').click();
-  await frame.locator('#proof a').first().waitFor();
-  for (const size of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-    await page.setViewportSize(size);
-    assert.ok(await frame.locator('html').evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  }
-  await frame.getByRole('button', { name: 'Jouer', exact: true }).click();
-  await frame.locator('#guess').fill('Pictomancien');
-  await frame.locator('#guess-submit').click();
-  assert.match(await frame.locator('#msg').innerText(), /Trouvé : Pictomancien/);
-  assert.ok(await frame.locator('#guess').isDisabled());
   assert.deepEqual(errors, []);
   const coldContext = await browser.newContext({ ...devices['Pixel 7'] });
   const coldPage = await coldContext.newPage();
@@ -298,15 +348,15 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     iframeGuessAccepted: true, iframeCrossSite: true, iframeCacheReload: true,
     iframeDataFetchesOnReload: 0, iframeManifestRechecked: true,
     modes: ['proximity', 'motus', 'ffxiv'], experimentalAssetsAbsent: true,
-    ffxivSeparateOriginIframe: true, ffxivGameAndExplorer: true, ffxivOriginalTemperatures: true,
-    ffxivLegacyAndSourcesOnDemand: true, ffxivSaveIndependent: true,
+    ffxivSeparateOriginIframe: true, ffxivClassicInterface: true, ffxivOriginalTemperatures: true,
+    ffxivHintsAndGuessRecall: true, ffxivRetiredFeaturesAbsent: true, ffxivSaveMigratedAndIndependent: true,
     motusRealDictionary: true, motusSeparateOriginIframe: true, independentModeSaves: true,
     motusDataRequestsFromClassicCache: 0, classicReturnWithoutDataRequests: true,
     motusColdDataRequests: 3, motusVectorRequests: 0, motusWarmReloadDataRequests: 0,
     motusGivenFirstLetter: true, motusColorAndOccurrenceFeedback: true, motusWon: true,
     horizontalOverflow: false, fullViewportIframe: true,
     themeColumnEscaped: true, compactHeaderAndRequestedRemovals: true,
-    limit: 'Test local du paquet et d’une iframe simulée ; le rendu du nouveau bloc sur le vrai thème Blogger reste à vérifier après remplacement.' };
+    limit: 'Le test du paquet utilise une iframe Blogger simulée et un navigateur mobile émulé.' };
   await writeFile(path.join(root, 'test-results/release.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
   await context.close();

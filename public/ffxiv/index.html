@@ -1,96 +1,88 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-game-mode="ffxiv">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101421">
-  <meta name="description" content="Retrouvez un nom mystère de Final Fantasy XIV grâce à la proximité et explorez les associations de son lexique français.">
-  <title>FFXIV · Lexicalis · La Foire Lunaire</title>
-  <link rel="stylesheet" href="style.css?v=ffxiv-06">
-  <script type="module" src="app.js?v=ffxiv-06"></script>
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="Retrouvez un nom de Final Fantasy XIV grâce aux indices de proximité dans Lexicalis.">
+  <title>Lexicalis · Final Fantasy XIV</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23e5bc78' d='M48 49A26 26 0 0119 7a27 27 0 1029 42'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/style.css?v=ffxiv-proximity-1">
+  <script type="module" src="../assets/app.js?v=ffxiv-proximity-1"></script>
 </head>
 <body>
-  <header>
-    <div class="eyebrow">Final Fantasy XIV · édition française · version 0.6</div>
-    <h1>Lexicalis</h1>
-    <p>Un univers, des milliers de pistes. Trouvez le mot qui les relie.</p>
-    <span class="small"><span id="entity-count">3 122</span> entités · 3 269 appellations historiques · Spoilers</span>
+<div class="lexicalis">
+  <header class="masthead">
+    <h1 class="game-title" id="title"><img class="game-logo" src="../assets/lexicalis-logo-8e25aff2.png" alt="Lexicalis" width="2170" height="725" decoding="async"></h1>
+    <button class="text-button" id="rules-button" type="button"><span aria-hidden="true">?</span> Comment jouer</button>
   </header>
+
   <nav class="game-modes" aria-label="Mode de jeu">
     <a href="../">Proximité</a>
     <a href="../motus.html">Motus</a>
     <a href="./" aria-current="page">FFXIV</a>
   </nav>
+
   <main>
-    <p id="loading" role="status">Chargement du lexique FFXIV…</p>
-    <button id="retry" class="secondary" type="button" hidden>Réessayer le chargement</button>
-    <div id="content" hidden>
-      <nav class="mode" aria-label="Activité FFXIV">
-        <button id="gameMode" type="button" aria-pressed="true" aria-controls="game">Jouer</button>
-        <button id="analysisMode" type="button" aria-pressed="false" aria-controls="analysis">Explorer le lexique</button>
-      </nav>
-      <section id="game" aria-labelledby="game-title">
-        <h2 id="game-title">Quel est le mot mystère ?</h2>
-        <p class="notice small">Seul le nom français de référence permet de gagner. Les autres appellations de la réponse atteignent 99,99 °C.</p>
-        <form id="guessForm" autocomplete="off">
-          <label for="guess">Votre proposition</label>
-          <div class="line">
-            <input id="guess" name="lexicalis-ffxiv-guess" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Un personnage, un lieu, un concept…" required>
-            <button id="guess-submit" type="submit">Tester</button>
-          </div>
-        </form>
-        <p id="msg" role="status"></p>
-        <div id="gameChoices" class="choices" aria-live="polite"></div>
-        <div class="line">
-          <button id="new" class="secondary" type="button">Nouveau mot</button>
-          <button id="reveal" class="secondary" type="button">Révéler la réponse</button>
-          <span id="attempts" class="counter">0 essai</span>
+    <div class="game-layout">
+      <section class="game-panel" aria-label="Votre partie">
+        <div class="panel-top"><div class="live-label"><span></span> PARTIE LIBRE</div>
+          <button type="button" id="give-up-button" class="text-button" disabled>Abandonner la partie</button>
+          <button type="button" id="new-button" class="text-button" hidden disabled><span aria-hidden="true">↻</span> Nouvelle partie</button>
         </div>
-        <div id="results"></div>
-      </section>
-      <section id="analysis" aria-labelledby="analysis-title" hidden>
-        <h2 id="analysis-title">Explorer les associations</h2>
-        <form id="analysisForm">
-          <label for="word">Nom ou appellation à explorer</label>
-          <div class="line">
-            <input id="word" list="words" value="Estinien" required>
-            <select id="limit" aria-label="Nombre de voisins">
-              <option value="20">20 voisins</option>
-              <option value="50">50 voisins</option>
-              <option value="100">100 voisins</option>
-            </select>
-            <button type="submit">Explorer</button>
-          </div>
+        <div class="game-tools">
+          <div class="counters"><p><strong id="attempts">0</strong> <span id="attempt-label">essai</span></p><span class="counter-divider"></span><p><strong id="hint-count">0</strong> <span id="hint-label">indice</span></p></div>
+          <button id="hint-button" class="secondary" type="button" disabled>Obtenir un indice <span aria-hidden="true">✦</span></button>
+        </div>
+
+        <div id="result" class="result" role="status" hidden></div>
+        <form id="guess-form" autocomplete="off">
+          <label for="word-input">À quel mot pensez-vous ?</label>
+          <div class="input-row"><div class="word-entry"><input id="word-input" name="lexicalis-guess" type="search" placeholder="Préparation du jeu…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="text" enterkeyhint="send" maxlength="100" aria-describedby="word-loading-status" disabled><div id="word-loading" class="word-loading" role="progressbar" aria-label="Préparation de l’espace des mots" aria-valuemin="0" aria-valuemax="100"><span></span></div></div><button id="guess-button" class="primary" type="submit" disabled>Proposer <svg class="arrow-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+          <p id="word-loading-status" class="loading-status">Lecture du dictionnaire…</p>
         </form>
-        <div id="analysisChoices" class="choices" aria-live="polite"></div>
-        <p id="quality" class="small" role="status"></p>
-        <details id="aliasesPanel" hidden>
-          <summary id="aliasesTitle"></summary>
-          <p id="aliasList" class="small aliases"></p>
-        </details>
-        <div id="neighbors"></div>
+        <span id="announcer" class="sr-only" role="status" aria-live="polite"></span>
+        <button id="retry-button" class="secondary" type="button" hidden>Réessayer le chargement</button>
+
+        <div id="last-guess" class="last-guess" role="status" aria-label="Dernière proposition" aria-atomic="true" hidden>
+          <table aria-label="Dernière proposition">
+            <caption class="sr-only">Dernière proposition</caption>
+            <colgroup><col class="col-attempt"><col class="col-word"><col class="col-temperature"><col class="col-progression"></colgroup>
+            <tbody id="last-guess-row"></tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table id="guesses-table"><caption class="sr-only">Vos propositions et leurs proximités avec le mot mystère</caption><colgroup><col class="col-attempt"><col class="col-word"><col class="col-temperature"><col class="col-progression"></colgroup><thead><tr><th scope="col">N°</th><th scope="col">Mot</th><th scope="col" class="numeric" aria-label="Température"><span class="column-label-full">Température</span><span class="column-label-compact" aria-hidden="true">Temp.</span></th><th scope="col" aria-label="Progression"><span class="column-label-full">Progression</span><span class="column-label-compact" aria-hidden="true">Progr.</span></th></tr></thead><tbody id="guesses"></tbody></table>
+        </div>
       </section>
-      <section id="compare" aria-labelledby="compare-title">
-        <h2 id="compare-title">Comparer deux appellations</h2>
-        <form id="pairForm">
-          <div class="line">
-            <input id="pairA" list="words" aria-label="Première appellation" value="Estinien" required>
-            <input id="pairB" list="words" aria-label="Seconde appellation" value="Nidhogg" required>
-            <button type="submit">Comparer</button>
-          </div>
-        </form>
-        <div id="pairChoices" class="choices" aria-live="polite"></div>
-        <div id="pairScore" class="score" role="status"></div>
-        <p id="pairBaseline" class="small" role="status" hidden></p>
-        <div id="proof" class="small" hidden></div>
-      </section>
-      <datalist id="words"></datalist>
     </div>
+    <section id="neighbors-section" class="neighbors" hidden aria-labelledby="neighbors-title"><h2 id="neighbors-title">Dans l’orbite du mot mystère</h2><p>Les 1 000 entrées les plus proches du mot mystère.</p><details><summary>Voir les mots voisins</summary><ol id="neighbors"></ol></details></section>
   </main>
+
   <footer>
-    <p>Les voisins représentent des entités distinctes. Les homonymes demandent un choix de sens. La casse, les accents et les apostrophes sont harmonisés.</p>
-    <p>Sources du lexique. Archives de Gubal, Console Games Wiki, Gamer Escape, XIVAPI, exports xivapi/ffxiv-datamining et guides officiels. <a href="SOURCES_ET_DROITS.md" target="_blank" rel="noopener">Sources et droits</a></p>
-    <p>FINAL FANTASY XIV © SQUARE ENIX. Projet non officiel.</p>
+    <div class="footer-brand">✦ Lexicalis <span>— La Foire Lunaire</span></div>
+    <p>FINAL FANTASY XIV © SQUARE ENIX. Projet non officiel. <a href="SOURCES_ET_DROITS.md" target="_blank" rel="noopener">Sources et droits du lexique FFXIV</a>.</p>
   </footer>
+</div>
+
+<dialog id="rules-dialog" aria-labelledby="rules-title"><div class="dialog-inner">
+  <h2 id="rules-title">Comment jouer à Lexicalis FFXIV</h2>
+  <p>Retrouvez un nom de Final Fantasy XIV. Plus votre proposition est proche du mot mystère, plus sa température monte.</p>
+  <ol>
+    <li>Proposez un nom, un titre ou un sigle. Si une appellation a plusieurs sens, choisissez celui que vous voulez proposer.</li>
+    <li>Les 1 000 entrées les plus proches affichent une barre de progression. Une autre appellation du mot mystère vaut 99,99 °C. Saisissez son nom français de référence pour gagner.</li>
+    <li>Les indices dévoilent des mots voisins et sont comptés séparément. Vous pouvez rejouer autant de fois que vous le souhaitez.</li>
+  </ol>
+  <p class="muted">La casse, les accents et les variantes d’apostrophes sont harmonisés. Le lexique peut révéler des éléments de l’histoire du jeu.</p>
+  <form method="dialog"><button class="primary">À moi de jouer</button></form>
+</div></dialog>
+<dialog id="choice-dialog" aria-labelledby="choice-title" aria-describedby="choice-word"><div class="dialog-inner">
+  <h2 id="choice-title">Quel sens voulez-vous proposer ?</h2>
+  <p id="choice-word"></p>
+  <div id="choice-options" class="guess-choices"></div>
+  <form method="dialog"><button class="secondary">Annuler</button></form>
+</div></dialog>
+<dialog id="confirm-dialog"><div class="dialog-inner"><p class="eyebrow">UNE AUTRE EXPLORATION ?</p><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="dialog-actions"><button id="cancel-confirm" class="secondary" type="button">Continuer à chercher</button><button id="accept-confirm" class="primary" type="button">Confirmer</button></div></div></dialog>
 </body>
 </html>

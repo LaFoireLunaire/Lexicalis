@@ -1,22 +1,36 @@
-import { Game } from './engine.js?v=hint-progression-1';
-import { loadDataset } from './data.js?v=input-loading-1';
+import { Game } from './engine.js?v=ffxiv-proximity-1';
+import { loadDataset } from './data.js?v=ffxiv-proximity-1';
 
 let game;
+const progress = (text, details) => self.postMessage({ progress: text, progressDetails: details });
+
+async function initialize({ mode, manifestUrl, snapshot }) {
+  if (mode === 'ffxiv') {
+    const [{ FfxivGame }, { loadFFXIV }] = await Promise.all([
+      import('../ffxiv/game.js?v=ffxiv-proximity-1'), import('../ffxiv/data.js?v=ffxiv-proximity-1'),
+    ]);
+    const dataset = await loadFFXIV(progress);
+    progress('Préparation de votre partie…');
+    game = new FfxivGame(dataset);
+    return game.start(snapshot);
+  }
+  const dataset = await loadDataset(manifestUrl, progress, snapshot?.dataId);
+  progress('Préparation de votre partie…');
+  game = new Game(dataset);
+  return { ...game.start(snapshot), credits: dataset.credits };
+}
+
 self.onmessage = async ({ data: message }) => {
   const { id, action, payload } = message;
   try {
     let result;
     if (action === 'init') {
-      const dataset = await loadDataset(payload.manifestUrl, (text, details) =>
-        self.postMessage({ progress: text, progressDetails: details }), payload.snapshot?.dataId);
-      self.postMessage({ progress: 'Préparation de votre partie…' });
-      game = new Game(dataset);
-      result = { ...game.start(payload.snapshot), credits: dataset.credits };
+      result = await initialize(payload);
     } else {
       if (!game) throw new Error('Le dictionnaire est en cours de chargement.');
       switch (action) {
         case 'new': result = game.start(); break;
-        case 'guess': result = game.guess(payload.word); break;
+        case 'guess': result = game.guess(payload.word, payload.selectedId); break;
         case 'hint': result = game.hint(); break;
         case 'give-up': result = game.giveUp(); break;
         default: throw new Error('Action inconnue.');

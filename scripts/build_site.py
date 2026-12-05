@@ -138,19 +138,17 @@ def build(source, destination, site_url):
     ffxiv = source / 'ffxiv'
     if ffxiv.exists():
         ffxiv_manifest = json.loads(local_asset(ffxiv, 'data/manifest.json').read_text('utf-8'))
-        required = {'catalogue', 'temperatures', 'legacyTerms', 'legacyTemperatures', 'evidence'}
-        if ffxiv_manifest.get('schemaVersion') != 1 or not required.issubset(ffxiv_manifest.get('files', {})):
+        files = ffxiv_manifest.get('files')
+        if ffxiv_manifest.get('schemaVersion') != 1 or not isinstance(files, dict) or set(files) != {'catalogue', 'temperatures'}:
             raise ValueError('Le manifeste FFXIV est incomplet ou incompatible.')
-        for key, name in [('entityCount', 'temperatures'), ('legacyCount', 'legacyTemperatures')]:
-            count = ffxiv_manifest.get(key)
-            if (not isinstance(count, int) or count < 2
-                    or ffxiv_manifest['files'][name]['bytes'] != count * (count - 1)):
-                raise ValueError(f'Taille de matrice FFXIV incompatible : {name}.')
+        count = ffxiv_manifest.get('entityCount')
+        if not isinstance(count, int) or count < 2 or files['temperatures']['bytes'] != count * (count - 1):
+            raise ValueError('Taille de matrice FFXIV incompatible.')
         selected.update('ffxiv/' + name for name in (
-            'index.html', 'app.js', 'data.js', 'style.css', 'entites_runtime.js', 'SOURCES_ET_DROITS.md', 'data/manifest.json',
+            'index.html', 'game.js', 'data.js', 'entites_runtime.js', 'SOURCES_ET_DROITS.md', 'data/manifest.json',
         ))
         selected.update(path.relative_to(source).as_posix()
-                        for path in manifest_assets(ffxiv / 'data', ffxiv_manifest['files']))
+                        for path in manifest_assets(ffxiv / 'data', files))
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix='.lexicalis-build-', dir=destination.parent))
     try:

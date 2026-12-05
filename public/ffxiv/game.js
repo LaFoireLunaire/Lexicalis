@@ -1,0 +1,146 @@
+import { chooseHint, GameError, randomIndex } from '../assets/engine.js?v=ffxiv-proximity-1';
+import './entites_runtime.js?v=ffxiv-proximity-1';
+
+const { norm, createResolver, guess } = globalThis.LexicalisEntities;
+
+function makeEntry(result, kind) {
+  return { word: result.saisie, key: norm(result.saisie), entityId: result.entite_id, index: result.index,
+    temperature: result.temperature, targetAlias: result.statut === 'appellation_cible', kind };
+}
+
+export class FfxivGame {
+  constructor({ catalogue, temperature }, draw) {
+    const { entities, aliases, candidates, redirects } = catalogue;
+    this.entities = entities;
+    this.candidates = candidates;
+    this.candidateIds = new Set(candidates);
+    this.resolver = createResolver(entities, aliases, redirects);
+    this.entryLimit = aliases.reduce((total, alias) => total + alias.entites.length, 0);
+    this.temperature = temperature;
+    this.draw = draw;
+  }
+
+  restore(snapshot) {
+    if (!snapshot || ![1, 2].includes(snapshot.schemaVersion) || typeof snapshot.target !== 'string') return null;
+    try {
+      const target = this.resolver.entityId(snapshot.target);
+      const legacy = snapshot.schemaVersion === 1;
+      const stored = legacy ? snapshot.attempts : snapshot.entries;
+      const outcome = legacy && snapshot.outcome === 'revealed' ? 'given-up' : snapshot.outcome;
+      if (!this.candidateIds.has(target) || !Array.isArray(stored) || stored.length > this.entryLimit ||
+          !['playing', 'won', 'given-up'].includes(outcome)) return null;
+
+      const seen = new Set();
+      const entries = [];
+      let won = false;
+      for (const entry of stored) {
+        if (typeof entry?.text !== 'string' || typeof entry.entityId !== 'string' || won) return null;
+        const kind = legacy ? 'guess' : entry.kind;
+        if (kind !== 'guess' && kind !== 'hint') return null;
+        const result = guess(this.resolver, entry.text, target, this.temperature, entry.entityId);
+        if (!result.entite_id || (kind === 'hint' && (result.entite_id === target ||
+          entry.text !== result.libelle_fr))) return null;
+        const row = makeEntry(result, kind);
+        const key = legacy ? row.key : `${row.index}:${row.key}`;
+        if (seen.has(key)) return null;
+        seen.add(key);
+        entries.push(row);
+        won = result.gagne;
+      }
+      if (won !== (outcome === 'won')) return null;
+      const sequence = snapshot.lastSequence;
+      const lastSequence = !legacy && Number.isInteger(sequence) && sequence >= 0 && sequence < entries.length
+        ? sequence : entries.length - 1;
+      return { target, outcome, entries, lastSequence: entries.length ? lastSequence : null };
+    } catch { return null; }
+  }
+
+  start(snapshot = null) {
+    const restored = this.restore(snapshot);
+    this.target = restored?.target ?? this.candidates[randomIndex(this.candidates.length, this.draw)];
+    this.targetIndex = this.resolver.byId.get(this.target).index;
+    this.entries = restored?.entries ?? [];
+    this.lastSequence = restored?.lastSequence ?? null;
+    this.outcome = restored?.outcome ?? 'playing';
+    this.scores = this.entities.map((_, index) => this.temperature(index, this.targetIndex));
+    this.nearest = this.entities.map((_, index) => index).sort((a, b) => this.scores[b] - this.scores[a] ||
+      Number(b === this.targetIndex) - Number(a === this.targetIndex) || a - b).slice(0, 1000);
+    this.ranks = new Uint16Array(this.entities.length);
+    this.nearest.forEach((index, position) => { this.ranks[index] = 1000 - position; });
+    return this.result();
+  }
+
+  assertPlaying() {
+    if (this.outcome !== 'playing') throw new GameError('Cette partie est terminée. Commencez une nouvelle partie.');
+  }
+
+  record(entry) {
+    this.entries.push(entry);
+    this.lastSequence = this.entries.length - 1;
+  }
+
+  guess(value, selectedId) {
+    this.assertPlaying();
+    const word = value.trim();
+    if (!word) throw new GameError('Écrivez un mot pour commencer.');
+    const result = guess(this.resolver, word, this.target, this.temperature, selectedId);
+    if (result.statut === 'absent') throw new GameError('Cette appellation est absente du dictionnaire FFXIV.');
+    if (result.statut === 'ambigu') return { choices: result.candidats };
+
+    const entry = makeEntry(result, 'guess');
+    const previous = this.entries.findIndex(row => row.index === entry.index && row.key === entry.key);
+    if (previous !== -1) this.lastSequence = previous;
+    else {
+      this.record(entry);
+      if (result.gagne) this.outcome = 'won';
+    }
+    return this.result();
+  }
+
+  hint() {
+    this.assertPlaying();
+    const seen = new Set(this.entries.map(entry => entry.index));
+    const best = this.entries.reduce((rank, entry) => Math.max(rank, this.progression(entry)), 0);
+    const index = chooseHint(this.nearest, this.ranks, this.targetIndex, seen, best);
+    const entity = this.entities[index];
+    const result = guess(this.resolver, entity.libelle_fr, this.target, this.temperature, entity.id);
+    this.record(makeEntry(result, 'hint'));
+    return this.result();
+  }
+
+  giveUp() {
+    this.assertPlaying();
+    this.outcome = 'given-up';
+    return this.result();
+  }
+
+  progression(entry) {
+    return entry.targetAlias ? 999 : this.ranks[entry.index];
+  }
+
+  result() {
+    let attempts = 0;
+    const entries = this.entries.map((entry, sequence) => ({
+      word: entry.word, index: entry.index, temperature: entry.temperature, targetAlias: entry.targetAlias,
+      progression: this.progression(entry), kind: entry.kind, sequence,
+      attempt: entry.kind === 'guess' ? ++attempts : null,
+    }));
+    const grouped = new Map();
+    for (const row of entries) {
+      const previous = grouped.get(row.index);
+      if (!previous || row.temperature >= previous.temperature) grouped.set(row.index, row);
+    }
+    const last = entries[this.lastSequence];
+    if (last && last.temperature === grouped.get(last.index).temperature) grouped.set(last.index, last);
+    const finished = this.outcome !== 'playing';
+    return {
+      state: { outcome: this.outcome, entries, tableEntries: [...grouped.values()], lastSequence: this.lastSequence,
+        attempts, hints: entries.length - attempts,
+        answer: finished ? this.entities[this.targetIndex].libelle_fr : null,
+        neighbors: finished ? this.nearest.map(index => ({ word: this.entities[index].libelle_fr,
+          temperature: this.scores[index] / 100, progression: this.ranks[index] })) : [] },
+      snapshot: { schemaVersion: 2, target: this.target, outcome: this.outcome, lastSequence: this.lastSequence,
+        entries: this.entries.map(({ word, entityId, kind }) => ({ text: word, entityId, kind })) },
+    };
+  }
+}

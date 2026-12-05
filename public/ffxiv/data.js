@@ -1,16 +1,9 @@
-const manifestUrl = new URL('./data/manifest.json', import.meta.url);
-const decoder = new TextDecoder('utf-8', { fatal: true });
+import { assetProgress, assetRecord, fetchAsset, fetchOK, verifyAssets } from '../assets/data.js?v=ffxiv-proximity-1';
 
-function loadOnce(load) {
-  let pending;
-  return () => (pending ??= load().catch(error => {
-    pending = undefined;
-    throw error;
-  }));
-}
+const manifestUrl = new URL('./data/manifest.json', import.meta.url);
 
 function temperatureReader(buffer, size) {
-  if (buffer.byteLength !== size * (size - 1)) throw new Error('Taille de matrice incompatible.');
+  if (buffer.byteLength !== size * (size - 1)) throw new Error('Taille de matrice FFXIV incompatible.');
   const matrix = new DataView(buffer);
   return (a, b) => {
     if (a === b) return 10000;
@@ -21,45 +14,48 @@ function temperatureReader(buffer, size) {
   };
 }
 
-export async function loadFFXIV() {
-  const response = await fetch(manifestUrl, { cache: 'no-cache' });
-  if (!response.ok) throw new Error('Manifeste FFXIV indisponible.');
-  const manifest = await response.json();
-  if (manifest.schemaVersion !== 1 || !Number.isSafeInteger(manifest.entityCount) || manifest.entityCount < 1 ||
-      !Number.isSafeInteger(manifest.legacyCount) || manifest.legacyCount < 1) {
-    throw new Error('Manifeste FFXIV incompatible.');
-  }
-
-  async function file(key, cache = 'force-cache') {
-    const record = manifest.files?.[key];
-    if (!record || !/^[a-z0-9-]+\.(?:json|u16)$/.test(record.url) || !/^[a-f0-9]{64}$/.test(record.sha256) ||
-        !Number.isSafeInteger(record.bytes) || record.bytes < 1) throw new Error('Ressource FFXIV invalide.');
-    const asset = await fetch(new URL(record.url, manifestUrl), { cache });
-    if (!asset.ok) throw new Error('Ressource FFXIV indisponible.');
-    const bytes = await asset.arrayBuffer();
-    if (bytes.byteLength === record.bytes) {
-      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-      const hash = Array.from(digest, value => value.toString(16).padStart(2, '0')).join('');
-      if (hash === record.sha256) return bytes;
+export async function loadFFXIV(progress) {
+  if (!globalThis.crypto?.subtle) throw new Error('Une connexion HTTPS est nécessaire pour charger le jeu.');
+  const controller = new AbortController();
+  const { signal } = controller;
+  const timer = setTimeout(() => controller.abort(), 90000);
+  try {
+    const manifest = await (await fetchOK(manifestUrl, { signal, cache: 'no-cache' })).json();
+    if (manifest.schemaVersion !== 1 || !Number.isSafeInteger(manifest.entityCount) || manifest.entityCount < 2) {
+      throw new Error('Manifeste FFXIV incompatible.');
     }
-    if (cache === 'force-cache') return file(key, 'reload');
-    throw new Error('Ressource FFXIV incomplète ou endommagée.');
-  }
+    const records = ['catalogue', 'temperatures'].map(name => assetRecord(manifest.files?.[name]));
+    if (records.some(record => !/^[a-z0-9-]+\.(?:json|u16)$/.test(record.url)) ||
+      records[1].bytes !== manifest.entityCount * (manifest.entityCount - 1)) {
+      throw new Error('Ressource FFXIV incompatible.');
+    }
 
-  const json = async key => JSON.parse(decoder.decode(await file(key)));
-  const [catalogue, matrix] = await Promise.all([json('catalogue'), file('temperatures')]);
-  if (catalogue.entities.length !== manifest.entityCount || !catalogue.candidates.length) {
-    throw new Error('Catalogue FFXIV incompatible.');
-  }
+    async function download(cache) {
+      const update = assetProgress(progress, 'Chargement de l’espace des mots…', 'download', records);
+      const reads = await Promise.allSettled(records.map((record, index) =>
+        fetchAsset(new URL(record.url, manifestUrl), record, signal, bytes => update(index, bytes), cache)));
+      const failure = reads.find(read => read.status === 'rejected');
+      if (failure) throw failure.reason;
+      const buffers = reads.map(read => read.value);
+      await verifyAssets(buffers, records, progress);
+      return buffers;
+    }
 
-  return {
-    catalogue,
-    temperature: temperatureReader(matrix, manifest.entityCount),
-    loadLegacy: loadOnce(async () => {
-      const [terms, matrix] = await Promise.all([json('legacyTerms'), file('legacyTemperatures')]);
-      if (terms.length !== manifest.legacyCount) throw new Error('Catalogue FFXIV 0.5 incompatible.');
-      return { terms, temperature: temperatureReader(matrix, manifest.legacyCount) };
-    }),
-    loadEvidence: loadOnce(() => json('evidence')),
-  };
+    let buffers;
+    try { buffers = await download('force-cache'); }
+    catch (error) {
+      if (signal.aborted) throw error;
+      buffers = await download('reload');
+    }
+    progress('Vérification du lexique FFXIV…');
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    const catalogue = JSON.parse(decoder.decode(buffers[0]));
+    if (catalogue.entities.length !== manifest.entityCount || !catalogue.candidates.length) {
+      throw new Error('Catalogue FFXIV incompatible.');
+    }
+    return { catalogue, temperature: temperatureReader(buffers[1], manifest.entityCount) };
+  } finally {
+    controller.abort();
+    clearTimeout(timer);
+  }
 }
