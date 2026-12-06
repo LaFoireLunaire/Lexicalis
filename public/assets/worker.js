@@ -7,7 +7,7 @@ const progress = (text, details) => self.postMessage({ progress: text, progressD
 async function initialize({ mode, manifestUrl, snapshot, expansion }) {
   if (mode === 'ffxiv') {
     const [{ FfxivGame }, { loadFFXIV }] = await Promise.all([
-      import('../ffxiv/game.js?v=ffxiv-articles-1'), import('../ffxiv/data.js?v=ffxiv-proximity-1'),
+      import('../ffxiv/game.js?v=ffxiv-spelling-1'), import('../ffxiv/data.js?v=ffxiv-proximity-1'),
     ]);
     const dataset = await loadFFXIV(progress);
     progress('Préparation de votre partie…');
@@ -41,6 +41,7 @@ self.onmessage = async ({ data: message }) => {
     self.postMessage({ id, error: error.name === 'AbortError'
       ? 'Le chargement a pris trop de temps. Vérifiez votre connexion et réessayez.' :
       ['SyntaxError', 'TypeError', 'RangeError'].includes(error.name)
-        ? 'Les données du dictionnaire sont invalides. Réessayez le chargement.' : error.message });
+        ? 'Les données du dictionnaire sont invalides. Réessayez le chargement.' : error.message,
+      suggestion: error.suggestion });
   }
 };

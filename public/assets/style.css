@@ -242,6 +242,23 @@ button {
   color:var(--muted);
   margin-top:8px;
 }
+.spelling-suggestion {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  margin-top:8px;
+  color:var(--muted);
+  font-size:14px;
+}
+.spelling-suggestion .secondary {
+  min-height:44px;
+  max-width:100%;
+  padding:6px 12px;
+  color:var(--gold);
+  text-align:left;
+  overflow-wrap:anywhere;
+}
 @media(prefers-reduced-motion:reduce) {
   .word-loading:not([aria-valuenow]) span {
     animation:none;

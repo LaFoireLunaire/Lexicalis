@@ -151,6 +151,24 @@ test('FFXIV restores a game whose target and earlier proposal were later merged 
   assert.deepEqual(earlierWin.state.entries.map(row => row.temperature), [99.99, 100]);
 });
 
+test('FFXIV suggests accepted spellings for close typos without playing the correction', () => {
+  const game = makeGameWithArticles(1);
+  const starting = game.start();
+  assert.throws(() => game.guess('Le Dedal anitque'), { suggestion: 'Le Dédale antique' });
+  assert.throws(() => game.guess('labyrint of the anciens'), { suggestion: 'labyrinth of the ancients' });
+  assert.deepEqual(game.result(), starting);
+  const won = game.guess('Le Dédale antique');
+  assert.equal(won.state.outcome, 'won');
+  assert.equal(won.state.attempts, 1);
+});
+
+test('FFXIV declines corrections when several spellings are equally close', () => {
+  const game = makeGame();
+  const { snapshot } = game.start();
+  assert.throws(() => game.guess('Terme 9x'), { suggestion: null });
+  assert.deepEqual(game.result().snapshot, snapshot);
+});
+
 function makeGameWithFilters(draw = 0) {
   const entities = [
     { id: 'pct', libelle_fr: 'Pictomancien', type: 'profession' },
@@ -235,4 +253,21 @@ test('FFXIV saves the active expansion independently of the choice for the next 
   const legacy = game.guess('Vocabulaire');
   assert.deepEqual(game.start(legacy.snapshot, 'stormblood').snapshot, legacy.snapshot);
   assert.equal(game.guess('Pictomancien').state.outcome, 'won');
+});
+
+test('FFXIV spelling suggestions use the active expansion even for a restored out-of-scope target', () => {
+  const game = makeGameWithFilters();
+  const { snapshot } = game.start(null, 'arr');
+  assert.throws(() => game.guess('Satsasha'), { suggestion: 'Sastasha' });
+  assert.throws(() => game.guess('Pictomancine'), { suggestion: null });
+  assert.throws(() => game.guess('Portial'), { suggestion: 'portail' });
+  assert.equal(game.guess('portail').snapshot.entries[0].entityId, 'sastasha');
+
+  const restored = game.start({ ...snapshot, target: 'pct' }, 'arr');
+  assert.equal(restored.snapshot.target, 'pct');
+  assert.throws(() => game.guess('Pictomancine'), { suggestion: null });
+  assert.equal(game.guess('Pictomancien').state.outcome, 'won');
+
+  game.start(null, 'dawntrail');
+  assert.throws(() => game.guess('Pictomancine'), { suggestion: 'Pictomancien' });
 });

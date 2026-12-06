@@ -7,8 +7,8 @@
   <meta name="description" content="Retrouvez un nom de Final Fantasy XIV grâce aux indices de proximité dans Lexicalis.">
   <title>Lexicalis · Final Fantasy XIV</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23e5bc78' d='M48 49A26 26 0 0119 7a27 27 0 1029 42'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=ffxiv-filtres-3">
-  <script type="module" src="../assets/app.js?v=ffxiv-articles-1"></script>
+  <link rel="stylesheet" href="../assets/style.css?v=ffxiv-spelling-1">
+  <script type="module" src="../assets/app.js?v=ffxiv-spelling-1"></script>
 </head>
 <body>
 <div class="lexicalis">
@@ -45,6 +45,7 @@
           <label for="word-input">À quel mot pensez-vous ?</label>
           <div class="input-row"><div class="word-entry"><input id="word-input" name="lexicalis-guess" type="search" placeholder="Préparation du jeu…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="text" enterkeyhint="send" maxlength="100" aria-describedby="word-loading-status" disabled><div id="word-loading" class="word-loading" role="progressbar" aria-label="Préparation de l’espace des mots" aria-valuemin="0" aria-valuemax="100"><span></span></div></div><button id="guess-button" class="primary" type="submit" disabled>Proposer <svg class="arrow-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
           <p id="word-loading-status" class="loading-status">Lecture du dictionnaire…</p>
+          <p id="spelling-suggestion" class="spelling-suggestion" hidden>Orthographe suggérée <button id="spelling-word" class="secondary" type="button"></button></p>
         </form>
         <span id="announcer" class="sr-only" role="status" aria-live="polite"></span>
         <button id="retry-button" class="secondary" type="button" hidden>Réessayer le chargement</button>
@@ -75,7 +76,7 @@
   <h2 id="rules-title">Comment jouer à Lexicalis FFXIV</h2>
   <p>Retrouvez un nom de Final Fantasy XIV. Plus votre proposition est proche du mot mystère, plus sa température monte.</p>
   <ol>
-    <li>Proposez un nom ou un titre. Saisissez le nom complet des jobs et des classes. Si une appellation a plusieurs sens, choisissez celui que vous voulez proposer.</li>
+    <li>Proposez un nom ou un titre. En cas de faute de frappe, vous pouvez sélectionner l’orthographe suggérée puis valider votre proposition. Si une appellation a plusieurs sens, choisissez celui que vous voulez proposer. Saisissez le nom complet des jobs et des classes.</li>
     <li>Le mot mystère, les propositions et les indices couvrent l’extension choisie et les précédentes. « Tout le jeu » ouvre le lexique complet. Le choix s’applique immédiatement à une partie vide, ou à la prochaine partie si vous avez déjà joué.</li>
     <li>Jusqu’à 1 000 entrées parmi les plus proches affichent une barre de progression. Le nom français de référence et ses variantes d’article reconnues permettent de gagner. Les autres appellations du mot mystère valent 99,99 °C.</li>
     <li>Les indices dévoilent des mots voisins et sont comptés séparément. Vous pouvez rejouer autant de fois que vous le souhaitez.</li>

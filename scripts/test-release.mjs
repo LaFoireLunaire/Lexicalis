@@ -290,12 +290,27 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     await ffxivInput.fill(word);
     await frame.locator('#guess-button').click();
   };
+  const spelling = frame.locator('#spelling-suggestion');
+  const beforeSpelling = await readFFXIV();
+  await submitFFXIV('Yshtola');
+  await spelling.getByRole('button', { name: "Y'shtola", exact: true }).waitFor();
+  assert.equal(await readFFXIV(), beforeSpelling);
+  assert.equal(await ffxivLatest.innerText(), 'Krile');
+  assert.equal(await ffxivInput.getAttribute('aria-describedby'), 'spelling-suggestion');
+  await ffxivInput.fill('ARC');
+  await spelling.waitFor({ state: 'hidden' });
+  assert.equal(await ffxivInput.getAttribute('aria-describedby'), null);
   await submitFFXIV('ARC');
   await ffxivLatest.filter({ hasText: 'ARC' }).waitFor();
   const choices = frame.getByRole('dialog', { name: 'Quel sens voulez-vous proposer ?' });
   assert.ok(await choices.isHidden());
   assert.equal(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId, arc);
-  await submitFFXIV('Doma Castle');
+  await submitFFXIV('Doma Caslte');
+  await spelling.getByRole('button', { name: 'doma castle', exact: true }).click();
+  assert.equal(await ffxivInput.inputValue(), 'doma castle');
+  assert.ok(await choices.isHidden());
+  assert.equal(await frame.locator('#attempts').innerText(), '2');
+  await ffxivInput.press('Enter');
   await choices.waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '2');
   await choices.getByRole('button', { name: 'Annuler' }).click();
@@ -382,13 +397,21 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     assert.match(await ffxivInput.evaluate(input => input.validationMessage), /hors du vocabulaire/);
     assert.deepEqual(JSON.parse(await readFFXIV()).game, stormbloodGame);
   }
+  await submitFFXIV('Corvoss');
+  await frame.locator('#word-input[aria-invalid="true"]').waitFor();
+  assert.ok(await spelling.isHidden());
+  assert.deepEqual(JSON.parse(await readFFXIV()).game, stormbloodGame);
   await expansion.selectOption('endwalker');
   await ffxivFrame.waitForFunction(candidates => {
     const saved = JSON.parse(localStorage.getItem('lexicalis.save.ffxiv.v2'));
     return saved.game.expansionLimit === 'endwalker' && candidates.includes(saved.game.target) &&
       !document.querySelector('#guess-button').disabled;
   }, endwalker);
-  await submitFFXIV('Corvos');
+  await submitFFXIV('Corvoss');
+  await spelling.getByRole('button', { name: 'Corvos', exact: true }).click();
+  assert.equal(await ffxivInput.inputValue(), 'Corvos');
+  assert.equal(await frame.locator('#attempts').innerText(), '0');
+  await ffxivInput.press('Enter');
   await ffxivLatest.filter({ hasText: /^Corvos$/ }).waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '1');
   await submitFFXIV('Arc');

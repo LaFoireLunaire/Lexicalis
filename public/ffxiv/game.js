@@ -1,5 +1,5 @@
 import { chooseHint, GameError, randomIndex } from '../assets/engine.js?v=ffxiv-proximity-1';
-import './entites_runtime.js?v=ffxiv-articles-1';
+import './entites_runtime.js?v=ffxiv-spelling-1';
 
 const { norm, createResolver, guess } = globalThis.LexicalisEntities;
 
@@ -125,7 +125,12 @@ export class FfxivGame {
     const word = value.trim();
     if (!word) throw new GameError('Écrivez un mot pour commencer.');
     const result = guess(this.resolver, word, this.target, this.temperature, selectedId, false, this.allowed);
-    if (result.statut === 'absent') throw new GameError('Cette appellation est absente du dictionnaire FFXIV.');
+    if (result.statut === 'absent') {
+      // The spelling check uses the expansion vocabulary, even when a restored target is kept playable.
+      const error = new GameError('Cette appellation est absente du dictionnaire FFXIV.');
+      error.suggestion = this.resolver.suggest(word, this.scope(this.expansionLimit).allowed);
+      throw error;
+    }
     if (result.statut === 'hors_extension') throw new GameError('Cette appellation est hors du vocabulaire de cette partie.');
     if (result.statut === 'ambigu') return { choices: result.candidats };
 

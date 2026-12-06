@@ -4,6 +4,8 @@ const $ = id => document.getElementById(id);
 const mode = document.documentElement.dataset.gameMode;
 const expansionPicker = $('ffxiv-expansion');
 const expansionNote = $('ffxiv-expansion-note');
+const spellingSuggestion = $('spelling-suggestion');
+const spellingWord = $('spelling-word');
 const storageKey = mode === 'ffxiv' ? 'lexicalis.save.ffxiv.v2' : 'lexicalis.save.v1';
 // Retired modes may still be selected in an older cached page. Keep only the
 // original game and remove their small, optional browser state.
@@ -39,8 +41,14 @@ function announce(text = '') {
 }
 
 function clearInputError() {
-  $('word-input').setCustomValidity('');
-  $('word-input').removeAttribute('aria-invalid');
+  const input = $('word-input');
+  input.setCustomValidity('');
+  input.removeAttribute('aria-invalid');
+  if (spellingSuggestion && !spellingSuggestion.hidden) {
+    spellingSuggestion.hidden = true;
+    input.removeAttribute('aria-describedby');
+    announce();
+  }
 }
 
 function showInputError(message) {
@@ -49,6 +57,15 @@ function showInputError(message) {
   input.setAttribute('aria-invalid', 'true');
   announce(message);
   input.reportValidity();
+}
+
+function showSpellingSuggestion(word) {
+  const input = $('word-input');
+  spellingWord.textContent = word;
+  spellingSuggestion.hidden = false;
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', spellingSuggestion.id);
+  announce(`Vouliez-vous écrire « ${word} » ?`);
 }
 
 function showLoading(message, details) {
@@ -281,8 +298,11 @@ async function action(name, payload, focusTarget = $('word-input')) {
     showSaveWarning();
     if (name === 'new' || (name === 'guess' && $('word-input').value === payload.word)) $('word-input').value = '';
   } catch (error) {
-    if (ready && current?.outcome === 'playing') showInputError(error.message);
-    else announce(error.message);
+    if (name === 'guess' && mode === 'ffxiv' && $('word-input').value !== payload.word) return;
+    if (ready && current?.outcome === 'playing') {
+      if (error.suggestion && spellingSuggestion) showSpellingSuggestion(error.suggestion);
+      else showInputError(error.message);
+    } else announce(error.message);
   } finally {
     busy = false;
     controls();
@@ -318,7 +338,7 @@ async function initialize() {
   $('word-input').placeholder = 'Préparation du jeu…';
   showLoading('Lecture du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=ffxiv-articles-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=ffxiv-spelling-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) {
       if (busy && !ready) showLoading(data.progress, data.progressDetails);
@@ -327,7 +347,7 @@ async function initialize() {
     const request = pending.get(data.id);
     if (!request) return;
     pending.delete(data.id);
-    if (data.error) request.reject(new Error(data.error));
+    if (data.error) request.reject(Object.assign(new Error(data.error), { suggestion: data.suggestion }));
     else request.resolve(data.result);
   };
   worker.onerror = () => {
@@ -383,6 +403,12 @@ $('guess-form').addEventListener('submit', event => {
   void action('guess', { word: $('word-input').value });
 });
 $('word-input').addEventListener('input', clearInputError);
+spellingWord?.addEventListener('click', () => {
+  const input = $('word-input');
+  input.value = spellingWord.textContent;
+  clearInputError();
+  input.focus({ preventScroll: true });
+});
 setupMobileInput($('word-input'));
 $('hint-button').addEventListener('click', () => void action('hint'));
 $('give-up-button').addEventListener('click', () => confirmAction('give-up'));

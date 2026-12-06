@@ -1,6 +1,29 @@
 /* Résolution commune à l'interface et aux tests Node. Aucune température aléatoire. */
 (function(root){
   const norm=s=>String(s).toLowerCase().replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[’‘]/g,"'").replace(/[‑–—]/g,'-').normalize('NFKD').replace(/\p{M}/gu,'').trim().replace(/\s+/g,' ');
+
+  function spellingDistance(word, candidate) {
+    let beforePrevious = new Uint16Array(candidate.length + 1);
+    let previous = Uint16Array.from({ length: candidate.length + 1 }, (_, column) => column);
+    let current = new Uint16Array(candidate.length + 1);
+
+    for (let row = 1; row <= word.length; row++) {
+      current[0] = row;
+      for (let column = 1; column <= candidate.length; column++) {
+        const substitution = Number(word[row - 1] !== candidate[column - 1]);
+        current[column] = Math.min(previous[column] + 1, current[column - 1] + 1, previous[column - 1] + substitution);
+        if (row > 1 && column > 1 && word[row - 1] === candidate[column - 2] && word[row - 2] === candidate[column - 1]) {
+          current[column] = Math.min(current[column], beforePrevious[column - 2] + 1);
+        }
+      }
+      const reusable = beforePrevious;
+      beforePrevious = previous;
+      previous = current;
+      current = reusable;
+    }
+    return previous[candidate.length];
+  }
+
   function createResolver(entities,appellations,redirects={},archivedAppellations=[]){
     const byId=new Map(entities.map((e,i)=>[e.id,{...e,index:i}]));
     const aliases=new Map(appellations.map(a=>[a.normalise,a]));
@@ -22,7 +45,41 @@
         est_reference_fr:entity.libelle_fr_confirme!==false&&(key===norm(entity.libelle_fr)||articleForm),
         variante_article:articleForm,appellation_id:record.id};
     }
-    return {resolve,byId,aliases,entityId};
+
+    function suggest(text, allowedIds) {
+      const key = norm(text);
+      const letters = key.match(/\p{L}/gu)?.length ?? 0;
+      if (letters < 4) return null;
+
+      let bestDistance = letters < 8 ? 1 : 2;
+      let closest = null;
+      let tied = false;
+      for (const record of aliases.values()) {
+        const spelling = record.normalise;
+        if (Math.abs(spelling.length - key.length) > bestDistance ||
+            (allowedIds && !record.entites.some(id => allowedIds.has(id)))) continue;
+        const distance = spellingDistance(key, spelling);
+        if (distance > bestDistance) continue;
+        if (distance === bestDistance && closest) {
+          tied = true;
+        } else {
+          bestDistance = distance;
+          closest = record;
+          tied = false;
+        }
+      }
+      if (!closest || tied) return null;
+
+      for (const id of closest.entites) {
+        if (allowedIds && !allowedIds.has(id)) continue;
+        const entity = byId.get(id);
+        const label = (entity.formes_reference_fr ?? [entity.libelle_fr]).find(form => norm(form) === closest.normalise);
+        if (label) return label;
+      }
+      return closest.normalise;
+    }
+
+    return {resolve,suggest,byId,aliases,entityId};
   }
   function guess(resolver,text,targetId,getTemperature,selectedId,restoring=false,allowedIds=null){
     targetId=resolver.entityId(targetId)??targetId;
