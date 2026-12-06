@@ -1,10 +1,18 @@
 # Lexique FFXIV
 
+## Version 0.16
+
+L’audit rattache 103 entrées supplémentaires, dont 47 entrées de personnages et 12 lieux. Nedrick Ironheart est accessible dès A Realm Reborn, Khloe Aliapoh dès Heavensward et Sicinius dès Shadowbringers. Côté lieux, le Chantier naval de Moraby et les Mers du Sud sont documentés dans A Realm Reborn, Corvos dans Endwalker et Lindblum dans Dawntrail. [Relevé des extensions et des preuves](references/ffxiv-extensions.csv)
+
+La datation utilise les dialogues de quêtes, les tables des personnages et des lieux, ainsi que l’historique des mises à jour. Pour un lieu exploré dans le jeu, le relevé retient l’extension où il devient accessible. Pour un lieu connu par le récit, il retient la première mention vérifiée. Le relevé précise aussi l’identité derrière les surnoms, par exemple Sir pour Stigma-1 et Greg pour Gilgamesh. [Références par entrée](../scripts/ffxiv_expansion_notes.py)
+
+Il reste 818 rattachements à confirmer, dont 15 lieux et 6 entrées de personnages. Ces entrées sont accessibles avec « Tout le jeu ». [Télécharger le relevé à jour](references/ffxiv-rattachements-a-confirmer.csv)
+
 ## Version 0.15
 
 « Kobold » est disponible dès A Realm Reborn. Le champ `Expansion` de la ligne des Kobolds fournit ce rattachement. [Table des sociétés](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/BeastTribe.csv#L5)
 
-Le relevé des rattachements à confirmer contient les 921 entrées qui restent à dater. Il donne le nom et le type de chacune, par ordre alphabétique. [Télécharger la liste complète](references/ffxiv-rattachements-a-confirmer.csv)
+Le relevé des rattachements à confirmer comptait 921 entrées à dater. [Relevé de la version 0.15](https://github.com/LaFoireLunaire/Lexicalis/blob/1f98efa49db3fe9718018196fbd9e462a5d1a817/docs/references/ffxiv-rattachements-a-confirmer.csv)
 
 ## Version 0.14
 

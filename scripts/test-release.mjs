@@ -233,6 +233,14 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.ok(catalogue.candidates.includes(palette));
   assert.ok(catalogue.expansions[0].entries.includes(amon));
   assert.ok(catalogue.expansions[0].entries.includes(kobold));
+  for (const [expansionId, name] of [
+    ['arr', 'Nedrick'], ['heavensward', 'Khloe'], ['stormblood', 'Gabranth'],
+    ['shadowbringers', 'Sicinius'], ['endwalker', 'Corvos'], ['dawntrail', 'Lindblum'],
+  ]) {
+    const id = catalogue.entities.find(entity => entity.libelle_fr === name).id;
+    assert.deepEqual(catalogue.expansions.filter(group => group.entries.includes(id)).map(group => group.id),
+      [expansionId], name);
+  }
   assert.ok(catalogue.expansions[0].candidates.includes(maze.id));
   assert.deepEqual(maze.formes_reference_fr, ['Dédale antique', 'Le Dédale antique']);
   assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'le dedale antique').entites, [maze.id]);
@@ -368,7 +376,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.equal(stormbloodGame.expansionLimit, 'stormblood');
   assert.ok(stormblood.includes(stormbloodGame.target));
   assert.ok(await pendingExpansion.isHidden());
-  for (const word of ['Pictomancien', 'Firmament']) {
+  for (const word of ['Pictomancien', 'Firmament', 'Corvos', 'Lindblum']) {
     await submitFFXIV(word);
     await frame.locator('#word-input[aria-invalid="true"]').waitFor();
     assert.match(await ffxivInput.evaluate(input => input.validationMessage), /hors du vocabulaire/);
@@ -380,6 +388,9 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     return saved.game.expansionLimit === 'endwalker' && candidates.includes(saved.game.target) &&
       !document.querySelector('#guess-button').disabled;
   }, endwalker);
+  await submitFFXIV('Corvos');
+  await ffxivLatest.filter({ hasText: /^Corvos$/ }).waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '1');
   await submitFFXIV('Arc');
   await ffxivLatest.filter({ hasText: 'Arc' }).waitFor();
   assert.equal(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId, arc);

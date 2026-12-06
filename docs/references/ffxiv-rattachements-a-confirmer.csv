@@ -21,10 +21,8 @@ Aiguière,action
 ALÉA d'envergure,gameplay
 Alêne de tanneur,objet
 Algue,objet
-Aliapoh,personnage
 Alliage,objet
 Alpha,annexe
-Altima,personnage
 Amandine,bestiaire
 Âme,lore
 Âme ténébreuse,action
@@ -36,20 +34,13 @@ Animus,lore
 Anneau,objet
 Anneaux de lancer,objet
 Antaboga,bestiaire
-Ao Ra Raen,peuple
-Ao Ra Xaela,peuple
 Appât,objet
 Appât universel,objet
 Appât vivant,objet
 Approvisionnement,gameplay
-Arachne,instance
 Arbuste,bestiaire
 Arcane,action
-Archon,personnage
-Archonte,peuple
 Argent,objet
-Arkassodara,bestiaire
-Arkveld,boss
 Armada,lore
 Arme,lore
 Arme à feu,objet
@@ -64,7 +55,6 @@ Artemis,objet
 Artisan expert,objet
 Artisanat expert,objet
 Ascien,peuple
-Ascilia,personnage
 Asservissement,lore
 Assignat,objet
 Assignat de collection,objet
@@ -81,7 +71,6 @@ Atelier,objet
 ATH,gameplay
 Attraction,gameplay
 Augmentation,objet
-Augurelt,personnage
 Aurum Regis,bestiaire
 Auto-arbalète,action
 Automate,bestiaire
@@ -91,11 +80,9 @@ Aventure en équipe,gameplay
 Aventure imaginaire,gameplay
 Aventurier,lore
 Bague,objet
-Bahamut lunaire,boss
 Bahamut solaire,action
 Bahut,gameplay
 Bahut personnel,gameplay
-Baldesion,personnage
 Ballade,action
 Balmung,annexe
 Bannière,lore
@@ -104,7 +91,6 @@ Barrière,gameplay
 Bassin des sources,lieu
 Batterie,action
 Béhémoth ancestral,bestiaire
-Belias,boss
 Béryl,objet
 Bestiaire,action
 Bête,action
@@ -122,12 +108,9 @@ Bracelet,objet
 Brèche de Dalamud,lieu
 Bronze,objet
 Brumelame,personnage
-Brutal,instance
-Brutus,personnage
 Brynhildr,annexe
 Buff,gameplay
 Buff de nourriture,objet
-Buki,personnage
 Burst,gameplay
 Cachemire,objet
 Cactuar,annexe
@@ -163,9 +146,6 @@ Chakrams,objet
 Chakras,action
 Champignon,objet
 Chant,action
-Chanteuse de la fin,boss
-Chanteuse des fins,boss
-Chantier naval,lieu
 Chanvre,objet
 Charybde,bestiaire
 Chasseur,action
@@ -175,7 +155,6 @@ Châtaignier,objet
 Chêne,objet
 Chien de guerre,bestiaire
 Chromite,objet
-Cindy,boss
 CL,gameplay
 Clé,lore
 Clear,gameplay
@@ -194,11 +173,9 @@ Concentration éthérée,lore
 Confluence,lore
 Contrat de chasse,gameplay
 Contrôle,objet
-Convoi maléfique,boss
 Cooldown,gameplay
 Cornue,objet
 Corruption,lore
-Corvos,lieu
 Coton,objet
 Coup explosif,action
 Courant,gameplay
@@ -227,7 +204,6 @@ Cyprès,objet
 Dague,objet
 Dagues,objet
 Danse,action
-Danse démente,instance
 Danse improvisée,action
 Danse standard,action
 Danse technique,action
@@ -235,7 +211,6 @@ Darksteel,objet
 Datacenter,gameplay
 Debuff,gameplay
 Déchaînement bestial,action
-Défi,instance
 Demi-Bahamut,action
 Demi-Phénix,action
 Démon,bestiaire
@@ -246,7 +221,6 @@ Dérobade,gameplay
 Dés,gameplay
 Dessin,action
 Désynthèse,objet
-Deudalaphon,personnage
 Diablotin,bestiaire
 Dinosaurien,bestiaire
 Dissipation,gameplay
@@ -281,10 +255,8 @@ Durium noble,objet
 Électrum,objet
 Élémentaire,bestiaire
 Elemental,annexe
-Elene'shpya,personnage
 Elfe,peuple
 Émissaire,peuple
-Emmerololth,personnage
 Emote,gameplay
 Emoticône,gameplay
 Empereur,peuple
@@ -324,16 +296,11 @@ Excelsior,lore
 Exodus,annexe
 Expert,objet
 Exploration,gameplay
-Extrême,instance
-Ezel,personnage
 Faerie,annexe
-Fafnir,instance
-Famfrit,boss
 Fan Fest,annexe
 Fan Festival,annexe
 Farfadet,bestiaire
 Farm,gameplay
-Fatal,instance
 Faucheur du néant,instance
 Faucille,objet
 Faucon,bestiaire
@@ -367,21 +334,16 @@ Fourrure,objet
 Fox,bestiaire
 Fragmentation,lore
 Fromage,objet
-Front,lieu
 Fulguration,lore
 Furet,bestiaire
 Fuseau,objet
 Fusil,objet
-Gabranth,personnage
-Galvus,personnage
 Gangue,action
 Gants,objet
 Garantie,gameplay
-Gardien,instance
 Gargouille,bestiaire
 Garlean,bestiaire
 Garlemaldais,peuple
-Garlond,personnage
 Garuda lunaire,boss
 Garuda-Égi,action
 Gathering,gameplay
@@ -400,14 +362,11 @@ Gnath,bestiaire
 Gobbie,bestiaire
 Gobelin,bestiaire
 Goblin,annexe
-Gogo,boss
 Golem de cristal,bestiaire
-Goliath,instance
 Goobbue géant,bestiaire
 Goule,bestiaire
 Gourami,bestiaire
 Grand purgateur,bestiaire
-Greg,personnage
 Grèves,objet
 Griffes,objet
 Gryphon,bestiaire
@@ -426,14 +385,12 @@ Hameçon,objet
 Hanu Hanu,bestiaire
 Hard,gameplay
 Harpe,objet
-Hashmal,boss
 Haubert,objet
 Haute qualité,objet
 Heal check,gameplay
 Healer,profession
 Hécatonchire,bestiaire
 Héritier,peuple
-Hext,personnage
 Hippopotame,bestiaire
 Hissatsu,action
 Homard,objet
@@ -442,7 +399,6 @@ Honneur,gameplay
 HoT,gameplay
 Hôtel des ventes,gameplay
 HQ,objet
-Hrodric,personnage
 Huile,objet
 Huître,objet
 HW,annexe
@@ -450,9 +406,7 @@ Hydromancie,lore
 Hyperion,annexe
 I'lyüd,personnage
 If,objet
-Ifrit lunaire,boss
 Ifrit-Égi,action
-Île des loups,lieu
 Impérial,peuple
 Incube,bestiaire
 Intuition du pêcheur,objet
@@ -464,7 +418,6 @@ Jet de dés,gameplay
 Job restreint,profession
 Karakul,bestiaire
 Kenki,action
-Khloe,personnage
 Kikimora,bestiaire
 Knockback,gameplay
 Koropokkur,bestiaire
@@ -487,17 +440,12 @@ Lapis,personnage
 Le Récital de la Chanteuse,instance
 Légat,peuple
 Légion,lore
-Lemures,personnage
-Leofard Mist,personnage
-Les Mers du Sud,lieu
 Les Sources oubliées,lieu
 Leurre,objet
-Leveilleur,personnage
 Lich,annexe
 Lien,gameplay
 Light,gameplay
 Lin,objet
-Lindblum,lieu
 Lingot,objet
 Livraison,objet
 Livre,objet
@@ -518,14 +466,11 @@ Magie instantanée,action
 Magie interdite,lore
 Magie noire,action
 Magie rouge,action
-Magus,boss
 Main tank,profession
 Malboro,annexe
 Malus,gameplay
 Mana,annexe
-Manderville,personnage
 Mangeur de péchés,bestiaire
-Manipulateur,instance
 Manticore,bestiaire
 Manuel d'aventurier,gameplay
 Marbol,bestiaire
@@ -539,7 +484,6 @@ Masamune,objet
 Masayoshi Soken,annexe
 Mascotte,gameplay
 Massette,objet
-Mateus,boss
 Maxiéther,objet
 Maxipotion,objet
 Mayer,personnage
@@ -560,7 +504,6 @@ Méphite,bestiaire
 Mer de Cendres,lieu
 Mer de Verre,lieu
 Mer éthérée,lore
-Meracydia,lieu
 Métal,objet
 Meule,objet
 Meule d'orfèvre,objet
@@ -569,9 +512,7 @@ Mica,bestiaire
 Mime,bestiaire
 Mimik,bestiaire
 Mimique,bestiaire
-Mindy,boss
 Minerai,objet
-Minfilia Warde,personnage
 Mirage d'ensemble,gameplay
 Misère,action
 Mithril,objet
@@ -579,7 +520,6 @@ Mitigation,gameplay
 Mitigations,gameplay
 Mog postier,bestiaire
 Mog Station,gameplay
-Moggle Mog,boss
 Monde,gameplay
 Mooch,objet
 Moogle,bestiaire
@@ -596,17 +536,12 @@ Mythril,objet
 Nacre,objet
 Naga,bestiaire
 Nain,bestiaire
-Naldiq,personnage
 Nankas,bestiaire
 Naoki Yoshida,annexe
-Néant,lieu
 Nebula supérieure,action
 Nécromancie,lore
-Nedrick,personnage
-Nerva,personnage
 Nhalmasque,lieu
 Nobuo Uematsu,annexe
-Norbanus,personnage
 Normal,gameplay
 Noulithe,objet
 Noulithes,objet
@@ -618,15 +553,11 @@ Nymien,bestiaire
 Objet de collection,objet
 Observateur,peuple
 Obsidienne,objet
-Océan Indigo,lieu
-Ochre Boulder,personnage
-Odin lunaire,boss
 Œuf,objet
 Off tank,profession
 OGCD,gameplay
 Ogre,bestiaire
 Oignon,bestiaire
-Omicron,bestiaire
 Omnicraft,gameplay
 Omnicrafter,gameplay
 Opener,gameplay
@@ -684,7 +615,6 @@ Pince de forgeron,objet
 Pinceau,objet
 Pistolet,objet
 Pistolet-lame,objet
-Pixie,peuple
 Planche,objet
 Plat,objet
 Platine,objet
@@ -715,7 +645,6 @@ Poupée,instance
 Poussière d'étoile,lore
 PR,gameplay
 Primal,annexe
-Primordial lunaire,boss
 Prog,gameplay
 Progression,objet
 Puissance,gameplay
@@ -735,21 +664,17 @@ Rang,gameplay
 Rapière,objet
 Rassemblement,objet
 Ratatouille,bestiaire
-Ravana lunaire,boss
 Ravitaillement,gameplay
 Recette,objet
 Recette de maître,objet
 Récoltable,objet
 Récolteur,profession
 Réduction éthérée,objet
-Reflet,lieu
 Regen,gameplay
 Reine automate,action
-Reine éternelle,boss
 Rejonction,lore
 Relique,gameplay
 Reliques,objet
-Rem Lupis,personnage
 Renards de Khloe,gameplay
 Rendement,objet
 Réparation,objet
@@ -760,39 +685,30 @@ Résine,objet
 Résistance,lore
 Réunification,lore
 Réunion des mondes,lore
-Rhul,personnage
 Ridill,annexe
 Rivière de la vie,lore
 Riz,objet
-Roi Moggle Mog XII,boss
 Roi Tomberry,bestiaire
 Rondin,objet
-Ronkan,peuple
 Rotation,gameplay
 Rouet de couturier,objet
 Rouleau,objet
-Rukhshs Dheem,personnage
 Sable,objet
 Sabre,objet
-Sadique,instance
 Sagittarius,annexe
 Sahagins,lore
 Sali,personnage
 Samba,action
 Sanctuaire de la clairière,lieu
-Sandy,boss
 Sanglier,bestiaire
 Sangsue,bestiaire
 Sans-branche,personnage
 Sargatanas,annexe
-Sasagan,personnage
 Satyre,bestiaire
 Sauge,objet
 Saumon,objet
 Savage,gameplay
-Save the Queen,personnage
 SB,annexe
-Scaeva,personnage
 Scarabée,bestiaire
 Sceau,lore
 Sceau du pacte,lore
@@ -807,15 +723,12 @@ Séraphin,action
 Serpent,action
 Serveur,gameplay
 Setsu,action
-Sharlayan,lieu
 Sharlayanais,peuple
 ShB,annexe
 Shiba,bestiaire
 Shuriken,objet
-Sicinius,personnage
 Sifflet,gameplay
 Singe,bestiaire
-Sir,personnage
 Six éléments,lore
 Smaragdine,bestiaire
 Soie,objet
@@ -839,16 +752,12 @@ Stratégie de raid,gameplay
 Sublimation,objet
 Sucre,objet
 Sultane,peuple
-Sumerford,personnage
 Susano lunaire,boss
-Sylphe,peuple
 Synthèse,objet
 Synthèse rapide,objet
 Tacos,objet
 Tacticien,profession
-Talos,peuple
 Tankbuster,gameplay
-Taru,personnage
 Teck,objet
 Télésium,objet
 Télophore,bestiaire
@@ -864,19 +773,15 @@ Ticket,objet
 Tissu,objet
 Titan-Égi,action
 Titane,objet
-Titus,personnage
 Toad,bestiaire
 Tome de folklore,objet
 Tortue,bestiaire
-Totolymo,personnage
 Touchicoti,gameplay
 Tour,action
 Tourelle,action
 Tournicoton,gameplay
 Train de chasse,gameplay
 Trash,gameplay
-Treizième reflet,lieu
-Triade guerrière,boss
 Tribu alliée,peuple
 Tribu barbare,peuple
 Tribun,peuple
@@ -886,9 +791,7 @@ Tronc,action
 Truite,objet
 Tug,objet
 Tungstène,objet
-Ul Namo,personnage
 Ultima,concept
-Ultima le Grand Séraphin,boss
 Ultros,annexe
 Unicorn,annexe
 Vaisseau,lore
@@ -896,7 +799,6 @@ Vaisseau-mère,lore
 Valefor,annexe
 Valeur de collection,objet
 Valse,action
-Varlineau,personnage
 Veil of Wiyu,objet
 Verpierre,action
 VerRésurrection,action
@@ -904,19 +806,14 @@ Vespe,bestiaire
 Vide,lieu
 Vigogne,objet
 VIIe légion,lore
-Viis,peuple
 VIP,profession
 Voie des Douze,lore
 Volonté,gameplay
 Volonté inébranlable,gameplay
 Wall to wall,gameplay
-Warde,personnage
-Waters,personnage
-Wilfsunnwyn,personnage
 Wipe,gameplay
 Yoshi-P,annexe
 Zalera,annexe
 Zantetsuken,boss
-Zhloe,personnage
 Zone,gameplay
 Zun,peuple
