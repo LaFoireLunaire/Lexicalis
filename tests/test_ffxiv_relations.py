@@ -6,10 +6,21 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from ffxiv_relations import clean_legacy_graph
+from build_site import sha256_file
+from ffxiv_relations import clean_legacy_graph, load_tables
 
 
 class FfxivRelationsTests(unittest.TestCase):
+    def test_reads_the_first_row_of_a_headerless_quest_table(self):
+        key = 'fr-quest/001/Exemple_00101'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / (key + '.csv')
+            path.parent.mkdir(parents=True)
+            path.write_text('0,TEXT_EXEMPLE_00,"Bonjour, aventurière."\n', encoding='utf-8')
+            tables = load_tables(root, checksums={key: sha256_file(path)})
+        self.assertEqual(tables[key]['0']['Text'], 'Bonjour, aventurière.')
+
     def test_map_only_edges_are_removed_and_independent_evidence_survives(self):
         location = {'type': 'pnj_localisation', 'signal': .66}
         paragraph = {'type': 'paragraphe', 'signal': .33}

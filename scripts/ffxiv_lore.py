@@ -1,15 +1,20 @@
-"""Extend the FFXIV catalogue with lore entries from the pinned French texts."""
+"""Extend the FFXIV catalogue with lore entries from the pinned game texts."""
 
 from uuid import NAMESPACE_URL, uuid5
 
 import numpy as np
 
 
-VERSION = '0.8'
 LORE_TABLES = {
     'fr-AkatsukiNoteString': '13cbbf828c587c0a713ee69f1e6adba18f76a2be99aee3869b3e312aba8d757d',
     'fr-Adventure': 'c08e6a7173e2d59d979ba8c05d696afab7cb357f29809f18fce8961b230465f4',
     'fr-VVDNotebookContents': 'df8ce2d0f1a3ac45fcd72bbd60a958a4e5ee29955e56ff83cbadc13207c93c45',
+}
+ULDAH_TABLES = {
+    'en-VVDNotebookContents': '4cb1b60d10542d611b3df84290677c9bc227851f1d7171cf34c75f3e1ebb66a0',
+    'fr-quest/016/HeaVna203_01601': '53a53fff3d0fe23ae7ca8a98e4a9774506701860d836555bde1ba88e7fe3e339',
+    'fr-quest/029/StmBdb107_02968': '60ab54fb2936eebe33fabd2ecf3672f440a5b38898b49faebd3f02c8abe8d3c4',
+    'fr-quest/029/StmBdb108_02969': '8f4c2ce413f6038db7977752d53aaddbfe6717df11d5f4b6a33caeb6837e4c74',
 }
 
 # Direct centidegrees and the weight the existing engine uses for propagation.
@@ -105,13 +110,64 @@ ENTRIES = {
     },
 }
 
+ULDAH_ENTRIES = {
+    'cartel-des-scorpions': {
+        'name': 'Cartel des Scorpions',
+        'type': 'organisation',
+        'aliases': ('Le Cartel des Scorpions',),
+        'english_aliases': ('VVDNotebookContents:5', ('The Syndicate', 'Syndicate')),
+        'links': (
+            ("Ul'dah", 'principal', 'quest/029/StmBdb107_02968:54', 'quest/029/StmBdb107_02968:62'),
+            ('Godbert', 'principal', 'quest/029/StmBdb107_02968:66', 'quest/029/StmBdb107_02968:83'),
+            ('Dulala', 'principal', 'quest/016/HeaVna203_01601:6'),
+            ('Nanamo Ul Namo', 'direct', 'quest/029/StmBdb107_02968:66', 'quest/029/StmBdb107_02968:83'),
+        ),
+    },
+    'monetaristes': {
+        'name': 'Monétaristes',
+        'type': 'organisation',
+        'aliases': ('Les Monétaristes', 'monétariste'),
+        'english_aliases': ('VVDNotebookContents:5', ('Monetarists', 'The Monetarists')),
+        'links': (
+            ('Cartel des Scorpions', 'direct', 'VVDNotebookContents:5'),
+            ('Lolorito', 'principal', 'quest/029/StmBdb108_02969:60', 'quest/029/StmBdb108_02969:61'),
+            ('Braves du Cristal', 'direct', 'AkatsukiNoteString:7'),
+            ('Nanamo Ul Namo', 'direct', 'AkatsukiNoteString:7', 'quest/029/StmBdb108_02969:61'),
+            ("Ul'dah", 'contexte', 'AkatsukiNoteString:7'),
+        ),
+    },
+}
 
-def extend_lore(engine, entities, aliases, matrix, walk, tables):
+RELEASES = {
+    '0.8': (LORE_TABLES, ENTRIES),
+    '0.9': (ULDAH_TABLES, ULDAH_ENTRIES),
+}
+VERSION = next(reversed(RELEASES))
+
+
+def source_text(tables, reference, language='fr'):
+    sheet, row = reference.split(':', 1)
+    return ' '.join(tables[f'{language}-{sheet}'][row].values()).replace('\u00ad', '')
+
+
+def entry_spellings(entry, tables, norm):
+    forms = [entry['name'], *entry['aliases']]
+    if 'english_aliases' in entry:
+        reference, translations = entry['english_aliases']
+        text = norm(source_text(tables, reference, 'en'))
+        for translation in translations:
+            if norm(translation) not in text:
+                raise ValueError(f'Appellation FFXIV absente de la source anglaise. {translation}')
+        forms.extend(translations)
+    return forms
+
+
+def extend_lore(engine, entities, aliases, matrix, walk, tables, entries):
     new_entities = [
         {'id': f'lx:ffxiv:{uuid5(NAMESPACE_URL, "lexicalis:ffxiv:lore:" + key)}',
          'libelle_fr': entry['name'], 'type': entry['type'], 'libelle_fr_confirme': True,
-         'appellations_historiques': [entry['name'], *entry['aliases']]}
-        for key, entry in ENTRIES.items()
+         'appellations_historiques': entry_spellings(entry, tables, engine.norm)}
+        for key, entry in entries.items()
     ]
     expanded = entities + new_entities
     labels = [entry['libelle_fr'] for entry in expanded]
@@ -122,7 +178,7 @@ def extend_lore(engine, entities, aliases, matrix, walk, tables):
     known_spellings = {alias['normalise'] for alias in aliases}
     new_aliases, proofs, direct_scores = [], [], {}
 
-    for entity, entry in zip(new_entities, ENTRIES.values(), strict=True):
+    for entity, entry in zip(new_entities, entries.values(), strict=True):
         name = entity['libelle_fr']
         for form in entity['appellations_historiques']:
             spelling = engine.norm(form)
@@ -141,14 +197,12 @@ def extend_lore(engine, entities, aliases, matrix, walk, tables):
             pair = tuple(sorted((i, j)))
             if i == j or pair in direct_scores:
                 raise ValueError(f'Relation de lore FFXIV en double. {name} / {neighbor}')
-            for source in sources:
-                sheet, row = source.split(':', 1)
-                source_texts.extend(tables[f'fr-{sheet}'][row].values())
+            source_texts.extend(source_text(tables, source) for source in sources)
             score, diffusion = WEIGHTS[strength]
             graph[i, j] = graph[j, i] = diffusion
             direct_scores[pair] = score
             proofs.append({'a': name, 'b': neighbor, 'relation': f'lore_{strength}', 'sources': sources})
-        if engine.norm(name) not in engine.norm(' '.join(source_texts).replace('\u00ad', '')):
+        if engine.norm(name) not in engine.norm(' '.join(source_texts)):
             raise ValueError(f'Libellé de lore FFXIV absent des sources. {name}')
 
     # Keep the scored legacy block and use graph propagation only on the added rows.
@@ -160,4 +214,4 @@ def extend_lore(engine, entities, aliases, matrix, walk, tables):
     for (i, j), score in direct_scores.items():
         temperatures[i, j] = temperatures[j, i] = score
     np.fill_diagonal(temperatures, 10000)
-    return new_entities, new_aliases, temperatures, proofs
+    return new_entities, new_aliases, temperatures, graph, proofs

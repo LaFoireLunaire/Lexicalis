@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.9
+
+Les ajouts sur Ul’dah utilisent les quêtes françaises, le Codex du jeu et les récits des canalisations sildiennes au commit de référence. Les appellations anglaises s’appuient sur la ligne correspondante du récit. [Quête « L’idée de Nanamo »](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/quest/029/StmBdb107_02968.csv) · [Récit français](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/VVDNotebookContents.csv#L15-L18) · [Récit anglais](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/en/VVDNotebookContents.csv#L15-L17)
+
 ## Révision 0.8
 
 Les nouveaux noms et liens du lore s’appuient sur les textes français du jeu au même commit de référence, notamment le Codex, le carnet d’exploration, les récits des donjons à embranchements et les notices de défis. Le paquet public contient le catalogue et les températures calculées. [Exports du jeu au commit de référence](https://github.com/xivapi/ffxiv-datamining/tree/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr)

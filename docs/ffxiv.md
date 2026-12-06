@@ -1,5 +1,9 @@
 # Lexique FFXIV
 
+## Version 0.9
+
+Le Cartel des Scorpions et les Monétaristes entrent dans le lexique des propositions. Le jeu accepte aussi leurs appellations anglaises, « The Syndicate » et « Monetarists ». Neuf liens directs relient les deux groupes entre eux et aux personnages, lieux et organisations cités dans les dialogues de quêtes, le Codex et les récits du jeu.
+
 ## Version 0.8
 
 Huit termes du lore entrent dans le lexique des propositions. Il s’agit des Braves du Cristal, de la Fondation de Saint-Coinach, de la Bataille de Carteneau, du Sixième fléau, du Poing de Rhalgr, des Glaneurs, des Contes du Camelot et du Cristal d’Azem. Le tirage s’appuie sur la sélection de 911 mystères de la v0.7.
@@ -44,7 +48,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/refine_ffxiv.py \
   --source /chemin/vers/lexicalis_ffxiv_v06 --download-tables
 ```
 
-Le rapport du recalcul et les références des relations vérifiées sont générés dans `test-results/`. Pour reconstruire la v0.7, ajouter `--version 0.7` et indiquer un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
+Le rapport du recalcul et les références des relations vérifiées sont générés dans `test-results/`. Pour reconstruire la v0.7 ou la v0.8, ajouter `--version 0.7` ou `--version 0.8` et indiquer un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
 
 ```sh
 python scripts/prepare_ffxiv.py --source /chemin/vers/lexicalis_ffxiv_v06 --output /tmp/lexicalis-ffxiv-v06
