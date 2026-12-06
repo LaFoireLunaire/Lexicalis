@@ -13,9 +13,10 @@ from uuid import NAMESPACE_URL, uuid5
 import numpy as np
 
 from ffxiv_article_aliases import CONTEXTS as ARTICLE_CONTEXTS, VERSION as ARTICLE_VERSION, merge_article_variants
+from ffxiv_expansion_notes import REVISIONS as EXPANSION_REVISIONS
 from ffxiv_expansions import (
     HISTORY_HASHES, HISTORY_REVISION, TABLES as AUDIT_TABLES, VERSION as AUDIT_VERSION,
-    audit_expansions, load_history, write_audit,
+    audit_expansions, load_history, write_audit, write_unassigned,
 )
 from ffxiv_filters import (
     FIRST_VERSION as FIRST_FILTER_VERSION, TABLES as FILTER_TABLES, VERSION as FILTER_VERSION,
@@ -27,7 +28,7 @@ from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundl
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONS = ('0.7', *RELEASES, FIRST_FILTER_VERSION, FILTER_VERSION, AUDIT_VERSION, ARTICLE_VERSION)
+VERSIONS = ('0.7', *RELEASES, FIRST_FILTER_VERSION, FILTER_VERSION, AUDIT_VERSION, ARTICLE_VERSION, *EXPANSION_REVISIONS)
 PROFILES = (
     'index.json', 'candidats_mysteres.json', 'couverture_documentaire.json', 'fiches_v04.json',
     'corpus/contextes.jsonl.gz', 'corpus/tfidf.npz', 'graphe_connaissances.jsonl.gz', 'sources/documents.jsonl.gz',
@@ -181,7 +182,7 @@ def recalculate(engine, files, entities, mapping, tables):
     return matrix, coverage, report, proofs, walk
 
 
-def refine(source, table_directory, output, report_path, download=False, *, version=ARTICLE_VERSION):
+def refine(source, table_directory, output, report_path, download=False, *, version=VERSIONS[-1]):
     paths = verified_files(source.resolve(), (*REQUIRED_FILES, *ENGINE, *(f'heritage_v05/{name}' for name in PROFILES)))
     engine = load_engine(paths)
     index = load_json(paths['index.json'])
@@ -193,13 +194,14 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
     old_candidates = load_json(paths['candidats_mysteres.json'])['entites']
     migration = load_json(paths['migration_v05.json'])
     print('Vérification des tables du jeu…', flush=True)
-    lore_releases = list(RELEASES.values())[:VERSIONS.index(version)]
+    version_index = VERSIONS.index(version)
+    lore_releases = list(RELEASES.values())[:version_index]
     checksums = TABLES.copy()
     for sources, _ in lore_releases:
         checksums.update(sources)
-    has_articles = version == ARTICLE_VERSION
-    has_audit = version in {AUDIT_VERSION, ARTICLE_VERSION}
-    has_filters = has_audit or version in {FIRST_FILTER_VERSION, FILTER_VERSION}
+    has_articles = version_index >= VERSIONS.index(ARTICLE_VERSION)
+    has_audit = version_index >= VERSIONS.index(AUDIT_VERSION)
+    has_filters = version_index >= VERSIONS.index(FIRST_FILTER_VERSION)
     if has_filters:
         checksums.update(FILTER_TABLES)
     if has_audit:
@@ -243,9 +245,12 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
         expansions = catalogue_expansions(entities, candidates, tables, legacy_profiles, proofs, engine.norm,
                                           include_vocabulary=version != FIRST_FILTER_VERSION)
         if has_audit:
+            contexts = list(ARTICLE_CONTEXTS) if has_articles else []
+            for revision in VERSIONS[:version_index + 1]:
+                contexts.extend(EXPANSION_REVISIONS.get(revision, ()))
             expansions, audit_rows = audit_expansions(entities, candidates, aliases, tables, history, legacy_profiles,
                                                        expansions, proofs, paths['heritage_v05/sources/documents.jsonl.gz'],
-                                                       engine.norm, extra_contexts=ARTICLE_CONTEXTS if has_articles else ())
+                                                       engine.norm, extra_contexts=contexts)
         filter_data = {'expansions': expansions,
                        'previousAliases': [{key: row[key] for key in ('id', 'normalise', 'entites')}
                                            for row in previous_aliases]}
@@ -284,6 +289,7 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
     report_path.parent.mkdir(parents=True, exist_ok=True)
     if has_audit:
         write_audit(report_path.with_name('ffxiv-extensions.csv'), audit_rows)
+        write_unassigned(report_path.with_name('ffxiv-rattachements-a-confirmer.csv'), audit_rows)
     report_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     report_path.with_name('ffxiv-relations-verifiees.json').write_text(
         json.dumps(proofs, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -295,7 +301,7 @@ if __name__ == '__main__':
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--tables', type=Path, default=ROOT / '.cache/ffxiv-tables')
     parser.add_argument('--download-tables', action='store_true')
-    parser.add_argument('--version', choices=VERSIONS, default=ARTICLE_VERSION)
+    parser.add_argument('--version', choices=VERSIONS, default=VERSIONS[-1])
     parser.add_argument('--output', type=Path, default=ROOT / 'public/ffxiv/data')
     parser.add_argument('--report', type=Path, default=ROOT / 'test-results/ffxiv-refinement.json')
     args = parser.parse_args()

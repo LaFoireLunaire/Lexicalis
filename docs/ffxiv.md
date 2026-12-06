@@ -1,5 +1,11 @@
 # Lexique FFXIV
 
+## Version 0.15
+
+« Kobold » est disponible dès A Realm Reborn. Le champ `Expansion` de la ligne des Kobolds fournit ce rattachement. [Table des sociétés](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/BeastTribe.csv#L5)
+
+Le relevé des rattachements à confirmer contient les 921 entrées qui restent à dater. Il donne le nom et le type de chacune, par ordre alphabétique. [Télécharger la liste complète](references/ffxiv-rattachements-a-confirmer.csv)
+
 ## Version 0.14
 
 Le catalogue regroupe 37 paires de titres qui désignent la même entité. « Dédale antique » et « Le Dédale antique » comptent comme une seule proposition. Les deux formes permettent de gagner quand le Dédale antique est le mot mystère. Les anciennes sauvegardes reconnaissent les identifiants fusionnés. [Liste des paires et références](../scripts/ffxiv_article_aliases.py)
@@ -93,7 +99,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/refine_ffxiv.py \
   --source /chemin/vers/lexicalis_ffxiv_v06 --download-tables
 ```
 
-Le rapport du recalcul, les références des relations vérifiées et le relevé `ffxiv-extensions.csv` sont générés dans `test-results/`. Pour reconstruire une version antérieure, indiquer son numéro avec `--version` et un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
+Le recalcul écrit le rapport, les références des relations vérifiées et les relevés `ffxiv-extensions.csv` et `ffxiv-rattachements-a-confirmer.csv` dans `test-results/`. Pour reconstruire une version antérieure, indiquer son numéro avec `--version` et un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
 
 ```sh
 python scripts/prepare_ffxiv.py --source /chemin/vers/lexicalis_ffxiv_v06 --output /tmp/lexicalis-ffxiv-v06

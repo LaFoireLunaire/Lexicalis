@@ -1,0 +1,922 @@
+﻿Entrée,Type
+Acajou,objet
+Accessoire,objet
+Acier,objet
+Action d'artisanat,objet
+Action de récolte,objet
+Adamantite,objet
+Adamantium,objet
+Add,gameplay
+Adds,gameplay
+Adjuration,gameplay
+Adresse,objet
+Aegis,annexe
+Aenc Thon,bestiaire
+Aether,lore
+Aetherflow,lore
+AF,objet
+Afflatus,action
+Agrégat,lore
+Aiguière,action
+ALÉA d'envergure,gameplay
+Alêne de tanneur,objet
+Algue,objet
+Aliapoh,personnage
+Alliage,objet
+Alpha,annexe
+Altima,personnage
+Amandine,bestiaire
+Âme,lore
+Âme ténébreuse,action
+Âmes,lore
+Amirale,peuple
+Anémone,bestiaire
+Animation,gameplay
+Animus,lore
+Anneau,objet
+Anneaux de lancer,objet
+Antaboga,bestiaire
+Ao Ra Raen,peuple
+Ao Ra Xaela,peuple
+Appât,objet
+Appât universel,objet
+Appât vivant,objet
+Approvisionnement,gameplay
+Arachne,instance
+Arbuste,bestiaire
+Arcane,action
+Archon,personnage
+Archonte,peuple
+Argent,objet
+Arkassodara,bestiaire
+Arkveld,boss
+Armada,lore
+Arme,lore
+Arme à feu,objet
+Arme de dresseur,objet
+Arme de pugiliste,objet
+Arme magitek,bestiaire
+Arme Oméga,boss
+Armure,objet
+ARR,annexe
+Artefact,objet
+Artemis,objet
+Artisan expert,objet
+Artisanat expert,objet
+Ascien,peuple
+Ascilia,personnage
+Asservissement,lore
+Assignat,objet
+Assignat de collection,objet
+Assignats,objet
+Assignats blancs,objet
+Assignats d'artisan,objet
+Assignats de récolteur,objet
+Assignats jaunes,objet
+Assignats orange,objet
+Assignats rouges,objet
+Assignats violets,objet
+Assise,action
+Atelier,objet
+ATH,gameplay
+Attraction,gameplay
+Augmentation,objet
+Augurelt,personnage
+Aurum Regis,bestiaire
+Auto-arbalète,action
+Automate,bestiaire
+Autorité,lore
+Aventure,lore
+Aventure en équipe,gameplay
+Aventure imaginaire,gameplay
+Aventurier,lore
+Bague,objet
+Bahamut lunaire,boss
+Bahamut solaire,action
+Bahut,gameplay
+Bahut personnel,gameplay
+Baldesion,personnage
+Ballade,action
+Balmung,annexe
+Bannière,lore
+Barde de chocobo,gameplay
+Barrière,gameplay
+Bassin des sources,lieu
+Batterie,action
+Béhémoth ancestral,bestiaire
+Belias,boss
+Béryl,objet
+Bestiaire,action
+Bête,action
+BiS,gameplay
+Bismarck lunaire,boss
+Blasphème,bestiaire
+Bois,objet
+Bois de frêne,objet
+Bonus,gameplay
+Boss,gameplay
+BOT,profession
+Boucles d'oreilles,objet
+Bouleau,objet
+Bracelet,objet
+Brèche de Dalamud,lieu
+Bronze,objet
+Brumelame,personnage
+Brutal,instance
+Brutus,personnage
+Brynhildr,annexe
+Buff,gameplay
+Buff de nourriture,objet
+Buki,personnage
+Burst,gameplay
+Cachemire,objet
+Cactuar,annexe
+Café,objet
+Calcobrena,bestiaire
+Camp de l'Épine noire,lieu
+Camp de la carrière,lieu
+Canne de mage bleu,objet
+Cap du Cri,lieu
+Capture d'écran,gameplay
+Carmin,objet
+Carnet d'artisanat,objet
+Carnet d'objectifs,gameplay
+Carnet de récolte,objet
+Carnet de voyage,gameplay
+Carpe,objet
+Carte,objet
+Carte en peau de dragon,gameplay
+Cartes,objet
+Cartouche,action
+Casque,objet
+Cast,gameplay
+Caster,profession
+Cataclysme,lore
+Catalyseur,lore
+CD,gameplay
+Cendre,objet
+Centre de données,gameplay
+Centurion,peuple
+Cerberus,annexe
+Chakram,objet
+Chakrams,objet
+Chakras,action
+Champignon,objet
+Chant,action
+Chanteuse de la fin,boss
+Chanteuse des fins,boss
+Chantier naval,lieu
+Chanvre,objet
+Charybde,bestiaire
+Chasseur,action
+Chat dodu,bestiaire
+Chat maigre,bestiaire
+Châtaignier,objet
+Chêne,objet
+Chien de guerre,bestiaire
+Chromite,objet
+Cindy,boss
+CL,gameplay
+Clé,lore
+Clear,gameplay
+Clef,lore
+Cobalt,objet
+Codex,objet
+Colle,objet
+Collectabilité,objet
+Collectable,objet
+Collecte,objet
+Collecte de précision,objet
+Collectionnable,objet
+Combat de boss,gameplay
+Commandes spéciales,gameplay
+Concentration éthérée,lore
+Confluence,lore
+Contrat de chasse,gameplay
+Contrôle,objet
+Convoi maléfique,boss
+Cooldown,gameplay
+Cornue,objet
+Corruption,lore
+Corvos,lieu
+Coton,objet
+Coup explosif,action
+Courant,gameplay
+Courant éthéré,lore
+Courant éthéréen,lore
+Courant éthérien,lore
+Courant spectral,objet
+Couronne,gameplay
+Couteau,objet
+Craft,gameplay
+Créature,action
+Créature du néant,bestiaire
+Crevette,objet
+Cristal de focalisation,objet
+Cristaux,lore
+Cristaux élémentaires,lore
+Crocodile,bestiaire
+Crystal,annexe
+Cuir de coeurl,objet
+Cuirassé,lore
+Cuirassé magitek,bestiaire
+Cuisine,objet
+Cuivre,objet
+Cyclope,bestiaire
+Cyprès,objet
+Dague,objet
+Dagues,objet
+Danse,action
+Danse démente,instance
+Danse improvisée,action
+Danse standard,action
+Danse technique,action
+Darksteel,objet
+Datacenter,gameplay
+Debuff,gameplay
+Déchaînement bestial,action
+Défi,instance
+Demi-Bahamut,action
+Demi-Phénix,action
+Démon,bestiaire
+Démon du néant,bestiaire
+Démonologie,bestiaire
+Dérive éthérée,lore
+Dérobade,gameplay
+Dés,gameplay
+Dessin,action
+Désynthèse,objet
+Deudalaphon,personnage
+Diablotin,bestiaire
+Dinosaurien,bestiaire
+Dissipation,gameplay
+Distance,profession
+Divinité,lore
+Domaine de la Cloche,lieu
+Domien,peuple
+Doppelgänger,bestiaire
+Dos,gameplay
+DoT,gameplay
+Double ferrage,objet
+Double lame,objet
+Doubles lames,objet
+DPS check,gameplay
+Dragon,bestiaire
+Dragon céleste,peuple
+Dragon de brume,bestiaire
+Dressage,action
+Dresser,gameplay
+DT,annexe
+Durabilité,objet
+Duraluminium,objet
+Durandal,annexe
+Durium,objet
+Durium noble,objet
+Ébène,objet
+Éclat,lore
+Écu,objet
+Écurie,gameplay
+Égaré,peuple
+Égi,action
+Électrum,objet
+Élémentaire,bestiaire
+Elemental,annexe
+Elene'shpya,personnage
+Elfe,peuple
+Émissaire,peuple
+Emmerololth,personnage
+Emote,gameplay
+Emoticône,gameplay
+Empereur,peuple
+Empire,lore
+Engeance,lore
+Engeance du néant,bestiaire
+Enrage,gameplay
+Éorzéen,peuple
+Épée à deux mains,objet
+Épée de sang,action
+Épées doubles,objet
+Épéiste,boss
+Épice,objet
+Épieu,action
+Épine du chaos,action
+Épuisette,objet
+Équipe,gameplay
+Équipement,objet
+Escarmouche,gameplay
+Esprit de corps,action
+Esprit de l'eau,bestiaire
+Esprit du feu,bestiaire
+Esprit du Serpent-Monde,action
+Esprit élémentaire,bestiaire
+Étain,objet
+Éternels,lore
+Éternité,lore
+Éthéré,lore
+Éthéritologie,lore
+Éthérologie,lore
+Éthérolyse,objet
+Étoile,lore
+Éventail,action
+Evercold,lieu
+EW,annexe
+Excelsior,lore
+Exodus,annexe
+Expert,objet
+Exploration,gameplay
+Extrême,instance
+Ezel,personnage
+Faerie,annexe
+Fafnir,instance
+Famfrit,boss
+Fan Fest,annexe
+Fan Festival,annexe
+Farfadet,bestiaire
+Farm,gameplay
+Fatal,instance
+Faucheur du néant,instance
+Faucille,objet
+Faucon,bestiaire
+Favori,gameplay
+FC,gameplay
+Fer,objet
+Ferrage,objet
+Ferveur,lore
+FF14,annexe
+FFXIV,annexe
+Fibre,objet
+Fil,objet
+Filet,objet
+Final Fantasy,annexe
+Final Fantasy XIV,annexe
+Finale radieuse,action
+Flanc,gameplay
+Fléau,lore
+Fleur,bestiaire
+Flux éthéré,lore
+Focus,gameplay
+Foi,lore
+Folklore régional,objet
+Forme de l'opo-opo,action
+Forme du cœurl,action
+Forme du raptor,action
+Fouine,bestiaire
+Fourmilion,bestiaire
+Fourreau,objet
+Fourrure,objet
+Fox,bestiaire
+Fragmentation,lore
+Fromage,objet
+Front,lieu
+Fulguration,lore
+Furet,bestiaire
+Fuseau,objet
+Fusil,objet
+Gabranth,personnage
+Galvus,personnage
+Gangue,action
+Gants,objet
+Garantie,gameplay
+Gardien,instance
+Gargouille,bestiaire
+Garlean,bestiaire
+Garlemaldais,peuple
+Garlond,personnage
+Garuda lunaire,boss
+Garuda-Égi,action
+Gathering,gameplay
+Géant,boss
+Gel,gameplay
+Gemme,objet
+Gemmes,objet
+Gemmes bicolores,objet
+Getsu,action
+Glaive,objet
+Glaives de lancer,objet
+Glam,gameplay
+Glamour,gameplay
+Globe astromantique,objet
+Gnath,bestiaire
+Gobbie,bestiaire
+Gobelin,bestiaire
+Goblin,annexe
+Gogo,boss
+Golem de cristal,bestiaire
+Goliath,instance
+Goobbue géant,bestiaire
+Goule,bestiaire
+Gourami,bestiaire
+Grand purgateur,bestiaire
+Greg,personnage
+Grèves,objet
+Griffes,objet
+Gryphon,bestiaire
+Guépard,bestiaire
+Guerre d'Allag,lore
+Guerre de la Magie,lore
+Guerrier des Ténèbres,peuple
+Gunblade,objet
+Gungnir,annexe
+Habileté,objet
+Hache,objet
+Hache à deux mains,objet
+Hache d'armes,objet
+Halicarnassus,annexe
+Hameçon,objet
+Hanu Hanu,bestiaire
+Hard,gameplay
+Harpe,objet
+Hashmal,boss
+Haubert,objet
+Haute qualité,objet
+Heal check,gameplay
+Healer,profession
+Hécatonchire,bestiaire
+Héritier,peuple
+Hext,personnage
+Hippopotame,bestiaire
+Hissatsu,action
+Homard,objet
+Homonculus,bestiaire
+Honneur,gameplay
+HoT,gameplay
+Hôtel des ventes,gameplay
+HQ,objet
+Hrodric,personnage
+Huile,objet
+Huître,objet
+HW,annexe
+Hydromancie,lore
+Hyperion,annexe
+I'lyüd,personnage
+If,objet
+Ifrit lunaire,boss
+Ifrit-Égi,action
+Île des loups,lieu
+Impérial,peuple
+Incube,bestiaire
+Intuition du pêcheur,objet
+Invasion,lore
+Invocation de Bahamut,action
+Ishgardais,peuple
+Jauge,lore
+Jet de dés,gameplay
+Job restreint,profession
+Karakul,bestiaire
+Kenki,action
+Khloe,personnage
+Kikimora,bestiaire
+Knockback,gameplay
+Koropokkur,bestiaire
+Kumbhiranda,boss
+Kunai,objet
+Kupo,bestiaire
+La Cloche de cristal,lieu
+La Mélodie de l'eau,lieu
+Laine,objet
+Lait,objet
+Lalafell,bestiaire
+Lame,action
+Lame de lumière,lore
+Lames doubles,objet
+Lames jumelles,objet
+Lamia,bestiaire
+Lamie,bestiaire
+Lancer,objet
+Lapis,personnage
+Le Récital de la Chanteuse,instance
+Légat,peuple
+Légion,lore
+Lemures,personnage
+Leofard Mist,personnage
+Les Mers du Sud,lieu
+Les Sources oubliées,lieu
+Leurre,objet
+Leveilleur,personnage
+Lich,annexe
+Lien,gameplay
+Light,gameplay
+Lin,objet
+Lindblum,lieu
+Lingot,objet
+Livraison,objet
+Livre,objet
+Livre de recettes,objet
+Lodestone,gameplay
+Log,gameplay
+Loup,bestiaire
+Lumière,lore
+Lumière primordiale,lore
+Lys,action
+Machine,bestiaire
+Madrier,objet
+Maduin,annexe
+Magie blanche,action
+Magie bleue,action
+Magie du néant,lore
+Magie instantanée,action
+Magie interdite,lore
+Magie noire,action
+Magie rouge,action
+Magus,boss
+Main tank,profession
+Malboro,annexe
+Malus,gameplay
+Mana,annexe
+Manderville,personnage
+Mangeur de péchés,bestiaire
+Manipulateur,instance
+Manticore,bestiaire
+Manuel d'aventurier,gameplay
+Marbol,bestiaire
+Marilith,bestiaire
+Marque,gameplay
+Marteau,objet
+Marteau à panne fendue,objet
+Marteau d'orfèvre,objet
+Marteau du néant,instance
+Masamune,objet
+Masayoshi Soken,annexe
+Mascotte,gameplay
+Massette,objet
+Mateus,boss
+Maxiéther,objet
+Maxipotion,objet
+Mayer,personnage
+Mécanique,gameplay
+Mécha,bestiaire
+Mechanic,gameplay
+Médaille,lore
+Médium,objet
+Mégalodon,bestiaire
+Mêlée,profession
+Mémoire,lore
+Mémoquartz allagois poétiques,objet
+Mémoquartz mnémonique,objet
+Mémoquartz poétique,objet
+Ménestrel itinérant,lore
+Menuet,action
+Méphite,bestiaire
+Mer de Cendres,lieu
+Mer de Verre,lieu
+Mer éthérée,lore
+Meracydia,lieu
+Métal,objet
+Meule,objet
+Meule d'orfèvre,objet
+Mhigois,peuple
+Mica,bestiaire
+Mime,bestiaire
+Mimik,bestiaire
+Mimique,bestiaire
+Mindy,boss
+Minerai,objet
+Minfilia Warde,personnage
+Mirage d'ensemble,gameplay
+Misère,action
+Mithril,objet
+Mitigation,gameplay
+Mitigations,gameplay
+Mog postier,bestiaire
+Mog Station,gameplay
+Moggle Mog,boss
+Monde,gameplay
+Mooch,objet
+Moogle,bestiaire
+Mort-vivant,bestiaire
+Mortier d'alchimiste,objet
+Motif,action
+Moulinet,objet
+Mousquet,objet
+MSQ,gameplay
+MT,gameplay
+Mur démoniaque,bestiaire
+Muraille,gameplay
+Mythril,objet
+Nacre,objet
+Naga,bestiaire
+Nain,bestiaire
+Naldiq,personnage
+Nankas,bestiaire
+Naoki Yoshida,annexe
+Néant,lieu
+Nebula supérieure,action
+Nécromancie,lore
+Nedrick,personnage
+Nerva,personnage
+Nhalmasque,lieu
+Nobuo Uematsu,annexe
+Norbanus,personnage
+Normal,gameplay
+Noulithe,objet
+Noulithes,objet
+Nourriture,objet
+Novice,gameplay
+Noyer,objet
+NQ,objet
+Nymien,bestiaire
+Objet de collection,objet
+Observateur,peuple
+Obsidienne,objet
+Océan Indigo,lieu
+Ochre Boulder,personnage
+Odin lunaire,boss
+Œuf,objet
+Off tank,profession
+OGCD,gameplay
+Ogre,bestiaire
+Oignon,bestiaire
+Omicron,bestiaire
+Omnicraft,gameplay
+Omnicrafter,gameplay
+Opener,gameplay
+Oracle,peuple
+Orage,lore
+Orbe,lore
+Ordelle,objet
+Ordre des Deux Vipères,lore
+Orge,objet
+Orichalque,objet
+Orme,objet
+OT,gameplay
+Outil cosmique,objet
+Outil de maître,objet
+Outil de splendeur,objet
+Ouvrage,objet
+P1,gameplay
+P2,gameplay
+Pack,gameplay
+Pacte,lore
+Pacte de sang,gameplay
+Padjal,peuple
+Palette,objet
+Palissandre,objet
+Palladium,objet
+Pampa géant,bestiaire
+Parse,gameplay
+Partenaire de danse,action
+Pas standard,action
+Patience,objet
+Paysage,action
+PC,gameplay
+Péan,action
+Peau,objet
+Pêche au harpon,objet
+Pêche au vif,objet
+Pêche en mer,objet
+Pêche océanique,objet
+Pêcheur des cieux,objet
+Pêcheur des sables,objet
+Peinture,action
+Perception,objet
+Pertuisane,objet
+Peuple allié,peuple
+Phantom,annexe
+Phase,gameplay
+Philias,bestiaire
+Pierre,objet
+Pile,gameplay
+Pilon,objet
+Pin,objet
+Pince,objet
+Pince d'armurier,objet
+Pince de forgeron,objet
+Pinceau,objet
+Pistolet,objet
+Pistolet-lame,objet
+Pixie,peuple
+Planche,objet
+Plat,objet
+Platine,objet
+Plongeon de haut vol,action
+Plongeon du dragon,action
+Poing interdit,action
+Poings,objet
+Point de collecte,objet
+Point de combo,gameplay
+Point de contrôle,gameplay
+Point de récolte,objet
+Point de restauration,gameplay
+Point éphémère,objet
+Point intact,objet
+Point légendaire,objet
+Poisson,bestiaire
+Poisson rare,objet
+Poisson spectral,objet
+Poivre,objet
+Pomme,objet
+Pomme de terre,objet
+Porteur d'espoir,peuple
+Porteur d'ombre,peuple
+Porxie,bestiaire
+Positionnel,gameplay
+Potency,gameplay
+Poupée,instance
+Poussière d'étoile,lore
+PR,gameplay
+Primal,annexe
+Primordial lunaire,boss
+Prog,gameplay
+Progression,objet
+Puissance,gameplay
+Pull,gameplay
+Purgateur,bestiaire
+Purgateur ailé,bestiaire
+Purgateur de la lumière,bestiaire
+Purificateur,bestiaire
+Pyromancie,lore
+Qiqirn,bestiaire
+Qualité,objet
+Quartz,objet
+Raiden,annexe
+Raidplan,gameplay
+Raidwide,gameplay
+Rang,gameplay
+Rapière,objet
+Rassemblement,objet
+Ratatouille,bestiaire
+Ravana lunaire,boss
+Ravitaillement,gameplay
+Recette,objet
+Recette de maître,objet
+Récoltable,objet
+Récolteur,profession
+Réduction éthérée,objet
+Reflet,lieu
+Regen,gameplay
+Reine automate,action
+Reine éternelle,boss
+Rejonction,lore
+Relique,gameplay
+Reliques,objet
+Rem Lupis,personnage
+Renards de Khloe,gameplay
+Rendement,objet
+Réparation,objet
+Repoussement,gameplay
+Requiem,action
+Requin,bestiaire
+Résine,objet
+Résistance,lore
+Réunification,lore
+Réunion des mondes,lore
+Rhul,personnage
+Ridill,annexe
+Rivière de la vie,lore
+Riz,objet
+Roi Moggle Mog XII,boss
+Roi Tomberry,bestiaire
+Rondin,objet
+Ronkan,peuple
+Rotation,gameplay
+Rouet de couturier,objet
+Rouleau,objet
+Rukhshs Dheem,personnage
+Sable,objet
+Sabre,objet
+Sadique,instance
+Sagittarius,annexe
+Sahagins,lore
+Sali,personnage
+Samba,action
+Sanctuaire de la clairière,lieu
+Sandy,boss
+Sanglier,bestiaire
+Sangsue,bestiaire
+Sans-branche,personnage
+Sargatanas,annexe
+Sasagan,personnage
+Satyre,bestiaire
+Sauge,objet
+Saumon,objet
+Savage,gameplay
+Save the Queen,personnage
+SB,annexe
+Scaeva,personnage
+Scarabée,bestiaire
+Sceau,lore
+Sceau du pacte,lore
+Sceau royal,lore
+Scorpion,bestiaire
+Screenshot,gameplay
+Sel,objet
+Selle,gameplay
+Sen,action
+Seraph,annexe
+Séraphin,action
+Serpent,action
+Serveur,gameplay
+Setsu,action
+Sharlayan,lieu
+Sharlayanais,peuple
+ShB,annexe
+Shiba,bestiaire
+Shuriken,objet
+Sicinius,personnage
+Sifflet,gameplay
+Singe,bestiaire
+Sir,personnage
+Six éléments,lore
+Smaragdine,bestiaire
+Soie,objet
+Soken,annexe
+Solidité,objet
+Sombracier,objet
+Soutien,gameplay
+Spécimen,bestiaire
+Spectre,bestiaire
+Sphère,lore
+Sphère céleste,lore
+Sphère de mémoire,lore
+Spread,gameplay
+Square Enix,annexe
+Squelette,bestiaire
+Stack,gameplay
+Station Mog,gameplay
+Strat,gameplay
+Stratégie,gameplay
+Stratégie de raid,gameplay
+Sublimation,objet
+Sucre,objet
+Sultane,peuple
+Sumerford,personnage
+Susano lunaire,boss
+Sylphe,peuple
+Synthèse,objet
+Synthèse rapide,objet
+Tacos,objet
+Tacticien,profession
+Talos,peuple
+Tankbuster,gameplay
+Taru,personnage
+Teck,objet
+Télésium,objet
+Télophore,bestiaire
+Tempérage,lore
+Tenue,objet
+Tératophone,instance
+Terminus,bestiaire
+Tête de serpent,bestiaire
+Tether,gameplay
+Thé,objet
+Thon,objet
+Ticket,objet
+Tissu,objet
+Titan-Égi,action
+Titane,objet
+Titus,personnage
+Toad,bestiaire
+Tome de folklore,objet
+Tortue,bestiaire
+Totolymo,personnage
+Touchicoti,gameplay
+Tour,action
+Tourelle,action
+Tournicoton,gameplay
+Train de chasse,gameplay
+Trash,gameplay
+Treizième reflet,lieu
+Triade guerrière,boss
+Tribu alliée,peuple
+Tribu barbare,peuple
+Tribun,peuple
+Triple ferrage,objet
+Triple incantation,action
+Tronc,action
+Truite,objet
+Tug,objet
+Tungstène,objet
+Ul Namo,personnage
+Ultima,concept
+Ultima le Grand Séraphin,boss
+Ultros,annexe
+Unicorn,annexe
+Vaisseau,lore
+Vaisseau-mère,lore
+Valefor,annexe
+Valeur de collection,objet
+Valse,action
+Varlineau,personnage
+Veil of Wiyu,objet
+Verpierre,action
+VerRésurrection,action
+Vespe,bestiaire
+Vide,lieu
+Vigogne,objet
+VIIe légion,lore
+Viis,peuple
+VIP,profession
+Voie des Douze,lore
+Volonté,gameplay
+Volonté inébranlable,gameplay
+Wall to wall,gameplay
+Warde,personnage
+Waters,personnage
+Wilfsunnwyn,personnage
+Wipe,gameplay
+Yoshi-P,annexe
+Zalera,annexe
+Zantetsuken,boss
+Zhloe,personnage
+Zone,gameplay
+Zun,peuple

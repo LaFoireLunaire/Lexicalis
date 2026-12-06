@@ -1,6 +1,11 @@
 """Entries whose meaning is established by a feature, location or content series."""
 
 
+REVISIONS = {
+    '0.15': (('arr', 'BeastTribe:3 (Kobolds, Expansion 0)', ('Kobold',)),),
+}
+
+
 CONTEXTS = (
     ('arr', 'Manuel de jeu d’A Realm Reborn, combat et groupe', (
         'Altération d’état', 'AoE', 'Attaque automatique', "Barre d'action", 'Besoin', 'Blocage', 'Butin',

@@ -282,3 +282,10 @@ def write_audit(file, rows):
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('Identifiant', 'Entrée', 'Type', 'Extension v0.12', 'Extension auditée', 'Statut', 'Preuve', 'Étiquettes historiques'))
         writer.writerows(rows)
+
+
+def write_unassigned(file, rows):
+    with file.open('w', newline='', encoding='utf-8-sig') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('Entrée', 'Type'))
+        writer.writerows((row[1], row[2]) for row in rows if not row[4])
