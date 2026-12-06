@@ -1,5 +1,11 @@
 # Lexique FFXIV
 
+## Version 0.10
+
+Huit lieux rejoignent les propositions. La v0.10 inclut les Canalisations sildiennes, le Colisée d’Ul’dah, la Trouvaille de Saint-Coinach, Rocasternes, la Ziggourat, Nagxia, Brancharquée et le Camp des Sentes tranquilles. Elle ajoute aussi les Lames de cuivre et les Forges de Garlond.
+
+Les 38 liens directs couvrent les lieux, les organisations, leurs personnages et leur histoire. Les quêtes relient le Camp des Sentes tranquilles à Raya-O-Senna et au mage blanc. Les notices du ranch relient Brancharquée aux chocobos et à la Forêt centrale.
+
 ## Version 0.9
 
 Le Cartel des Scorpions et les Monétaristes entrent dans le lexique des propositions. Le jeu accepte aussi leurs appellations anglaises, « The Syndicate » et « Monetarists ». Neuf liens directs relient les deux groupes entre eux et aux personnages, lieux et organisations cités dans les dialogues de quêtes, le Codex et les récits du jeu.
@@ -48,7 +54,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/refine_ffxiv.py \
   --source /chemin/vers/lexicalis_ffxiv_v06 --download-tables
 ```
 
-Le rapport du recalcul et les références des relations vérifiées sont générés dans `test-results/`. Pour reconstruire la v0.7 ou la v0.8, ajouter `--version 0.7` ou `--version 0.8` et indiquer un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
+Le rapport du recalcul et les références des relations vérifiées sont générés dans `test-results/`. Pour reconstruire une version antérieure, indiquer son numéro avec `--version` et un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
 
 ```sh
 python scripts/prepare_ffxiv.py --source /chemin/vers/lexicalis_ffxiv_v06 --output /tmp/lexicalis-ffxiv-v06

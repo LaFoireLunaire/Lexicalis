@@ -16,6 +16,15 @@ ULDAH_TABLES = {
     'fr-quest/029/StmBdb107_02968': '60ab54fb2936eebe33fabd2ecf3672f440a5b38898b49faebd3f02c8abe8d3c4',
     'fr-quest/029/StmBdb108_02969': '8f4c2ce413f6038db7977752d53aaddbfe6717df11d5f4b6a33caeb6837e4c74',
 }
+EXPLORATION_TABLES = {
+    'en-AkatsukiNoteString': '89f6407e2b4c22adf2173a2d8b7eb8ee250eaa0c0a0ce1667b4e7b4c91e90209',
+    'fr-MYCWarResultNotebook': '02a2780be4fad40257a8d660160876ace687842fcd9268986eabca3c41ba8081',
+    'fr-quest/000/SubLak901_00018': 'dce5f0ad531b8c8eea8cd438a43f4d35365f0d942122bb8a3a0ec8c343d5f927',
+    'fr-quest/009/GaiUsc502_00990': 'ae067303d11659f0461d728999dee5a160dbe668d8007293cdab6155b046eb36',
+    'fr-quest/010/JobWhm500_01084': '9cd078ad4ed84b631880b1ac5752737d037c9e386e5da302077708f62ff2484f',
+    'fr-quest/025/JobPld601_02571': '6cd6e9ca6ff3914f57dbdd732d763d335973a0d0be81f015bb1862bc80096050',
+    'fr-quest/040/LucKyw402_04032': '8e95729080af307f188b4e31e3ac28bac8ea58cde6bfc2bb075c9fa449114aa5',
+}
 
 # Direct centidegrees and the weight the existing engine uses for propagation.
 WEIGHTS = {'principal': (9200, .82), 'direct': (8400, .74), 'contexte': (7200, .58)}
@@ -138,9 +147,130 @@ ULDAH_ENTRIES = {
     },
 }
 
+EXPLORATION_ENTRIES = {
+    'canalisations-sildiennes': {
+        'name': 'Canalisations sildiennes',
+        'type': 'lieu',
+        'aliases': ('Les canalisations sildiennes',),
+        'english_aliases': ('PlaceName:4199', ("The Sil'dihn Subterrane",)),
+        'links': (
+            ("Sil'dih", 'principal', 'ContentFinderConditionTransient:868'),
+            ('Nanamo Ul Namo', 'principal', 'ContentFinderConditionTransient:868'),
+            ("Ul'dah", 'direct', 'VVDNotebookContents:8', 'VVDNotebookContents:12'),
+            ('Thanalan', 'contexte', 'ContentFinderConditionTransient:868'),
+            ('Cartel des Scorpions', 'contexte', 'VVDNotebookContents:5'),
+        ),
+    },
+    'colisee-d-uldah': {
+        'name': "Colisée d'Ul'dah",
+        'type': 'lieu',
+        'aliases': ("Le Colisée d'Ul'dah", 'Colisée', 'Le Colisée'),
+        'english_aliases': ('PlaceName:622', ('The Coliseum', 'Coliseum')),
+        'links': (
+            ("Ul'dah", 'principal', 'quest/025/JobPld601_02571:1'),
+            ('Gladiateur', 'principal', 'PlaceName:624', 'quest/025/JobPld601_02571:3'),
+            ('Nanamo Ul Namo', 'direct', 'quest/025/JobPld601_02571:113', 'quest/025/JobPld601_02571:115'),
+            ('Paladin', 'contexte', 'quest/025/JobPld601_02571:1', 'quest/025/JobPld601_02571:4'),
+        ),
+    },
+    'trouvaille-de-saint-coinach': {
+        'name': 'Trouvaille de Saint-Coinach',
+        'type': 'lieu',
+        'aliases': ('La Trouvaille de Saint-Coinach', 'Trouvaille de Saint Coinach', 'La Trouvaille de Saint Coinach'),
+        'english_aliases': ('PlaceName:416', ("Saint Coinach's Find",)),
+        'links': (
+            ('Fondation de Saint-Coinach', 'principal', 'quest/009/GaiUsc502_00990:1', 'quest/009/GaiUsc502_00990:2'),
+            ('Mor Dhona', 'principal', 'quest/000/SubLak901_00018:48', 'quest/000/SubLak901_00018:51'),
+            ('Glas des revenants', 'direct', 'quest/009/GaiUsc502_00990:1', 'quest/009/GaiUsc502_00990:2'),
+            ('Tour de cristal', 'direct', 'quest/009/GaiUsc502_00990:49', 'Adventure:2162765'),
+        ),
+    },
+    'rocasternes': {
+        'name': 'Rocasternes',
+        'type': 'lieu',
+        'aliases': (),
+        'english_aliases': ('PlaceName:3571', ('Terncliff',)),
+        'links': (
+            ('Werlyt', 'principal', 'quest/040/LucKyw402_04032:5', 'quest/040/LucKyw402_04032:52'),
+            ('Gaius', 'direct', 'ContentFinderConditionTransient:762'),
+            ('Arme Émeraude', 'direct', 'ContentFinderConditionTransient:762'),
+            ('Castrum Marinum', 'contexte', 'ContentFinderConditionTransient:762'),
+        ),
+    },
+    'ziggourat': {
+        'name': 'La Ziggourat',
+        'type': 'lieu',
+        'aliases': ('Ziggourat',),
+        'english_aliases': ('PlaceName:2644', ('The Ziggurat',)),
+        'links': (
+            ('Les Pics', 'principal', 'Adventure:2162843', 'Level:6943083', 'TerritoryType:620', 'PlaceName:2407'),
+            ('Sixième fléau', 'principal', 'Adventure:2162843'),
+            ('Mhach', 'direct', 'Adventure:2162843'),
+            ('Amdapor', 'direct', 'Adventure:2162843'),
+            ('Guerre de la Magie', 'direct', 'Adventure:2162843'),
+        ),
+    },
+    'nagxia': {
+        'name': 'Nagxia',
+        'type': 'lieu',
+        'aliases': (),
+        'links': (
+            ('Doma', 'direct', 'MYCWarResultNotebook:31', 'MYCWarResultNotebook:49'),
+            ('Hien', 'direct', 'MYCWarResultNotebook:49'),
+            ('Dalmasca', 'direct', 'MYCWarResultNotebook:49'),
+        ),
+    },
+    'brancharquee': {
+        'name': 'Brancharquée',
+        'type': 'lieu',
+        'aliases': (),
+        'english_aliases': ('PlaceName:70', ('Bentbranch',)),
+        'links': (
+            ('Forêt centrale', 'principal', 'PlaceName:70', 'Adventure:2162698',
+             'Level:4877070', 'TerritoryType:148', 'PlaceName:54'),
+            ('Chocobo', 'principal', 'Adventure:2162698'),
+            ('Ishgard', 'contexte', 'Adventure:2162698'),
+        ),
+    },
+    'camp-des-sentes-tranquilles': {
+        'name': 'Camp des Sentes tranquilles',
+        'type': 'lieu',
+        'aliases': ('Le Camp des Sentes tranquilles', 'Sentes tranquilles'),
+        'english_aliases': ('PlaceName:123', ('Camp Tranquil',)),
+        'links': (
+            ('Forêt du sud', 'principal', 'quest/010/JobWhm500_01084:2', 'quest/010/JobWhm500_01084:25'),
+            ('Raya-O-Senna', 'principal', 'quest/010/JobWhm500_01084:25'),
+            ('Mage blanc', 'direct', 'quest/010/JobWhm500_01084:102', 'quest/010/JobWhm500_01084:105'),
+        ),
+    },
+    'lames-de-cuivre': {
+        'name': 'Lames de cuivre',
+        'type': 'organisation',
+        'aliases': ('Les Lames de cuivre',),
+        'links': (
+            ("Ul'dah", 'principal', 'Adventure:2162707', 'Adventure:2162740'),
+            ('Thanalan central', 'direct', 'Adventure:2162740', 'Level:4879611', 'TerritoryType:141', 'PlaceName:43'),
+            ('Thanalan oriental', 'direct', 'Adventure:2162707', 'Level:4877082', 'TerritoryType:145', 'PlaceName:44'),
+        ),
+    },
+    'forges-de-garlond': {
+        'name': 'Forges de Garlond',
+        'type': 'organisation',
+        'aliases': ('Les Forges de Garlond',),
+        'english_aliases': ('AkatsukiNoteString:110', ('Garlond Ironworks',)),
+        'links': (
+            ('Cid', 'principal', 'AkatsukiNoteString:112'),
+            ('Magitek', 'direct', 'AkatsukiNoteString:112'),
+            ('Tour de cristal', 'direct', 'AkatsukiNoteString:18'),
+            ('Fondation de Saint-Coinach', 'direct', 'AkatsukiNoteString:18'),
+        ),
+    },
+}
+
 RELEASES = {
     '0.8': (LORE_TABLES, ENTRIES),
     '0.9': (ULDAH_TABLES, ULDAH_ENTRIES),
+    '0.10': (EXPLORATION_TABLES, EXPLORATION_ENTRIES),
 }
 VERSION = next(reversed(RELEASES))
 

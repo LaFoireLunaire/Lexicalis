@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.10
+
+Les liens des lieux s’appuient sur les noms et coordonnées du jeu, le carnet d’exploration, les dialogues de quêtes, le Codex et les notes de Bozja au commit de référence. Les appellations anglaises proviennent des mêmes lignes des tables localisées. [Carnet d’exploration](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Adventure.csv) · [Quête « Devoir de guérison »](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/quest/010/JobWhm500_01084.csv) · [Notes de Bozja](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/MYCWarResultNotebook.csv)
+
 ## Révision 0.9
 
 Les ajouts sur Ul’dah utilisent les quêtes françaises, le Codex du jeu et les récits des canalisations sildiennes au commit de référence. Les appellations anglaises s’appuient sur la ligne correspondante du récit. [Quête « L’idée de Nanamo »](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/quest/029/StmBdb107_02968.csv) · [Récit français](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/VVDNotebookContents.csv#L15-L18) · [Récit anglais](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/en/VVDNotebookContents.csv#L15-L17)
