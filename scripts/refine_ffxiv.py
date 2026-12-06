@@ -12,6 +12,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 import numpy as np
 
+from ffxiv_lore import LORE_TABLES, VERSION as LORE_VERSION, extend_lore
 from ffxiv_relations import REVISION, TABLES, WEIGHTS, clean_legacy_graph, load_tables, official_relations
 from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundle
 
@@ -157,7 +158,7 @@ def recalculate(engine, files, entities, mapping, tables):
             direct[i, j] = direct[j, i] = max(weight, direct[i, j])
             walk[i, j] = walk[j, i] = max(diffusion, walk[i, j])
         print('Recalcul des températures FFXIV…', flush=True)
-        matrix, _ = engine.scores(entities, mapping, direct, walk, tfidf, ppmi)
+        matrix = engine.scores(entities, mapping, direct, walk, tfidf, ppmi)[0]
 
     names = {e['id']: e['libelle_fr'] for e in entities}
     report = {
@@ -167,10 +168,10 @@ def recalculate(engine, files, entities, mapping, tables):
     }
     proofs = [{'a': names[a], 'b': names[b], 'relation': kind, 'sources': sorted(facts[a, b, kind])}
               for a, b, kind in sorted(facts)]
-    return matrix, coverage, report, proofs
+    return matrix, coverage, report, proofs, walk
 
 
-def refine(source, table_directory, output, report_path, download=False):
+def refine(source, table_directory, output, report_path, download=False, *, version=LORE_VERSION):
     paths = verified_files(source.resolve(), (*REQUIRED_FILES, *ENGINE, *(f'heritage_v05/{name}' for name in PROFILES)))
     engine = load_engine(paths)
     index = load_json(paths['index.json'])
@@ -182,14 +183,15 @@ def refine(source, table_directory, output, report_path, download=False):
     old_candidates = load_json(paths['candidats_mysteres.json'])['entites']
     migration = load_json(paths['migration_v05.json'])
     print('Vérification des tables du jeu…', flush=True)
-    tables = load_tables(table_directory, download)
+    checksums = TABLES | LORE_TABLES if version == LORE_VERSION else TABLES
+    tables = load_tables(table_directory, download, checksums=checksums)
     entities, merged, past_names, names_report = refine_names(entities, aliases, tables, engine.norm)
     positions = {entry['id']: i for i, entry in enumerate(entities)}
     mapping = np.array([positions[merged.get(i, i)] for i in migration['entites']], dtype=np.int32)
     redirects = {old: merged.get(current, current) for old, current in migration['redirections_identifiants'].items()}
     redirects.update(merged)
 
-    matrix, coverage, report, proofs = recalculate(engine, paths, entities, mapping, tables)
+    matrix, coverage, report, proofs, walk = recalculate(engine, paths, entities, mapping, tables)
     offered = set(load_json(paths['heritage_v05/candidats_mysteres.json']))
     old_words = load_json(paths['heritage_v05/index.json'])['termes']
     eligible = {int(mapping[i]) for i, word in enumerate(old_words) if word in offered}
@@ -199,6 +201,15 @@ def refine(source, table_directory, output, report_path, download=False):
     if not candidates or not np.array_equal(matrix, matrix.T) or not np.all(matrix.diagonal() == 10000):
         raise ValueError('Matrice ou sélection de mystères FFXIV incompatible.')
     retired = sorted({merged.get(i, i) for i in old_candidates} - set(candidates))
+    if version == LORE_VERSION:
+        print('Calcul des liens du lore FFXIV…', flush=True)
+        new_entities, new_aliases, matrix, lore_proofs = extend_lore(engine, entities, aliases, matrix, walk, tables)
+        entities.extend(new_entities)
+        aliases.extend(new_aliases)
+        proofs.extend(lore_proofs)
+        report['loreEntries'] = len(new_entities)
+        report['loreRelations'] = len(lore_proofs)
+
     catalogue = {
         'entities': [{key: entry[key] for key in ('id', 'libelle_fr', 'type', 'libelle_fr_confirme')}
                      for entry in entities],
@@ -207,8 +218,8 @@ def refine(source, table_directory, output, report_path, download=False):
         'previousLabels': past_names, 'previousEntryLimit': legacy_entry_limit, 'previousCandidates': retired,
     }
     values = matrix[np.triu_indices(len(matrix), 1)].astype('<u2').tobytes()
-    manifest = write_bundle(output, '0.7', catalogue, values)
-    result = {'source': REVISION, 'tableHashes': TABLES, 'version': manifest['version'],
+    manifest = write_bundle(output, version, catalogue, values)
+    result = {'source': REVISION, 'tableHashes': checksums, 'version': manifest['version'],
               'entityCount': len(entities), 'confirmedFrenchLabels': sum(e['libelle_fr_confirme'] for e in entities),
               'candidateCount': len(candidates), 'oldCandidateCount': len(old_candidates),
               'newCandidates': len(set(candidates) - {merged.get(i, i) for i in old_candidates}),
@@ -226,7 +237,8 @@ if __name__ == '__main__':
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--tables', type=Path, default=ROOT / '.cache/ffxiv-tables')
     parser.add_argument('--download-tables', action='store_true')
+    parser.add_argument('--version', choices=('0.7', LORE_VERSION), default=LORE_VERSION)
     parser.add_argument('--output', type=Path, default=ROOT / 'public/ffxiv/data')
     parser.add_argument('--report', type=Path, default=ROOT / 'test-results/ffxiv-refinement.json')
     args = parser.parse_args()
-    refine(args.source, args.tables, args.output, args.report, args.download_tables)
+    refine(args.source, args.tables, args.output, args.report, args.download_tables, version=args.version)

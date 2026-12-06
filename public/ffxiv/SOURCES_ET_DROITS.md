@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.8
+
+Les nouveaux noms et liens du lore s’appuient sur les textes français du jeu au même commit de référence, notamment le Codex, le carnet d’exploration, les récits des donjons à embranchements et les notices de défis. Le paquet public contient le catalogue et les températures calculées. [Exports du jeu au commit de référence](https://github.com/xivapi/ffxiv-datamining/tree/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr)
+
 ## Révision 0.7
 
 La révision reprend les profils, les contextes et les provenances de la v0.6. Les corrections s’appuient sur les noms et identifiants localisés, les placements de la table `Level`, les tables de classe et d’action, les recettes et les notices de défis du même commit `xivapi/ffxiv-datamining`. Le paquet public contient le catalogue lexical et les températures calculées. [Exports du jeu au commit de référence](https://github.com/xivapi/ffxiv-datamining/tree/5d45773d35a859bf2ea25c20616554cb508bc5ae)

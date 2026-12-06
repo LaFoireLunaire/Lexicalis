@@ -1,18 +1,26 @@
-# Lexique FFXIV v0.7
+# Lexique FFXIV
 
-## Noms et identités
+## Version 0.8
+
+Huit termes du lore entrent dans le lexique des propositions. Il s’agit des Braves du Cristal, de la Fondation de Saint-Coinach, de la Bataille de Carteneau, du Sixième fléau, du Poing de Rhalgr, des Glaneurs, des Contes du Camelot et du Cristal d’Azem. Le tirage s’appuie sur la sélection de 911 mystères de la v0.7.
+
+Les rapprochements directs reposent sur les textes français du jeu. Le moteur propage ces liens vers des voisins secondaires à une température inférieure. Les températures entre les entrées de la v0.7 sont reprises à l’identique. Le rapport `ffxiv-relations-verifiees.json` associe chaque lien direct à ses lignes de référence.
+
+## Version 0.7
+
+### Noms et identités
 
 La révision confirme 99 libellés français à partir des appellations officielles qui désignaient une seule entité. « Palette soustractive » devient le libellé gagnant et « Subtractive palette » reste une appellation reconnue. Les deux fusions vérifiées portent sur « Sahagin » et « Sahuagin », rattachés à la ligne `BeastTribe:4`, et « Amaurot » et « Amaurote », rattachés à `PlaceName:2985`. Les anciens identifiants redirigent vers les fiches regroupées. Huit libellés restent à confirmer.
 
 Les critères de tirage reprennent ceux de la v0.6. Une cible issue de la présélection doit avoir un nom français confirmé, au moins trois documents, cinq voisins à 50 °C et un à 80 °C. L’export compte 911 mystères. Le navigateur restaure les anciens indices et les parties déjà commencées pour les sept mystères qui sortent du tirage.
 
-## Relations
+### Relations
 
 Les liens de localisation de PNJ issus du champ `ENpcResident.Map` sont réexaminés. Les placements vérifiés combinent un identifiant de PNJ, des coordonnées et un territoire cohérent entre `Level`, `Map` et `TerritoryType`. Plusieurs identifiants rattachés au même PNJ et au même lieu renforcent le lien. Un placement isolé sert directement au score. Les preuves textuelles ou structurelles présentes sur les anciens liens restent utilisables avec leur poids propre.
 
 Les tables fournissent 113 liens d’action ou de trait à job, 10 de classe à job, 31 de boss à instance et 10 d’objet à ingrédient de recette dans le lexique courant. Les adversaires cités dans les notices de défis sont vérifiés séparément des personnages évoqués dans le contexte narratif. Des objectifs explicites comme « Vaincre Isgebind » fournissent aussi des liens. Les liens établis entre une instance et son lieu utilisent la correspondance officielle de territoire. Le calcul reprend les profils archivés et recalcule les cooccurrences, les scores et la propagation avec ces relations.
 
-## Mesures
+### Mesures
 
 Les 30 cas de contrôle couvrent des personnages, des professions, des lieux, des instances, des boss et des objets. Les deux zones sont mesurées sur le même ensemble de 885 mystères afin de comparer leurs fréquences sans effet du nouveau tirage. [Cas de comparaison](references/ffxiv-voisinages.json)
 
@@ -36,7 +44,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/refine_ffxiv.py \
   --source /chemin/vers/lexicalis_ffxiv_v06 --download-tables
 ```
 
-Le rapport du recalcul et les références des relations vérifiées sont générés dans `test-results/`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
+Le rapport du recalcul et les références des relations vérifiées sont générés dans `test-results/`. Pour reconstruire la v0.7, ajouter `--version 0.7` et indiquer un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
 
 ```sh
 python scripts/prepare_ffxiv.py --source /chemin/vers/lexicalis_ffxiv_v06 --output /tmp/lexicalis-ffxiv-v06

@@ -53,10 +53,10 @@ TRIAL_OPPONENTS = {
 ELEMENTAL_INGREDIENTS = {str(i) for i in range(20)}
 
 
-def load_tables(directory, download=False):
+def load_tables(directory, download=False, *, checksums=TABLES):
     directory.mkdir(parents=True, exist_ok=True)
     tables = {}
-    for key, digest in TABLES.items():
+    for key, digest in checksums.items():
         path = directory / (key + '.csv')
         if not path.exists() and download:
             language, sheet = key.split('-', 1)
