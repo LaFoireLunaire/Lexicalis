@@ -31,13 +31,14 @@ VOCABULARY_EXPANSIONS = {
         'Allag', 'Empire allagois', 'Héritiers', 'Héritiers de la Septième Aube', 'Bon roi Moggle Mog XII',
         'Bataille de Carteneau', 'Brancharquée', 'Braves du Cristal', 'Camp des Sentes tranquilles',
         'Cartel des Scorpions', "Colisée d'Ul'dah", 'Fondation de Saint-Coinach',
-        'Forges de Garlond', 'Lames de cuivre', 'Monétaristes', 'Trouvaille de Saint-Coinach',
+        'Forges de Garlond', 'Fufulupa', 'Lames de cuivre', 'Monétaristes', 'Trouvaille de Saint-Coinach',
     ),
     'heavensward': ('Alexander',),
     'stormblood': ('Ailes rivales', 'Doma', 'Ivalice', 'La Ziggourat', 'Poing de Rhalgr', 'Sixième fléau'),
+    # Ishgardian Restoration entries follow their patch 5.x release.
     'shadowbringers': (
         "Cristal d'Azem", 'Arme Émeraude', 'Arme Rubis', 'Arme Saphir', 'Arme Diamant',
-        'Éden', 'Nagxia', 'Rocasternes', 'Werlyt',
+        'Éden', 'Ehll Tou', 'Firmament', 'Nagxia', 'Rocasternes', 'Werlyt',
     ),
     'endwalker': (
         'Abyssos', 'Aetherys', 'Akasha', 'Aloalo', 'Anabaseios', 'Canalisations sildiennes',

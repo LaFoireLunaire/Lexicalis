@@ -352,10 +352,12 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.equal(stormbloodGame.expansionLimit, 'stormblood');
   assert.ok(stormblood.includes(stormbloodGame.target));
   assert.ok(await pendingExpansion.isHidden());
-  await submitFFXIV('Pictomancien');
-  await frame.locator('#word-input[aria-invalid="true"]').waitFor();
-  assert.match(await ffxivInput.evaluate(input => input.validationMessage), /hors du vocabulaire/);
-  assert.deepEqual(JSON.parse(await readFFXIV()).game, stormbloodGame);
+  for (const word of ['Pictomancien', 'Firmament']) {
+    await submitFFXIV(word);
+    await frame.locator('#word-input[aria-invalid="true"]').waitFor();
+    assert.match(await ffxivInput.evaluate(input => input.validationMessage), /hors du vocabulaire/);
+    assert.deepEqual(JSON.parse(await readFFXIV()).game, stormbloodGame);
+  }
   await expansion.selectOption('endwalker');
   await ffxivFrame.waitForFunction(candidates => {
     const saved = JSON.parse(localStorage.getItem('lexicalis.save.ffxiv.v2'));

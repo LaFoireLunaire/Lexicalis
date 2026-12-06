@@ -125,6 +125,8 @@ button {
   color:var(--muted);
 }
 .expansion-picker select {
+  field-sizing:content;
+  min-width:0;
   max-width:100%;
   padding:4px 6px;
   border:1px solid var(--line);

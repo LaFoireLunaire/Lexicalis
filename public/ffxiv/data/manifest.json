@@ -4,9 +4,9 @@
   "entityCount": 3140,
   "files": {
     "catalogue": {
-      "url": "catalogue-c61b757d9dee5e24.json",
+      "url": "catalogue-0ff9122f26969bec.json",
       "bytes": 1140059,
-      "sha256": "c61b757d9dee5e247dc87f66f61b1b05f5e7c33ec377b6455a3f0895c469fb9f"
+      "sha256": "0ff9122f26969beca5e355cf6858ec8bf82dd66cd476c36b2771cb58ed9bcb8f"
     },
     "temperatures": {
       "url": "temperatures-b0673e74b18b68f6.u16",
