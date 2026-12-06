@@ -1,5 +1,24 @@
 # Lexique FFXIV
 
+## Version 0.13
+
+L’audit couvre les 3 140 entrées du lexique. Pour chacune, le relevé indique l’extension utilisée en 0.12, l’extension retenue et sa preuve, ou le statut du rattachement qui reste à confirmer. Les sélections cumulatives utilisent l’extension retenue. « Tout le jeu » donne accès au lexique complet. [Consulter le relevé entrée par entrée](references/ffxiv-extensions.csv)
+
+La datation combine les identifiants des tables du jeu, leur historique par mise à jour et les liens vérifiés avec les quêtes, les zones et les instances. Une zone est rattachée à la période où elle devient jouable. L’historique des lignes peut refléter un ajout technique ou une réédition. Les étiquettes historiques sont conservées dans le relevé pour faciliter les contrôles.
+
+Les sources permettent de rattacher 2 218 entrées. Les 922 autres restent accessibles via « Tout le jeu ».
+
+| Extension sélectionnée | Entrées rattachées à cette extension | Entrées accessibles |
+| --- | ---: | ---: |
+| A Realm Reborn | 954 | 954 |
+| Heavensward | 273 | 1 227 |
+| Stormblood | 271 | 1 498 |
+| Shadowbringers | 280 | 1 778 |
+| Endwalker | 248 | 2 026 |
+| Dawntrail | 192 | 2 218 |
+
+Eurêka commence avec Anemos en 4.25. Le Pilier des Cieux arrive en 4.35 et l’Arsenal de Baldesion en 4.55. Tous trois relèvent de Stormblood. Le Palais des morts est rattaché à Heavensward depuis la 3.3. [Eurêka](https://ffxiv.consolegameswiki.com/wiki/The_Forbidden_Land%2C_Eureka) · [Pilier des Cieux et Palais des morts dans la table du jeu](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/DeepDungeon.csv) · [Historique des donjons sans fond](https://github.com/xivapi/ffxiv-datamining-patches/blob/d6397410fa051a8a35827c6b7f97fc59dd00d5e5/patchdata/DeepDungeon.json)
+
 ## Version 0.12
 
 Le sélecteur d’extension inclut le contenu de l’extension choisie et de toutes les précédentes. Le même ensemble sert à tirer le mot mystère, à accepter les propositions, à générer les indices et à afficher les voisins. Le choix s’applique à une partie vide ou à la prochaine partie dès qu’un essai ou un indice est enregistré. La sauvegarde mémorise le filtre de la partie en cours.
@@ -68,7 +87,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/refine_ffxiv.py \
   --source /chemin/vers/lexicalis_ffxiv_v06 --download-tables
 ```
 
-Le rapport du recalcul et les références des relations vérifiées sont générés dans `test-results/`. Pour reconstruire une version antérieure, indiquer son numéro avec `--version` et un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
+Le rapport du recalcul, les références des relations vérifiées et le relevé `ffxiv-extensions.csv` sont générés dans `test-results/`. Pour reconstruire une version antérieure, indiquer son numéro avec `--version` et un dossier de sortie distinct avec `--output`. L’archive v0.6 peut aussi être exportée dans un dossier de comparaison pour relancer les mesures.
 
 ```sh
 python scripts/prepare_ffxiv.py --source /chemin/vers/lexicalis_ffxiv_v06 --output /tmp/lexicalis-ffxiv-v06

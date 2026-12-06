@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.13
+
+L’audit des extensions rapproche les tables du jeu et l’historique communautaire des mises à jour à partir des identifiants des entrées. Le relevé inclut les sources retenues et les rattachements qui restent à confirmer. [Relevé des extensions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/docs/references/ffxiv-extensions.csv) · [Historique des mises à jour](https://github.com/xivapi/ffxiv-datamining-patches/tree/d6397410fa051a8a35827c6b7f97fc59dd00d5e5)
+
 ## Révision 0.12
 
 Le rattachement des propositions reprend les références de la révision 0.11. Le champ `Expansion` fournit aussi la période des quêtes de société. Les termes historiques rattachés directement au lexique sont enregistrés dans le script de génération. [Table des sociétés](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/BeastTribe.csv) · [Rattachements du lexique](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_filters.py)

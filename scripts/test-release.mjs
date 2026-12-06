@@ -221,11 +221,19 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const arc = catalogue.entities.find(entity => entity.libelle_fr === 'Arc').id;
   const groupsThrough = id => catalogue.expansions.slice(0, catalogue.expansions.findIndex(group => group.id === id) + 1);
   const stormblood = groupsThrough('stormblood').flatMap(group => group.candidates);
+  const stormbloodIds = new Set(groupsThrough('stormblood').flatMap(group => group.entries));
+  const heavenswardIds = new Set(groupsThrough('heavensward').flatMap(group => group.entries));
   const endwalker = groupsThrough('endwalker').flatMap(group => group.candidates);
   const endwalkerIds = new Set(groupsThrough('endwalker').flatMap(group => group.entries));
   const endwalkerNames = new Set(catalogue.entities.filter(entity => endwalkerIds.has(entity.id)).map(entity => entity.libelle_fr));
   assert.ok(catalogue.candidates.includes(targetFFXIV));
   assert.ok(catalogue.candidates.includes(palette));
+  for (const name of ['Eurêka', 'Pilier des Cieux', 'Arsenal de Baldesion']) {
+    const id = catalogue.entities.find(entity => entity.libelle_fr === name).id;
+    assert.ok(stormbloodIds.has(id) && !heavenswardIds.has(id), name);
+  }
+  assert.ok(heavenswardIds.has(catalogue.entities.find(entity => entity.libelle_fr === 'Palais des morts').id));
+  assert.ok(!stormbloodIds.has(catalogue.entities.find(entity => entity.libelle_fr === 'Eurêka Orthos').id));
   assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'sahagin').entites, [sahuagin]);
   assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'arc').entites, [arc]);
   await context.addInitScript(({ target, krile, url }) => {

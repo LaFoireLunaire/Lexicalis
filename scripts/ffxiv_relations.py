@@ -53,28 +53,32 @@ TRIAL_OPPONENTS = {
 ELEMENTAL_INGREDIENTS = {str(i) for i in range(20)}
 
 
+def checked_source(path, url, digest, download):
+    if not path.exists() and download:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = None
+        try:
+            with urlopen(url, timeout=60) as response, tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+                temporary = Path(stream.name)
+                stream.write(response.read())
+            if sha256_file(temporary) != digest:
+                raise ValueError(f'Intégrité incorrecte pour {path.name}.')
+            temporary.replace(path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+    if not path.is_file() or sha256_file(path) != digest:
+        raise ValueError(f'Source FFXIV manquante ou altérée. {path}')
+    return path
+
+
 def load_tables(directory, download=False, *, checksums=TABLES):
     directory.mkdir(parents=True, exist_ok=True)
     tables = {}
     for key, digest in checksums.items():
         language, sheet = key.split('-', 1)
-        path = directory / (key + '.csv')
-        if not path.exists() and download:
-            url = f'https://raw.githubusercontent.com/xivapi/ffxiv-datamining/{REVISION}/csv/{language}/{sheet}.csv'
-            path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = None
-            try:
-                with urlopen(url, timeout=60) as response, tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-                    temporary = Path(stream.name)
-                    stream.write(response.read())
-                if sha256_file(temporary) != digest:
-                    raise ValueError(f'Intégrité incorrecte pour {key}.')
-                temporary.replace(path)
-            finally:
-                if temporary is not None:
-                    temporary.unlink(missing_ok=True)
-        if not path.is_file() or sha256_file(path) != digest:
-            raise ValueError(f'Table FFXIV manquante ou altérée. {path}')
+        url = f'https://raw.githubusercontent.com/xivapi/ffxiv-datamining/{REVISION}/csv/{language}/{sheet}.csv'
+        path = checked_source(directory / (key + '.csv'), url, digest, download)
         with path.open(encoding='utf-8-sig', newline='') as stream:
             fieldnames = ('#', 'Id', 'Text') if sheet.startswith('quest/') else None
             tables[key] = {row['#']: row for row in csv.DictReader(stream, fieldnames=fieldnames)}
