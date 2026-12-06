@@ -114,7 +114,7 @@ lx:ffxiv:37440dda-c014-5ec4-ba70-16b59400b8ed,Améthyste,objet,,A Realm Reborn,H
 lx:ffxiv:6c9e38d5-f0b1-5987-8e0c-0dd4a6aec5db,Ametrine,objet,,Endwalker,Historique des mises à jour,Item:36182 (6.0),
 lx:ffxiv:06af7151-7a47-5ac1-9dba-adfe2d3d5ac7,Amh Araeng,lieu,Shadowbringers,Shadowbringers,Historique des mises à jour,PlaceName:2955 (5.0),shadowbringers
 lx:ffxiv:16f29b99-15c1-5e1e-8353-d0f911b31816,Amirale,peuple,,,Rattachement à confirmer,,
-lx:ffxiv:5ab1405e-aa27-5439-acd2-75b0f6b0d025,Amon,personnage,A Realm Reborn / Endwalker,Endwalker,Historique des mises à jour,ENpcResident:1040679 (6.0),a realm reborn / endwalker
+lx:ffxiv:5ab1405e-aa27-5439-acd2-75b0f6b0d025,Amon,personnage,A Realm Reborn / Endwalker,A Realm Reborn,Contexte vérifié,"BNpcName:2821 (2.3), Tour de Syrcus ContentFinderCondition:102",a realm reborn / endwalker
 lx:ffxiv:f370ed28-ee0d-58ea-ba43-fa239998e666,Amphithéâtre d'Akh Afah,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
 lx:ffxiv:3e1b8a61-6910-5064-954a-27d02943787c,An Lad,personnage,Shadowbringers,Shadowbringers,Historique des mises à jour,ENpcResident:1031890 (5.1),shadowbringers
 lx:ffxiv:d7497683-0e6f-5bda-9a82-0fdb19eb05db,Anabaseios,instance,Endwalker,Endwalker,Contexte vérifié,Notice du lexique et sources du jeu,
@@ -788,7 +788,6 @@ lx:ffxiv:98695c26-34bd-56eb-b502-31b668b778a2,Doton,action,,A Realm Reborn,Histo
 lx:ffxiv:b4dd3854-16bc-5c91-8341-e08e99927e9b,Double ferrage,objet,,,Rattachement à confirmer,,
 lx:ffxiv:d4f98e68-459d-5afa-be90-0ae3759ba884,Double lame,objet,,,Rattachement à confirmer,,
 lx:ffxiv:c93f7663-95fd-5d19-ab25-f95798ab9c67,Doubles lames,objet,,,Rattachement à confirmer,,
-lx:ffxiv:973aa532-4d41-5cbb-9b74-681fca54594e,Douze,lore,,A Realm Reborn,Contexte vérifié,Épopée 2.x et épisodes du VIIe fléau,
 lx:ffxiv:c547cd40-7f14-536d-9196-bd0076bf4fd3,DPS,role,A Realm Reborn,A Realm Reborn,Contexte vérifié,Notice du lexique et sources du jeu,
 lx:ffxiv:dc8a89f6-4f11-54a9-9c4e-1cf9c499933a,DPS check,gameplay,,,Rattachement à confirmer,,
 lx:ffxiv:bf2c1164-10e2-5006-a5a9-10387e833cab,DPS de mêlée,profession,A Realm Reborn,A Realm Reborn,Contexte vérifié,Notice du lexique et sources du jeu,
@@ -1508,14 +1507,11 @@ lx:ffxiv:ebd69369-e87c-592b-a537-485a0e4b8a94,Kuplo Kopp,personnage,A Realm Rebo
 lx:ffxiv:6dc7033b-3da5-5cbc-8fdb-1a30fc2121b1,Kupo,bestiaire,,,Rattachement à confirmer,,
 lx:ffxiv:7f6a9103-6e07-5cce-b965-e76975f6d35c,Kurenai,personnage,Stormblood,Stormblood,Historique des mises à jour,ENpcResident:1022021 (4.0),stormblood
 lx:ffxiv:6029f766-8891-5829-80b6-10c84c1298b1,L'Aire,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:39,heavensward
-lx:ffxiv:8890cf3c-8751-51a7-a054-7790c6fd4ca2,L'Amphithéâtre d'Akh Afah,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
 lx:ffxiv:9f546f11-ce54-5469-940c-b2229d5ec428,L'Anagnorisis,lieu,Endwalker,Endwalker,Historique des mises à jour,PlaceName:3928 (6.0),endwalker
 lx:ffxiv:835eb258-da61-5483-b3e1-4a68a1597c1f,L'Anticréation,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1115,
 lx:ffxiv:dbb52c94-2868-5797-99a4-05d182259ae1,L'Antitour,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:141,heavensward
-lx:ffxiv:01333833-0027-5b09-a96b-da2230c7e2bc,L'Aporie,lieu,Endwalker,Endwalker,Historique des mises à jour,PlaceName:3852 (6.0),endwalker
 lx:ffxiv:b736c566-24c4-5c46-9d4a-ea5008cb4a91,L'Arboretum Sainte-Mocianne,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:41,heavensward
 lx:ffxiv:0e64a7c8-3da9-5302-94bc-e130ecbffa46,L'Arboretum Sainte-Mocianne (brutal),instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:584,stormblood
-lx:ffxiv:2aaa9200-2e8d-57cd-bdfb-b16b5f49e9f7,L'Arbre du jugement,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
 lx:ffxiv:5b100aa7-3afa-56a8-bac8-4a235e54440c,L'Assise,lieu,Heavensward,Heavensward,Contexte vérifié,Zones et personnages de l’épopée 3.x et du Règne de Thordan,heavensward
 lx:ffxiv:82f1e2a4-959e-5911-9a0b-59b822a94c04,L'Atelier abandonné de Matoya,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:746,shadowbringers
 lx:ffxiv:bb01f62e-08a6-5eaa-a066-ddea91c0c8f5,L'Avancée de la Foi,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
@@ -1527,7 +1523,6 @@ lx:ffxiv:a2900a03-7b92-578b-b6ab-fa9771506484,L'Enclume,lieu,Heavensward,Heavens
 lx:ffxiv:ae3de7ad-88f5-524d-b632-6c252f7b16e8,L'Entrepont,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:701 (2.0),
 lx:ffxiv:d607edf9-93f0-50ca-8533-bf1b1aae4ec5,L'Escarre,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:585,stormblood
 lx:ffxiv:bca863c5-c7d4-5cad-9792-682bc93053f2,L'Étendue de Rhalgr,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:2403 (4.0),stormblood
-lx:ffxiv:c90cc171-e60f-59b4-9c56-77e8e70e3588,L'Hoirie recouvrée,lieu,Dawntrail,Dawntrail,Historique des mises à jour,PlaceName:4509 (7.0),dawntrail
 lx:ffxiv:953c3989-4da9-51a4-8b17-008de3f69382,L'hydre d'Halatali,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:75,
 lx:ffxiv:ea1ae3ae-c35f-547f-8f55-931ce0817278,L'Hyperborée,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:787,endwalker
 lx:ffxiv:43f8117d-7f6b-540d-96c6-d55f4a0f2578,L'Hypogée de Tam-Tara,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:2,a realm reborn
@@ -1540,30 +1535,22 @@ lx:ffxiv:ab625083-92d2-51a1-9c72-65762c9421fe,L'Îlot des Amertumes,instance,Sto
 lx:ffxiv:de5da8e9-63e4-5a22-8994-1b12cebe86ed,L'Immensité bleue,instance,,Heavensward,Contexte vérifié,"ContentFinderCondition:86–89,120,168–193,220 et épopée 3.x",
 lx:ffxiv:67a7bb20-f611-57ea-9908-7e634e712126,L'Issue aux Impasses,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:792,endwalker
 lx:ffxiv:8a9ad476-5a6a-5150-888b-8f23fd7cde32,L'Observatoire,lieu,Shadowbringers,Shadowbringers,Territoire du jeu,"Territoires de PlaceName:3223, PlaceName:385",shadowbringers
-lx:ffxiv:ca021129-d0f4-592f-8155-1ade898baf0d,L'Omphalos,lieu,Endwalker,Endwalker,Contexte vérifié,"ContentFinderCondition:783–811,869,896,936–965 et zones de l’épopée 6.x",
 lx:ffxiv:23e4b9fc-af99-5308-af41-2f8ffe7bdb30,L'Origenèse,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:825,dawntrail
 lx:ffxiv:8c449052-235f-5707-937e-069e71a1c981,La Canopée,lieu,,A Realm Reborn,Contexte vérifié,Zones et donjons de l’Éorzéa d’A Realm Reborn,
-lx:ffxiv:6d22c185-9860-59ee-a00f-933468cf01fa,La Chaire de l'Exilée,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:949,
 lx:ffxiv:a9d0e458-0c45-5f0e-a603-a8bfda116994,La chimère dhorme du Coerthas,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:74,
-lx:ffxiv:4e7feb9d-484e-5aab-97a4-976fe441d28b,La Chrysalide,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:84,
 lx:ffxiv:2a3aff09-7373-5fa3-9de3-9d47171a1dec,La Cité engloutie de Skalla,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:279,stormblood
 lx:ffxiv:5b0bac48-a975-5f74-abce-242335152ce4,La Clairière de Jade,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:290,
 lx:ffxiv:9ea02c15-8bc0-5bbc-8158-da8ffcad01ba,La Cloche de cristal,lieu,,,Rattachement à confirmer,,
 lx:ffxiv:3b9506ee-10f2-5991-b5ed-f1f0d3b0153c,La Coupe,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:427 (2.0),
-lx:ffxiv:5fdaed78-95a8-51e2-9a4c-a60554d29847,La Couronne de l'Immaculé,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:666,
-lx:ffxiv:9a539550-0227-5ee4-abd6-1f5d96716a54,La Crique aux tributs,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:243,
 lx:ffxiv:f61a0d73-df68-557b-a5ce-2c012f747e0d,La Force de Bardam,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:240,stormblood
 lx:ffxiv:2200a389-a8a3-5a69-af73-861e4367cb4f,La Forteresse de Dzemael,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:13,a realm reborn
-lx:ffxiv:c153361b-6118-58ed-8559-c1aeec434862,La Fracture abyssale,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:964,
 lx:ffxiv:fe64d885-8d32-51c4-8f67-79a0b02802ca,La Gardienne de l'Immémorial,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1027,dawntrail
 lx:ffxiv:30f2da75-c6a1-554a-9fba-1ea3ec841d03,La Grande bibliothèque de Gubal,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:31,heavensward
 lx:ffxiv:69fc5091-1ab5-5257-9b68-9fd704c7f542,La Grande bibliothèque de Gubal (brutal),instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:196,heavensward
 lx:ffxiv:6280d53f-eed2-53c5-a4eb-14ee877c6a75,La Grande Chasse,instance,,Stormblood,Contexte vérifié,"ContentFinderCondition:240,241,243,278,279,281,474,550 et exploration d’Othard",
 lx:ffxiv:37aa1b16-9bc3-5617-9331-4e42b3a2ba3e,La grande prairie de Paglth'an,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:777,shadowbringers
 lx:ffxiv:0fb418c7-7a47-52c9-870c-17e0e06e24be,La guerre du chant des dragons (fatal),instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:788,
-lx:ffxiv:6435db7e-7256-50e8-8d28-46d5c56f06b4,La Macle de Syrcus,lieu,Shadowbringers,Shadowbringers,Contexte vérifié,"ContentFinderCondition:656–739, épopée du Premier Reflet et campagne de Bozja",shadowbringers
 lx:ffxiv:0074a1d6-6f3e-589b-b523-7cca3d4b96bf,La Mélodie de l'eau,lieu,,,Rattachement à confirmer,,
-lx:ffxiv:92891ef5-eeda-5dae-a5a4-361ec5424756,La Mémoire vivante,lieu,Dawntrail,Dawntrail,Historique des mises à jour,PlaceName:4510 (7.0),dawntrail
 lx:ffxiv:cb5a0d5c-8733-5b95-8b59-60c8f9c4bc9b,La Mer du Chant des sirènes,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:238,stormblood
 lx:ffxiv:0d2bad21-005a-5e3d-8bcb-55c28af1968e,La Muraille de Baelsar,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:219,heavensward
 lx:ffxiv:fe0e2491-a59d-5bd6-82e0-cbba570d355e,La Nécropole intemporelle,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1061,
@@ -1573,11 +1560,9 @@ lx:ffxiv:eeb06f25-e484-50ec-9041-94705ac312d1,La Remontée de l'Ihuykatumu,insta
 lx:ffxiv:46d17b51-dfa7-5769-bcdf-5fa09a898240,La Tempête,lieu,Shadowbringers,Shadowbringers,Historique des mises à jour,PlaceName:2958 (5.0),shadowbringers
 lx:ffxiv:13ec8832-6481-5c31-b0f4-e9ee2acdb7a8,La Toison des tempêtes,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:870,
 lx:ffxiv:d3e5aa24-58ed-56ab-b21b-3cdba5d236f7,La tour de Babil,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:785,endwalker
-lx:ffxiv:b1d266cc-eaa4-5b11-8208-c32950d15fcc,La Tour de Syrcus,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
 lx:ffxiv:66dd9b54-9c46-5d2c-a999-3749aeb2b419,La tour de Zott,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:783,endwalker
 lx:ffxiv:a845427e-c566-576f-b7bb-9e6465c6310a,La Traversée de Norvrandt,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:737,shadowbringers
 lx:ffxiv:60725406-d1bf-58f4-9df3-f564ba50eb09,La Vallée des Pampas,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:834,dawntrail
-lx:ffxiv:51c5c849-9b40-557f-ab11-5ba17bff6f50,La Valse du Monarque,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:657,
 lx:ffxiv:d3ac58da-55b4-578a-9323-7f63c9bc2e4d,La Voûte,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:34,heavensward
 lx:ffxiv:9cb80fa7-4b43-5ef0-974d-2c0be39b39e8,La Ziggourat,lieu,Stormblood,Stormblood,Contexte vérifié,Notice du lexique et sources du jeu,
 lx:ffxiv:ee33241c-2212-578c-b82b-d9cfa0e403fd,Labyrinthe de Bahamut,lieu,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
@@ -1615,7 +1600,6 @@ lx:ffxiv:38051cb2-4854-5033-a16c-69d2d81ec923,Lazurite,objet,,Shadowbringers,His
 lx:ffxiv:25315250-2d9b-53ae-a241-b3c18ab84db2,LB,gameplay,,A Realm Reborn,Contexte vérifié,"Manuel de jeu d’A Realm Reborn, combat et groupe",
 lx:ffxiv:1ab1d865-bb27-50ce-818b-075bdf96c03b,Le Bivouac de Brayflox,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:8,a realm reborn
 lx:ffxiv:eb38942a-047d-5ca8-9e4f-b298268a8d1b,Le Bivouac de Brayflox (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:20,a realm reborn
-lx:ffxiv:a8539aab-b247-5160-825b-259259133b28,Le Briseur de marées,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
 lx:ffxiv:dc972bec-9e2d-541b-86c6-d108e6524d1b,Le cénote des Cieux infinis,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:829,dawntrail
 lx:ffxiv:3496d54b-e26a-5488-8832-a752566b2145,Le centre de recherche de Yuweyawata,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1008,dawntrail
 lx:ffxiv:4cd2f02a-2ac1-58d2-a7da-0b6a1427a0ee,Le Château d'Amdapor,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:14,a realm reborn
@@ -1624,21 +1608,14 @@ lx:ffxiv:78ecdffe-1b8a-5d6e-abd9-e1895282893d,Le Château de Doma,instance,Storm
 lx:ffxiv:f3bbad02-0d40-5791-8b18-61b5241273ba,Le Château de Kugane,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:262,stormblood
 lx:ffxiv:e855c623-f2d7-5cd3-952d-cc3fbdefd9c5,Le Château de Shisui,instance,Stormblood,Stormblood,Contexte vérifié,"ContentFinderCondition:240,241,243,278,279,281,474,550 et exploration d’Othard",stormblood
 lx:ffxiv:d881a3d1-9f9a-570b-9e7b-2962f9fa851f,Le Château de Troïa,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:869,endwalker
-lx:ffxiv:92cd99ce-dd5b-55a7-a7b7-53f160cfde23,Le Clyteum,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1011,dawntrail
 lx:ffxiv:9abc3193-dae7-53aa-9cd5-c1506a0bed6e,Le Compas de l'Hirondelle,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:536,stormblood
-lx:ffxiv:e5f93633-eb79-5c0b-bb77-c55fbd9ae846,Le Concile,lore,,Shadowbringers,Contexte vérifié,"Épopée 5.x, historique de Bozja et mises à jour 5.x",
 lx:ffxiv:774f4819-e086-54df-990b-8bda5aaa9581,Le Continuum fractal,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:35,heavensward
 lx:ffxiv:aaf5fe70-68a4-5158-abb7-1b153b6aafca,Le Continuum fractal (brutal),instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:285,stormblood
 lx:ffxiv:6b9ee12e-283c-53d4-be83-4b4da650cf50,Le Convoi maléfique,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1076,
 lx:ffxiv:2fc03ee5-9bac-5be6-8469-420872275414,Le Cosmos coruscant,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:692,shadowbringers
 lx:ffxiv:8148f812-3adb-50d5-99d7-0d09837e8af8,Le Couvercle des enfers,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:284,stormblood
 lx:ffxiv:3d582372-eec5-53b6-bb74-4cd7ad23589b,Le Cratère des Martyrs,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:802,
-lx:ffxiv:d5d0915b-b59b-5f82-9a8c-4f7f071fcff7,Le Cratère des tisons,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:56,
 lx:ffxiv:e2cc0b76-c35e-5bd9-85f2-f37b9acbf005,Le Cristal-mère,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:790,
-lx:ffxiv:44171bff-6305-59e0-bccf-7b30c1932e01,Le Dalriada,instance,,Shadowbringers,Contexte vérifié,"Épopée 5.x, historique de Bozja et mises à jour 5.x",
-lx:ffxiv:9caf672f-04db-5082-bf29-859c0ac50d8d,Le Dauphin noyé,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:715 (2.0),
-lx:ffxiv:9a6f877d-028e-54f4-8e02-c08049477507,Le Dédale antique,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
-lx:ffxiv:9c92b061-26b2-56e8-af81-547cf7eb6d43,Le domaine de Shinryu,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:278,
 lx:ffxiv:7c7a03e6-09c1-5cab-8beb-e14e2c4c5a14,Le Gardien du lac,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:32,a realm reborn
 lx:ffxiv:ac4b9654-f271-533a-8d0a-1e5d30a72b44,Le Gouffre hurlant,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:12,a realm reborn
 lx:ffxiv:b8b40640-e36f-5a65-884a-eebe09283662,Le Laboratoire de magismologie,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:38,heavensward
@@ -1648,26 +1625,18 @@ lx:ffxiv:073df199-c9c6-50e9-a573-62d659744f30,Le Maelstrom,organisation,A Realm 
 lx:ffxiv:a8fdeba2-8190-51db-998d-e3002146b0a7,Le Manoir des Haukke,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:6,a realm reborn
 lx:ffxiv:78016f6f-bfb0-5b84-96d5-2be23098dcf2,Le Manoir des Haukke (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:19,a realm reborn
 lx:ffxiv:de67dce8-6154-5092-b7be-1139fe91e5e2,Le Mésoterminal,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1028,dawntrail
-lx:ffxiv:39fe3b60-d256-5407-8b19-ee7920d42c00,Le Monde des Ténèbres,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
-lx:ffxiv:9d710e72-0dee-569a-89a3-34e08debb5e0,Le Mont du Supplice,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:886,
 lx:ffxiv:85f0376e-8856-52f0-9bbe-8c31fdeba13d,Le Mont Gulg,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:659,shadowbringers
 lx:ffxiv:d09ec850-df67-5850-afbe-123ad13e9eb3,Le Nid des Lamentations,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:596,
-lx:ffxiv:561c6074-1600-59f6-9aeb-6a03306d10f8,Le Nombril,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:57,
 lx:ffxiv:cbe1eac3-3d0c-5152-afae-1c1dd928d2f2,Le Palais du Vagabond,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:10,a realm reborn / shadowbringers
 lx:ffxiv:0814b9f8-c91e-5deb-94ec-af1d47d67851,Le Palais du Vagabond (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:30,a realm reborn
 lx:ffxiv:4c677282-9fac-5a95-b638-151ac036d109,Le Parc-aux-Errants,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:981,dawntrail
 lx:ffxiv:a16b4409-49c2-5c3d-9ee6-d476672db3a2,Le Phare de Sirius,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:17,a realm reborn
 lx:ffxiv:1a8a491c-17eb-5300-967d-defd9b6fd26b,Le Phare de Sirius (brutal),instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:40,heavensward
-lx:ffxiv:08c8c2f2-5563-5c38-ad1f-8dcfdd5f2932,Le Pinacle de l'Éternité,lieu,Dawntrail,Dawntrail,Contexte vérifié,"Épopée de Tural, Échos de Vana’diel et exploration 7.x",dawntrail
 lx:ffxiv:4de66b2d-c3e9-5649-98a9-28b7d9db3c39,Le Pont Ohashi,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:595,
-lx:ffxiv:33478953-aa3a-52e3-adb4-e7aecc4c8dea,Le Praetorium,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:16,a realm reborn
 lx:ffxiv:639f4765-86bc-5e60-9fde-138c987aed4d,Le Prisme de l'Aitia,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:786,endwalker
 lx:ffxiv:aef711b3-0cdc-5a97-9d71-89d0759edca9,Le Puits de Malikah,lieu,Shadowbringers,Shadowbringers,Historique des mises à jour,PlaceName:3028 (5.0),shadowbringers
-lx:ffxiv:b2650515-581c-5e01-889b-904c5a619983,Le Râle de l'Agonie,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:687,
 lx:ffxiv:8111d1b4-7296-531d-86ea-9c281c25fd1e,Le Récital de la Chanteuse,instance,,,Rattachement à confirmer,,
 lx:ffxiv:4e3f29ae-10c0-5816-a991-197c071eefd6,Le Repaire,lieu,Dawntrail,Dawntrail,Historique des mises à jour,PlaceName:4654 (7.0),dawntrail
-lx:ffxiv:28def11c-7d2c-524f-9720-7e6079f4e192,Le Répons final,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:796,
-lx:ffxiv:7ca73afc-c0d5-50f3-ad4b-f32a898d2102,Le Sanctuaire du Serment,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1030,
 lx:ffxiv:9a0f318e-b242-59e5-9cd6-78f31e442e7b,Le Sillage brumeux,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1064,dawntrail
 lx:ffxiv:e169abab-fae2-5a9b-b5d1-cb3d8caeeb7e,Le Souterrain lunaire,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:823,endwalker
 lx:ffxiv:e36dc7ca-9a7b-564d-a120-70aa68f0b496,Le temple doré d'Araya,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:69,
@@ -1675,8 +1644,6 @@ lx:ffxiv:b66b6728-ace9-55b6-b01d-dfed38fda2a8,Le Temple du Poing,instance,Stormb
 lx:ffxiv:444fdd7b-dfe3-54ba-9e86-5a2984ef9ec6,Le Temple enseveli de Qarn,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:9,a realm reborn
 lx:ffxiv:8206e408-6d0e-538d-b0c6-dbbccff0fda5,Le Temple enseveli de Qarn (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:26,a realm reborn
 lx:ffxiv:54d7e849-7774-5038-a7fb-1b303d0dea7b,Le Tillac,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:700 (2.0),
-lx:ffxiv:f381f851-d99f-5337-9666-924940e3d251,Le Tillac des Cirrus,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:781,
-lx:ffxiv:64f34ff8-f5e0-58b2-ba9f-17ccc4b7226c,Le Trône du Sacrifice,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:738,
 lx:ffxiv:bae89dbc-9b05-5283-9adb-5399aec38264,Le Val d'Aurum,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:5,a realm reborn
 lx:ffxiv:1ea8ba54-75ac-58e1-bf78-3897c406932f,Le Vigile de pierre,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:11,a realm reborn
 lx:ffxiv:ade07dee-3ea1-5846-a3de-47695f0980e2,Le Vigile de pierre (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:25,a realm reborn
@@ -1691,19 +1658,15 @@ lx:ffxiv:b797d6e3-13d1-55a8-b50a-240b09a9446a,Leofard Mist,personnage,,,Rattache
 lx:ffxiv:92d2efbb-8679-53bd-90ae-b5a92eab5bca,Les Canalisations de Sil'dih,instance,Dawntrail,Endwalker,Contexte vérifié,Donjons à embranchements et alternatifs introduits en 6.25,dawntrail
 lx:ffxiv:8586da58-e995-5b6b-9e0c-60e6fe398fbc,Les Contreforts,lieu,Heavensward,Heavensward,Contexte vérifié,Zones et personnages de l’épopée 3.x et du Règne de Thordan,heavensward
 lx:ffxiv:3cea8ae3-c16e-5101-ad68-9a9151ef1586,Les Douze,organisation,A Realm Reborn,A Realm Reborn,Contexte vérifié,Notice du lexique et sources du jeu,
-lx:ffxiv:c56dfb14-ebab-52eb-bf6a-2126afb9c467,Les Héritiers,lore,,A Realm Reborn,Contexte vérifié,Épopée 2.x et épisodes du VIIe fléau,
-lx:ffxiv:9f53b704-ed97-502c-a4a1-82ea20013be1,Les Immortels,lore,,A Realm Reborn,Contexte vérifié,Épopée 2.x et épisodes du VIIe fléau,
 lx:ffxiv:2c5de32c-59db-5453-9cc5-73d3cb98bf18,Les Lacs,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:2408 (4.0),stormblood
 lx:ffxiv:0aa64db7-5bfb-50e2-ad06-c42ee89cdc4b,Les Marges,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:1958 (4.0),stormblood
 lx:ffxiv:3d63b5ef-2f46-5a05-985f-a24cd8799a1e,Les Mers du Sud,lieu,,,Rattachement à confirmer,,
 lx:ffxiv:44661c63-7efc-504c-9f8e-34bb1ce13b00,Les Mille Gueules de Toto-Rak,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:1,a realm reborn
 lx:ffxiv:070b9e37-388c-577d-948e-8594556d7ffb,Les Mines de Clochecuivre,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:3,a realm reborn
 lx:ffxiv:46338f07-6ecd-5728-a7d2-80064d06e529,Les Mines de Clochecuivre (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:18,a realm reborn
-lx:ffxiv:e985fd7b-c7ae-5444-a93d-1a18741b83d6,Les Nuées de Brandons,instance,Shadowbringers,Shadowbringers,Table du jeu,ContentFinderCondition:717,
 lx:ffxiv:d955bf27-9c06-5bcb-9a80-460bb559955e,Les Pics,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:1959 (4.0),stormblood
 lx:ffxiv:28535f97-bdfc-5d46-a4cd-5d9c5dcd588b,Les Piliers,lieu,Heavensward,Heavensward,Contexte vérifié,Zones et personnages de l’épopée 3.x et du Règne de Thordan,heavensward
 lx:ffxiv:55fd9a99-7321-50b7-9504-f016f2e3f80d,Les Quatre Bêtes sacrées,lore,,Stormblood,Contexte vérifié,Mises à jour 4.x et épopée de la Mer de Rubis et d’Ala Mhigo,
-lx:ffxiv:6c6564ae-17fa-53e5-a0ea-fa1e6717d3ae,Les Sables mouvants,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:615 (2.0),
 lx:ffxiv:9840a0ec-e05a-5e1d-bcbd-d7a025ecc379,Les Sources oubliées,lieu,,,Rattachement à confirmer,,
 lx:ffxiv:e9c80442-4005-5153-9180-02abedefd349,Les Ténèbres de Ghimlyt,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:611,stormblood
 lx:ffxiv:35fc684f-70a5-5ef3-8c85-bdfd4bf987d8,Les Vestiges de la cité d'Amdapor,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:22,a realm reborn
@@ -2121,7 +2084,7 @@ lx:ffxiv:8fa8fbff-7f77-598b-ad18-cbf8cce319db,Objet de collection,objet,,,Rattac
 lx:ffxiv:0664ecef-1e43-5836-81bd-57f3a342ae06,Oblivion,personnage,Dawntrail,Dawntrail,Contexte vérifié,"Épopée de Tural, Échos de Vana’diel et exploration 7.x",dawntrail
 lx:ffxiv:03784150-2202-5d85-8cc6-fdd7921e3603,Oboro,personnage,A Realm Reborn,A Realm Reborn,Historique des mises à jour,ENpcResident:1010139 (2.4),
 lx:ffxiv:71c40438-1e68-58a0-a0d9-2b0bda460d36,Observateur,peuple,,,Rattachement à confirmer,,
-lx:ffxiv:f07db241-09b8-544a-97c6-ad088e0fa36d,Observatoire,lieu,Shadowbringers,Shadowbringers,Territoire du jeu,"Territoires de PlaceName:3223, PlaceName:385",
+lx:ffxiv:f07db241-09b8-544a-97c6-ad088e0fa36d,Observatoire,lieu,Shadowbringers,A Realm Reborn,Contexte vérifié,"PlaceName:385 (2.0), Observatoire du Coerthas",
 lx:ffxiv:9553dd9e-7f5b-57bc-862e-3554a5296c1d,Obsidienne,objet,,,Rattachement à confirmer,,
 lx:ffxiv:c19a93f8-d597-5773-8048-9d347e653c6c,Occultiste,profession,A Realm Reborn,A Realm Reborn,Table du jeu,ClassJob:7,
 lx:ffxiv:9ebcb4bb-0a05-56f2-928e-29c88e903bb0,Océan Indigo,lieu,,,Rattachement à confirmer,,

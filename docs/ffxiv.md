@@ -1,8 +1,14 @@
 # Lexique FFXIV
 
+## Version 0.14
+
+Le catalogue regroupe 37 paires de titres qui désignent la même entité. « Dédale antique » et « Le Dédale antique » comptent comme une seule proposition. Les deux formes permettent de gagner quand le Dédale antique est le mot mystère. Les anciennes sauvegardes reconnaissent les identifiants fusionnés. [Liste des paires et références](../scripts/ffxiv_article_aliases.py)
+
+Amon est disponible dès A Realm Reborn, où il apparaît comme boss de la Tour de Syrcus en 2.3. « Observatoire » désigne le lieu du Coerthas d’A Realm Reborn. « L’Observatoire » désigne le lieu de la Tempête dans Shadowbringers. [Relevé des extensions](references/ffxiv-extensions.csv)
+
 ## Version 0.13
 
-L’audit couvre les 3 140 entrées du lexique. Pour chacune, le relevé indique l’extension utilisée en 0.12, l’extension retenue et sa preuve, ou le statut du rattachement qui reste à confirmer. Les sélections cumulatives utilisent l’extension retenue. « Tout le jeu » donne accès au lexique complet. [Consulter le relevé entrée par entrée](references/ffxiv-extensions.csv)
+L’audit couvre les 3 140 entrées du lexique. Pour chacune, le relevé indique l’extension utilisée en 0.12, l’extension retenue et sa preuve, ou le statut du rattachement qui reste à confirmer. Les sélections cumulatives utilisent l’extension retenue. « Tout le jeu » donne accès au lexique complet. [Relevé de la version 0.13](https://github.com/LaFoireLunaire/Lexicalis/blob/cb0d8d34f848b42e9c81e9b02ed002aed41cfefa/docs/references/ffxiv-extensions.csv)
 
 La datation combine les identifiants des tables du jeu, leur historique par mise à jour et les liens vérifiés avec les quêtes, les zones et les instances. Une zone est rattachée à la période où elle devient jouable. L’historique des lignes peut refléter un ajout technique ou une réédition. Les étiquettes historiques sont conservées dans le relevé pour faciliter les contrôles.
 

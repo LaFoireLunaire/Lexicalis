@@ -1,10 +1,11 @@
 import { chooseHint, GameError, randomIndex } from '../assets/engine.js?v=ffxiv-proximity-1';
-import './entites_runtime.js?v=ffxiv-filtres-2';
+import './entites_runtime.js?v=ffxiv-articles-1';
 
 const { norm, createResolver, guess } = globalThis.LexicalisEntities;
 
 function makeEntry(result, kind) {
-  return { word: result.saisie, key: norm(result.saisie), entityId: result.entite_id, index: result.index,
+  return { word: result.saisie, key: norm(result.variante_article ? result.libelle_fr : result.saisie),
+    entityId: result.entite_id, index: result.index,
     temperature: result.temperature, targetAlias: result.statut === 'appellation_cible', kind };
 }
 
@@ -36,26 +37,32 @@ export class FfxivGame {
       const seen = new Set();
       const entries = [];
       let won = false;
-      for (const entry of stored) {
+      for (const [position, entry] of stored.entries()) {
         if (typeof entry?.text !== 'string' || typeof entry.entityId !== 'string' || won) return null;
         const kind = legacy ? 'guess' : entry.kind;
         if (kind !== 'guess' && kind !== 'hint') return null;
         const result = guess(this.resolver, entry.text, target, this.temperature, entry.entityId, true);
         const previousLabel = this.previousLabels.get(entry.entityId);
         if (!result.entite_id) return null;
+        // A proposal could have named a distinct entry before its article forms were merged.
+        const historicNeighbor = result.gagne && result.variante_article &&
+          !(kind === 'guess' && outcome === 'won' && position === stored.length - 1);
         if (kind === 'hint') {
           const currentHint = result.entite_id !== target && entry.text === result.libelle_fr;
           const historicalHint = entry.entityId !== target && entry.text === previousLabel;
-          if (!currentHint && !historicalHint) return null;
+          const mergedHint = historicNeighbor && (entry.text === result.libelle_fr || entry.text === previousLabel);
+          if (!currentHint && !historicalHint && !mergedHint) return null;
         }
         const row = makeEntry(result, kind);
+        if (historicNeighbor) Object.assign(row, { temperature: 99.99, targetAlias: true, historicNeighbor });
         // Keep the original ID so two historical senses stay distinct in the save after a merge.
         row.entityId = entry.entityId;
-        const key = legacy ? row.key : `${entry.entityId}:${row.key}`;
+        const spelling = norm(entry.text);
+        const key = `${legacy ? spelling : `${entry.entityId}:${spelling}`}${historicNeighbor ? ':historic-neighbor' : ''}`;
         if (seen.has(key)) return null;
         seen.add(key);
         entries.push(row);
-        won = result.gagne;
+        won = result.gagne && !historicNeighbor;
       }
       if (won !== (outcome === 'won')) return null;
       const sequence = snapshot.lastSequence;
@@ -123,7 +130,8 @@ export class FfxivGame {
     if (result.statut === 'ambigu') return { choices: result.candidats };
 
     const entry = makeEntry(result, 'guess');
-    const previous = this.entries.findIndex(row => row.index === entry.index && row.key === entry.key);
+    const previous = this.entries.findIndex(row => row.index === entry.index && row.key === entry.key &&
+      row.targetAlias === entry.targetAlias);
     if (previous !== -1) this.lastSequence = previous;
     else {
       this.record(entry);
@@ -156,7 +164,8 @@ export class FfxivGame {
   result() {
     let attempts = 0;
     const entries = this.entries.map((entry, sequence) => ({
-      word: entry.word, index: entry.index, temperature: entry.temperature, targetAlias: entry.targetAlias,
+      word: entry.word, index: entry.index, temperature: entry.temperature,
+      targetAlias: entry.targetAlias && !entry.historicNeighbor,
       progression: this.progression(entry), kind: entry.kind, sequence,
       attempt: entry.kind === 'guess' ? ++attempts : null,
     }));

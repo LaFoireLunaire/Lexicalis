@@ -99,6 +99,58 @@ test('FFXIV restores a hint that only became a target alias after an identity me
   assert.equal(game.guess('Sahuagin').state.outcome, 'won');
 });
 
+function makeGameWithArticles(draw = 0) {
+  const catalogue = {
+    entities: [{ id: 'amon', libelle_fr: 'Amon' },
+      { id: 'dedale', libelle_fr: 'Dédale antique', formes_reference_fr: ['Dédale antique', 'Le Dédale antique'] }],
+    aliases: [{ normalise: 'amon', entites: ['amon'] }, { normalise: 'dedale antique', entites: ['dedale'] },
+      { normalise: 'le dedale antique', entites: ['dedale'] }, { normalise: 'labyrinth of the ancients', entites: ['dedale'] }],
+    candidates: ['amon', 'dedale'], redirects: { 'le-dedale': 'dedale' }, previousLabels: { 'le-dedale': 'Le Dédale antique' },
+  };
+  return new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => draw);
+}
+
+test('FFXIV accepts either verified article form as the same attempt and the same winning answer', () => {
+  const game = makeGameWithArticles();
+  game.start();
+  const guess = game.guess('Le Dédale antique');
+  assert.deepEqual(game.guess('Dédale antique'), guess);
+  assert.deepEqual(game.giveUp().state.neighbors.map(row => row.word), ['Amon', 'Dédale antique']);
+
+  const target = makeGameWithArticles(1);
+  for (const word of ['Dédale antique', 'Le Dédale antique']) {
+    target.start();
+    assert.equal(target.guess('Labyrinth of the Ancients').state.entries[0].temperature, 99.99);
+    const won = target.guess(word);
+    assert.equal(won.state.outcome, 'won');
+    assert.equal(won.state.entries[1].temperature, 100);
+    assert.deepEqual(target.start(won.snapshot).state, won.state);
+  }
+});
+
+test('FFXIV restores a game whose target and earlier proposal were later merged as article forms', () => {
+  const old = { schemaVersion: 2, target: 'le-dedale', outcome: 'playing', lastSequence: 0,
+    entries: [{ text: 'Dédale antique', entityId: 'dedale', kind: 'guess' }] };
+  const game = makeGameWithArticles();
+  const ongoing = game.start(old);
+  assert.equal(ongoing.snapshot.target, 'dedale');
+  assert.equal(ongoing.state.outcome, 'playing');
+  assert.equal(ongoing.state.entries[0].temperature, 99.99);
+  assert.equal(ongoing.state.entries[0].targetAlias, false);
+  const won = game.guess('Dédale antique');
+  assert.equal(won.state.outcome, 'won');
+  assert.equal(won.state.attempts, 2);
+  assert.deepEqual(game.start(won.snapshot).state, won.state);
+
+  const hint = game.start({ ...old, entries: [{ ...old.entries[0], kind: 'hint' }] });
+  assert.equal(hint.state.hints, 1);
+  assert.deepEqual(game.start(hint.snapshot).state, hint.state);
+  const earlierWin = game.start({ ...old, outcome: 'won', lastSequence: 1,
+    entries: [...old.entries, { text: 'Le Dédale antique', entityId: 'le-dedale', kind: 'guess' }] });
+  assert.equal(earlierWin.state.outcome, 'won');
+  assert.deepEqual(earlierWin.state.entries.map(row => row.temperature), [99.99, 100]);
+});
+
 function makeGameWithFilters(draw = 0) {
   const entities = [
     { id: 'pct', libelle_fr: 'Pictomancien', type: 'profession' },

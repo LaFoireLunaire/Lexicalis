@@ -219,6 +219,8 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const palette = catalogue.entities.find(entity => entity.libelle_fr === 'Palette soustractive').id;
   const sahuagin = catalogue.entities.find(entity => entity.libelle_fr === 'Sahuagin').id;
   const arc = catalogue.entities.find(entity => entity.libelle_fr === 'Arc').id;
+  const amon = catalogue.entities.find(entity => entity.libelle_fr === 'Amon').id;
+  const maze = catalogue.entities.find(entity => entity.libelle_fr === 'Dédale antique');
   const groupsThrough = id => catalogue.expansions.slice(0, catalogue.expansions.findIndex(group => group.id === id) + 1);
   const stormblood = groupsThrough('stormblood').flatMap(group => group.candidates);
   const stormbloodIds = new Set(groupsThrough('stormblood').flatMap(group => group.entries));
@@ -228,6 +230,10 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const endwalkerNames = new Set(catalogue.entities.filter(entity => endwalkerIds.has(entity.id)).map(entity => entity.libelle_fr));
   assert.ok(catalogue.candidates.includes(targetFFXIV));
   assert.ok(catalogue.candidates.includes(palette));
+  assert.ok(catalogue.expansions[0].entries.includes(amon));
+  assert.ok(catalogue.expansions[0].candidates.includes(maze.id));
+  assert.deepEqual(maze.formes_reference_fr, ['Dédale antique', 'Le Dédale antique']);
+  assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'le dedale antique').entites, [maze.id]);
   for (const name of ['Eurêka', 'Pilier des Cieux', 'Arsenal de Baldesion']) {
     const id = catalogue.entities.find(entity => entity.libelle_fr === name).id;
     assert.ok(stormbloodIds.has(id) && !heavenswardIds.has(id), name);

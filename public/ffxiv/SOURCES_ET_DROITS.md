@@ -1,8 +1,12 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.14
+
+Les variantes d’article sont vérifiées dans les titres d’instance, les noms de lieu et les notices du jeu. L’objectif 6305 de la Tour de Syrcus nomme Amon, dont l’entrée de bestiaire 2821 date de la mise à jour 2.3. [Références des fusions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_article_aliases.py) · [Objectifs d’instance](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/InstanceContentTextData.csv#L811) · [Relevé actuel des extensions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/docs/references/ffxiv-extensions.csv)
+
 ## Révision 0.13
 
-L’audit des extensions rapproche les tables du jeu et l’historique communautaire des mises à jour à partir des identifiants des entrées. Le relevé inclut les sources retenues et les rattachements qui restent à confirmer. [Relevé des extensions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/docs/references/ffxiv-extensions.csv) · [Historique des mises à jour](https://github.com/xivapi/ffxiv-datamining-patches/tree/d6397410fa051a8a35827c6b7f97fc59dd00d5e5)
+L’audit des extensions rapproche les tables du jeu et l’historique communautaire des mises à jour à partir des identifiants des entrées. Le relevé inclut les sources retenues et les rattachements qui restent à confirmer. [Relevé de la version 0.13](https://github.com/LaFoireLunaire/Lexicalis/blob/cb0d8d34f848b42e9c81e9b02ed002aed41cfefa/docs/references/ffxiv-extensions.csv) · [Historique des mises à jour](https://github.com/xivapi/ffxiv-datamining-patches/tree/d6397410fa051a8a35827c6b7f97fc59dd00d5e5)
 
 ## Révision 0.12
 

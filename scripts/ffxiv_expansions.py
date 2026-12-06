@@ -152,7 +152,7 @@ def first(evidence):
 
 
 def audit_expansions(entities, candidates, aliases, tables, history, legacy_profiles, previous_groups,
-                     relation_proofs, document_path, norm):
+                     relation_proofs, document_path, norm, *, extra_contexts=()):
     patches, patch_rows = history
     registered, exact = find_references(entities, aliases, tables, document_path, norm)
     by_label = {entry['libelle_fr']: entry['id'] for entry in entities}
@@ -215,7 +215,7 @@ def audit_expansions(entities, candidates, aliases, tables, history, legacy_prof
     for slug, names in VOCABULARY_EXPANSIONS.items():
         for name in names:
             contextual[norm(name)] = Evidence(GROUP_INDEX[slug], 'Notice du lexique et sources du jeu')
-    for slug, source, names in CONTEXTS:
+    for slug, source, names in (*CONTEXTS, *extra_contexts):
         for name in names:
             contextual[norm(name)] = Evidence(GROUP_INDEX[slug], source)
 

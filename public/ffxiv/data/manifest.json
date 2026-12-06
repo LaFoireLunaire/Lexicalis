@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "version": "0.13",
-  "entityCount": 3140,
+  "version": "0.14",
+  "entityCount": 3103,
   "files": {
     "catalogue": {
-      "url": "catalogue-826239b0aee8f4fc.json",
-      "bytes": 1199915,
-      "sha256": "826239b0aee8f4fc485a85651ad8762f87521bc03e9a860e153a2cfb7dc1ee4c"
+      "url": "catalogue-21a43c72399fc839.json",
+      "bytes": 1200632,
+      "sha256": "21a43c72399fc839a5c40c9056b5f11d61a7d81bdd5c6c144955890a82696bf3"
     },
     "temperatures": {
-      "url": "temperatures-b0673e74b18b68f6.u16",
-      "bytes": 9856460,
-      "sha256": "b0673e74b18b68f6ba94c99fa60c62345e355d009d09a9c68612f72dcb3ace5e"
+      "url": "temperatures-32cc0a0dd06acef2.u16",
+      "bytes": 9625506,
+      "sha256": "32cc0a0dd06acef2f7d60942fe4601433276e1bb7baf91fcc9562681c115b0d3"
     }
   }
 }

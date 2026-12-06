@@ -17,7 +17,10 @@
       }
       if(senses.length>1&&selectedId===undefined)return {statut:'ambigu',saisie:text,candidats:senses.map(id=>({id,libelle_fr:byId.get(id).libelle_fr,type:byId.get(id).type}))};
       const id=selectedId??senses[0],entity=byId.get(id);
-      return {statut:'resolu',saisie:text,entite_id:id,index:entity.index,libelle_fr:entity.libelle_fr,est_reference_fr:entity.libelle_fr_confirme!==false&&key===norm(entity.libelle_fr),appellation_id:record.id};
+      const articleForm = entity.formes_reference_fr?.some(label => norm(label) === key) ?? false;
+      return {statut:'resolu',saisie:text,entite_id:id,index:entity.index,libelle_fr:entity.libelle_fr,
+        est_reference_fr:entity.libelle_fr_confirme!==false&&(key===norm(entity.libelle_fr)||articleForm),
+        variante_article:articleForm,appellation_id:record.id};
     }
     return {resolve,byId,aliases,entityId};
   }
