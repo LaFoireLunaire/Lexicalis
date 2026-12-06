@@ -7,8 +7,8 @@
   <meta name="description" content="Retrouvez un nom de Final Fantasy XIV grâce aux indices de proximité dans Lexicalis.">
   <title>Lexicalis · Final Fantasy XIV</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23e5bc78' d='M48 49A26 26 0 0119 7a27 27 0 1029 42'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../assets/style.css?v=ffxiv-proximity-1">
-  <script type="module" src="../assets/app.js?v=ffxiv-quality-1"></script>
+  <link rel="stylesheet" href="../assets/style.css?v=ffxiv-filtres-1">
+  <script type="module" src="../assets/app.js?v=ffxiv-filtres-1"></script>
 </head>
 <body>
 <div class="lexicalis">
@@ -26,7 +26,11 @@
   <main>
     <div class="game-layout">
       <section class="game-panel" aria-label="Votre partie">
-        <div class="panel-top"><div class="live-label"><span></span> PARTIE LIBRE</div>
+        <div class="panel-top">
+          <label class="expansion-picker" for="ffxiv-expansion">
+            Extension du prochain mystère
+            <select id="ffxiv-expansion" disabled><option value="">Toutes les extensions</option></select>
+          </label>
           <button type="button" id="give-up-button" class="text-button" disabled>Abandonner la partie</button>
           <button type="button" id="new-button" class="text-button" hidden disabled><span aria-hidden="true">↻</span> Nouvelle partie</button>
         </div>
@@ -70,7 +74,8 @@
   <h2 id="rules-title">Comment jouer à Lexicalis FFXIV</h2>
   <p>Retrouvez un nom de Final Fantasy XIV. Plus votre proposition est proche du mot mystère, plus sa température monte.</p>
   <ol>
-    <li>Proposez un nom, un titre ou un sigle. Si une appellation a plusieurs sens, choisissez celui que vous voulez proposer.</li>
+    <li>Proposez un nom ou un titre. Saisissez le nom complet des jobs et des classes. Si une appellation a plusieurs sens, choisissez celui que vous voulez proposer.</li>
+    <li>Le choix d’extension concerne le mot mystère. Il s’applique dès le choix si la partie est vide, ou lors de la prochaine partie. « Toutes les extensions » inclut aussi le vocabulaire général du jeu.</li>
     <li>Les 1 000 entrées les plus proches affichent une barre de progression. Une autre appellation du mot mystère vaut 99,99 °C. Saisissez son nom français de référence pour gagner.</li>
     <li>Les indices dévoilent des mots voisins et sont comptés séparément. Vous pouvez rejouer autant de fois que vous le souhaitez.</li>
   </ol>

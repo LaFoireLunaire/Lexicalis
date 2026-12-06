@@ -218,9 +218,13 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const krile = catalogue.entities.find(entity => entity.libelle_fr === 'Krile').id;
   const palette = catalogue.entities.find(entity => entity.libelle_fr === 'Palette soustractive').id;
   const sahuagin = catalogue.entities.find(entity => entity.libelle_fr === 'Sahuagin').id;
+  const arc = catalogue.entities.find(entity => entity.libelle_fr === 'Arc').id;
+  const stormblood = catalogue.expansions.find(expansion => expansion.id === 'stormblood').candidates;
+  const endwalker = catalogue.expansions.find(expansion => expansion.id === 'endwalker').candidates;
   assert.ok(catalogue.candidates.includes(targetFFXIV));
   assert.ok(catalogue.candidates.includes(palette));
   assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'sahagin').entites, [sahuagin]);
+  assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'arc').entites, [arc]);
   await context.addInitScript(({ target, krile, url }) => {
     const key = 'lexicalis.save.ffxiv.v1';
     if (location.href.startsWith(url) && !localStorage.getItem(key)) {
@@ -260,46 +264,62 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     await frame.locator('#guess-button').click();
   };
   await submitFFXIV('ARC');
-  const choices = frame.getByRole('dialog', { name: 'Quel sens voulez-vous proposer ?' });
-  await choices.waitFor();
-  assert.equal(await frame.locator('#attempts').innerText(), '1');
-  await choices.getByRole('button', { name: 'Annuler' }).click();
-  assert.equal(await frame.locator('#attempts').innerText(), '1');
-  await submitFFXIV('ARC');
-  await choices.getByRole('button', { name: 'Archer · profession' }).click();
   await ffxivLatest.filter({ hasText: 'ARC' }).waitFor();
+  const choices = frame.getByRole('dialog', { name: 'Quel sens voulez-vous proposer ?' });
+  assert.ok(await choices.isHidden());
+  assert.equal(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId, arc);
+  await submitFFXIV('Doma Castle');
+  await choices.waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '2');
+  await choices.getByRole('button', { name: 'Annuler' }).click();
+  assert.equal(await frame.locator('#attempts').innerText(), '2');
+  await submitFFXIV('Doma Castle');
+  await choices.getByRole('button', { name: 'Château de Doma · lieu', exact: true }).click();
+  await ffxivLatest.filter({ hasText: 'Doma Castle' }).waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '3');
+
+  for (const abbreviation of ['DNS', 'MEN', 'OCC', 'PEC', 'PCT']) {
+    await submitFFXIV(abbreviation);
+    await frame.locator('#word-input[aria-invalid="true"]').waitFor();
+    assert.match(await ffxivInput.evaluate(input => input.validationMessage), /absente du dictionnaire/);
+    assert.equal(await frame.locator('#attempts').innerText(), '3');
+  }
 
   await frame.locator('#hint-button').click();
   await ffxivLatest.filter({ hasText: 'Pinceau' }).waitFor();
   assert.equal(await frame.locator('#last-guess-temperature').innerText(), '95,18 °C');
   assert.equal(await frame.locator('#last-guess-progression .progress-count').innerText(), '999');
   await frame.locator('#last-guess-row .animate-progress').waitFor({ state: 'attached' });
-  assert.equal(await frame.locator('#attempts').innerText(), '2');
+  assert.equal(await frame.locator('#attempts').innerText(), '3');
   assert.equal(await frame.locator('#hint-count').innerText(), '1');
 
-  for (const alias of ['PCT', 'Pictomancer']) {
-    await submitFFXIV(alias);
-    await ffxivLatest.filter({ hasText: alias }).waitFor();
-    assert.equal(await frame.locator('#last-guess-temperature').innerText(), '99,99 °C');
-    assert.ok(await frame.locator('#result').isHidden());
-  }
-  await submitFFXIV('pct');
-  await ffxivLatest.filter({ hasText: 'PCT' }).waitFor();
-  assert.equal(await frame.locator('#last-guess-number').innerText(), '3');
+  await submitFFXIV('Pictomancer');
+  await ffxivLatest.filter({ hasText: 'Pictomancer' }).waitFor();
+  assert.equal(await frame.locator('#last-guess-temperature').innerText(), '99,99 °C');
+  assert.ok(await frame.locator('#result').isHidden());
+  await submitFFXIV('pictomancer');
+  await frame.locator('#guess-button:enabled').waitFor();
+  assert.equal(await frame.locator('#last-guess-word').innerText(), 'Pictomancer · nom français requis');
+  assert.equal(await frame.locator('#last-guess-number').innerText(), '4');
   assert.equal(await frame.locator('#attempts').innerText(), '4');
-  assert.equal(await frame.locator('#guesses tr').count(), 4);
+  assert.equal(await frame.locator('#guesses tr').count(), 5);
   assert.equal(await frame.locator('#last-guess-row .animate-progress').count(), 0);
+  const expansion = frame.getByLabel('Extension du prochain mystère');
+  const beforeFiltering = JSON.parse(await readFFXIV()).game;
+  await expansion.selectOption('stormblood');
   const ffxivSave = await readFFXIV();
+  assert.equal(JSON.parse(ffxivSave).expansion, 'stormblood');
+  assert.deepEqual(JSON.parse(ffxivSave).game, beforeFiltering);
   await frame.getByRole('link', { name: 'Proximité', exact: true }).click();
   await frame.locator('html:not([data-game-mode]) #word-input:enabled').waitFor({ timeout: 180000 });
   assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
   await frame.getByRole('link', { name: 'FFXIV', exact: true }).click();
   await readyFFXIV.waitFor({ timeout: 60000 });
   assert.equal(await readFFXIV(), ffxivSave);
+  assert.equal(await expansion.inputValue(), 'stormblood');
   assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1')), finishedMotus);
   assert.equal(await frame.locator('#attempts').innerText(), '4');
-  await ffxivLatest.filter({ hasText: 'PCT' }).waitFor();
+  await ffxivLatest.filter({ hasText: 'Pictomancer' }).waitFor();
   const ffxivFrame = page.frame({ url: ffxivUrl });
   for (const size of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);
@@ -322,6 +342,13 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await frame.locator('#word-input:enabled').waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '0');
   assert.equal(await frame.locator('#hint-count').innerText(), '0');
+  assert.ok(stormblood.includes(JSON.parse(await readFFXIV()).game.target));
+  await expansion.selectOption('endwalker');
+  await ffxivFrame.waitForFunction(candidates => {
+    const saved = JSON.parse(localStorage.getItem('lexicalis.save.ffxiv.v2'));
+    return saved.expansion === 'endwalker' && candidates.includes(saved.game.target) &&
+      !document.querySelector('#guess-button').disabled;
+  }, endwalker);
   await frame.locator('#give-up-button').click();
   await frame.locator('#cancel-confirm').click();
   assert.ok(await ffxivInput.isEnabled());

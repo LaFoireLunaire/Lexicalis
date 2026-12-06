@@ -1,5 +1,5 @@
 import { chooseHint, GameError, randomIndex } from '../assets/engine.js?v=ffxiv-proximity-1';
-import './entites_runtime.js?v=ffxiv-proximity-1';
+import './entites_runtime.js?v=ffxiv-filtres-1';
 
 const { norm, createResolver, guess } = globalThis.LexicalisEntities;
 
@@ -10,12 +10,13 @@ function makeEntry(result, kind) {
 
 export class FfxivGame {
   constructor({ catalogue, temperature }, draw) {
-    const { entities, aliases, candidates, redirects } = catalogue;
-    const { previousLabels = {}, previousCandidates = [], previousEntryLimit = 0 } = catalogue;
+    const { entities, aliases, candidates, redirects, expansions = [] } = catalogue;
+    const { previousLabels = {}, previousAliases = [], previousCandidates = [], previousEntryLimit = 0 } = catalogue;
     this.entities = entities;
     this.candidates = candidates;
+    this.expansions = expansions;
     this.candidateIds = new Set([...candidates, ...previousCandidates]);
-    this.resolver = createResolver(entities, aliases, redirects);
+    this.resolver = createResolver(entities, aliases, redirects, previousAliases);
     this.previousLabels = new Map(Object.entries(previousLabels));
     this.entryLimit = Math.max(previousEntryLimit, aliases.reduce((total, alias) => total + alias.entites.length, 0));
     this.temperature = temperature;
@@ -39,7 +40,7 @@ export class FfxivGame {
         if (typeof entry?.text !== 'string' || typeof entry.entityId !== 'string' || won) return null;
         const kind = legacy ? 'guess' : entry.kind;
         if (kind !== 'guess' && kind !== 'hint') return null;
-        const result = guess(this.resolver, entry.text, target, this.temperature, entry.entityId);
+        const result = guess(this.resolver, entry.text, target, this.temperature, entry.entityId, true);
         const previousLabel = this.previousLabels.get(entry.entityId);
         if (!result.entite_id) return null;
         if (kind === 'hint') {
@@ -64,9 +65,10 @@ export class FfxivGame {
     } catch { return null; }
   }
 
-  start(snapshot = null) {
+  start(snapshot = null, expansion = '') {
     const restored = this.restore(snapshot);
-    this.target = restored?.target ?? this.candidates[randomIndex(this.candidates.length, this.draw)];
+    const candidates = this.expansions.find(option => option.id === expansion)?.candidates ?? this.candidates;
+    this.target = restored?.target ?? candidates[randomIndex(candidates.length, this.draw)];
     this.targetIndex = this.resolver.byId.get(this.target).index;
     this.entries = restored?.entries ?? [];
     this.lastSequence = restored?.lastSequence ?? null;

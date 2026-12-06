@@ -12,13 +12,14 @@ from uuid import NAMESPACE_URL, uuid5
 
 import numpy as np
 
-from ffxiv_lore import RELEASES, VERSION as LORE_VERSION, extend_lore
+from ffxiv_filters import TABLES as FILTER_TABLES, VERSION as FILTER_VERSION, mystery_expansions, retire_job_abbreviations
+from ffxiv_lore import RELEASES, extend_lore
 from ffxiv_relations import REVISION, TABLES, WEIGHTS, clean_legacy_graph, load_tables, official_relations
 from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONS = ('0.7', *RELEASES)
+VERSIONS = ('0.7', *RELEASES, FILTER_VERSION)
 PROFILES = (
     'index.json', 'candidats_mysteres.json', 'couverture_documentaire.json', 'fiches_v04.json',
     'corpus/contextes.jsonl.gz', 'corpus/tfidf.npz', 'graphe_connaissances.jsonl.gz', 'sources/documents.jsonl.gz',
@@ -172,7 +173,7 @@ def recalculate(engine, files, entities, mapping, tables):
     return matrix, coverage, report, proofs, walk
 
 
-def refine(source, table_directory, output, report_path, download=False, *, version=LORE_VERSION):
+def refine(source, table_directory, output, report_path, download=False, *, version=FILTER_VERSION):
     paths = verified_files(source.resolve(), (*REQUIRED_FILES, *ENGINE, *(f'heritage_v05/{name}' for name in PROFILES)))
     engine = load_engine(paths)
     index = load_json(paths['index.json'])
@@ -188,6 +189,8 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
     checksums = TABLES.copy()
     for sources, _ in lore_releases:
         checksums.update(sources)
+    if version == FILTER_VERSION:
+        checksums.update(FILTER_TABLES)
     tables = load_tables(table_directory, download, checksums=checksums)
     entities, merged, past_names, names_report = refine_names(entities, aliases, tables, engine.norm)
     positions = {entry['id']: i for i, entry in enumerate(entities)}
@@ -218,12 +221,26 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
         report['loreEntries'] = len(entities) - previous_entity_count
         report['loreRelations'] = len(proofs) - previous_relation_count
 
+    filter_data = {}
+    if version == FILTER_VERSION:
+        legacy_entry_limit = max(legacy_entry_limit, sum(len(row['entites']) for row in aliases))
+        aliases, previous_aliases = retire_job_abbreviations(entities, aliases, tables, engine.norm)
+        legacy_profiles = load_json(paths['heritage_v05/fiches_v04.json'])
+        expansions = mystery_expansions(entities, candidates, tables, legacy_profiles, proofs, engine.norm)
+        filter_data = {'expansions': expansions,
+                       'previousAliases': [{key: row[key] for key in ('id', 'normalise', 'entites')}
+                                           for row in previous_aliases]}
+        report['retiredJobAbbreviations'] = len(previous_aliases)
+        report['expansionMysteries'] = {group['id']: len(group['candidates']) for group in expansions}
+        report['classifiedMysteries'] = len({identifier for group in expansions for identifier in group['candidates']})
+
     catalogue = {
         'entities': [{key: entry[key] for key in ('id', 'libelle_fr', 'type', 'libelle_fr_confirme')}
                      for entry in entities],
         'aliases': [{key: row[key] for key in ('id', 'normalise', 'entites')} for row in aliases],
         'candidates': candidates, 'redirects': redirects,
         'previousLabels': past_names, 'previousEntryLimit': legacy_entry_limit, 'previousCandidates': retired,
+        **filter_data,
     }
     values = matrix[np.triu_indices(len(matrix), 1)].astype('<u2').tobytes()
     manifest = write_bundle(output, version, catalogue, values)
@@ -245,7 +262,7 @@ if __name__ == '__main__':
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--tables', type=Path, default=ROOT / '.cache/ffxiv-tables')
     parser.add_argument('--download-tables', action='store_true')
-    parser.add_argument('--version', choices=VERSIONS, default=LORE_VERSION)
+    parser.add_argument('--version', choices=VERSIONS, default=FILTER_VERSION)
     parser.add_argument('--output', type=Path, default=ROOT / 'public/ffxiv/data')
     parser.add_argument('--report', type=Path, default=ROOT / 'test-results/ffxiv-refinement.json')
     args = parser.parse_args()

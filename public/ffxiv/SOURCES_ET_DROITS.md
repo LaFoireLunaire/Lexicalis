@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.11
+
+Les sigles des classes et des jobs proviennent des lignes localisées de la table `ClassJob`. Le tirage par extension s’appuie sur les rattachements des fiches du lexique, les conditions d’accès des contenus, les territoires et les placements du jeu au commit de référence. [Table des classes et jobs](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ClassJob.csv) · [Conditions d’accès des contenus](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ContentFinderCondition.csv)
+
 ## Révision 0.10
 
 Les liens des lieux s’appuient sur les noms et coordonnées du jeu, le carnet d’exploration, les dialogues de quêtes, le Codex et les notes de Bozja au commit de référence. Les appellations anglaises proviennent des mêmes lignes des tables localisées. [Carnet d’exploration](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Adventure.csv) · [Quête « Devoir de guérison »](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/quest/010/JobWhm500_01084.csv) · [Notes de Bozja](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/MYCWarResultNotebook.csv)

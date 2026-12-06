@@ -98,3 +98,47 @@ test('FFXIV restores a hint that only became a target alias after an identity me
   assert.deepEqual(game.start(snapshot).snapshot, snapshot);
   assert.equal(game.guess('Sahuagin').state.outcome, 'won');
 });
+
+function makeGameWithFilters() {
+  const entities = [
+    { id: 'pct', libelle_fr: 'Pictomancien', type: 'profession' },
+    { id: 'bow', libelle_fr: 'Arc', type: 'objet' },
+    { id: 'archer', libelle_fr: 'Archer', type: 'profession' },
+    { id: 'sastasha', libelle_fr: 'Sastasha', type: 'instance' },
+  ];
+  const aliases = entities.map(entity => ({ normalise: entity.libelle_fr.toLowerCase(), entites: [entity.id] }));
+  const catalogue = {
+    entities, aliases, candidates: ['pct', 'sastasha'],
+    previousAliases: [{ normalise: 'pct', entites: ['pct'] }, { normalise: 'arc', entites: ['archer', 'bow'] }],
+    expansions: [
+      { id: 'arr', label: 'A Realm Reborn', candidates: ['sastasha'] },
+      { id: 'dawntrail', label: 'Dawntrail', candidates: ['pct'] },
+    ],
+  };
+  return new FfxivGame({ catalogue, temperature: () => 8500 }, () => 0);
+}
+
+test('FFXIV restores retired job abbreviations and still accepts a word with the same spelling', () => {
+  const game = makeGameWithFilters();
+  const previous = { schemaVersion: 2, target: 'pct', outcome: 'playing', entries: [
+    { text: 'ARC', entityId: 'archer', kind: 'guess' },
+    { text: 'PCT', entityId: 'pct', kind: 'guess' },
+  ] };
+  const { snapshot, state } = game.start(previous);
+  assert.deepEqual(snapshot.entries, previous.entries);
+  assert.equal(state.entries[1].temperature, 99.99);
+  assert.throws(() => game.guess('PCT'), /absente du dictionnaire/);
+  assert.throws(() => game.guess('ARC', 'archer'), /Sens incompatible/);
+  assert.equal(game.guess('ARC').snapshot.entries.at(-1).entityId, 'bow');
+  assert.equal(game.guess('Pictomancien').state.outcome, 'won');
+});
+
+test('FFXIV filters new mysteries by expansion and restores a mystery outside the selected pool', () => {
+  const game = makeGameWithFilters();
+  assert.equal(game.start(null, 'arr').snapshot.target, 'sastasha');
+  const { snapshot } = game.guess('Pictomancien');
+  assert.equal(snapshot.entries[0].entityId, 'pct');
+  assert.deepEqual(game.start(snapshot, 'dawntrail').snapshot, snapshot);
+  assert.equal(game.start(null, 'dawntrail').snapshot.target, 'pct');
+  assert.equal(game.start(null, 'unknown').snapshot.target, 'pct');
+});

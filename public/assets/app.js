@@ -2,6 +2,7 @@ import { setupMobileInput } from './mobile-input.js?v=input-loading-1';
 
 const $ = id => document.getElementById(id);
 const mode = document.documentElement.dataset.gameMode;
+const expansionPicker = $('ffxiv-expansion');
 const storageKey = mode === 'ffxiv' ? 'lexicalis.save.ffxiv.v2' : 'lexicalis.save.v1';
 // Retired modes may still be selected in an older cached page. Keep only the
 // original game and remove their small, optional browser state.
@@ -30,6 +31,8 @@ try {
 catch (error) { saveWarning = error.name === 'SyntaxError'
   ? 'La sauvegarde n’a pas pu être lue : une nouvelle partie commence.'
   : 'La sauvegarde locale est indisponible dans ce navigateur.'; }
+let nextExpansion = typeof saved?.expansion === 'string' ? saved.expansion : '';
+
 function announce(text = '') {
   $('announcer').textContent = text;
 }
@@ -100,6 +103,7 @@ function controls() {
   $('hint-button').disabled = !playing || busy;
   $('give-up-button').disabled = !playing || busy;
   $('give-up-button').hidden = finished;
+  if (expansionPicker) expansionPicker.disabled = !ready || busy || expansionPicker.options.length < 2;
   $('guess-form').setAttribute('aria-busy', String(busy));
 }
 
@@ -114,7 +118,9 @@ function call(action, payload = {}) {
 function persist() {
   if (!snapshot) return;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ game: snapshot }));
+    const savedGame = { game: snapshot };
+    if (expansionPicker && nextExpansion) savedGame.expansion = nextExpansion;
+    localStorage.setItem(storageKey, JSON.stringify(savedGame));
   } catch { saveWarning = 'La sauvegarde locale est indisponible. Gardez cette page ouverte pour conserver la partie.'; }
 }
 
@@ -254,13 +260,13 @@ function chooseMeaning(word, choices) {
   dialog.showModal();
 }
 
-async function action(name, payload) {
+async function action(name, payload, focusTarget = $('word-input')) {
   if (busy || !ready) return;
   clearInputError();
   busy = true;
   controls();
   try {
-    const result = await call(name, payload);
+    const result = await call(name, name === 'new' && expansionPicker ? { expansion: nextExpansion } : payload);
     if (result.choices) {
       if ($('word-input').value === payload.word) chooseMeaning(payload.word, result.choices);
       return;
@@ -278,7 +284,7 @@ async function action(name, payload) {
   } finally {
     busy = false;
     controls();
-    if (current?.outcome === 'playing' && !$('choice-dialog')?.open) $('word-input').focus({ preventScroll: true });
+    if (current?.outcome === 'playing' && !$('choice-dialog')?.open) focusTarget.focus({ preventScroll: true });
   }
 }
 
@@ -310,7 +316,7 @@ async function initialize() {
   $('word-input').placeholder = 'Préparation du jeu…';
   showLoading('Lecture du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=ffxiv-quality-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=ffxiv-filtres-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) {
       if (busy && !ready) showLoading(data.progress, data.progressDetails);
@@ -333,9 +339,19 @@ async function initialize() {
   };
   try {
     const manifestUrl = new URL(globalThis.LEXICALIS_CONFIG?.manifestUrl || '../data/manifest.json', import.meta.url).href;
-    const result = await call('init', { mode, manifestUrl, snapshot: snapshot ?? saved?.game ?? (mode === 'ffxiv' ? saved : null) });
+    const result = await call('init', {
+      mode, manifestUrl, snapshot: snapshot ?? saved?.game ?? (mode === 'ffxiv' ? saved : null),
+      expansion: nextExpansion,
+    });
     current = result.state;
     snapshot = result.snapshot;
+    if (expansionPicker) {
+      const expansions = result.expansions ?? [];
+      expansionPicker.replaceChildren(new Option('Toutes les extensions', ''),
+        ...expansions.map(({ id, label }) => new Option(label, id)));
+      if (!expansions.some(({ id }) => id === nextExpansion)) nextExpansion = '';
+      expansionPicker.value = nextExpansion;
+    }
     const lexiqueCredit = $('lexique-credit');
     if (lexiqueCredit) lexiqueCredit.hidden = !result.credits?.lexique;
     const spellingCredit = $('grammalecte-credit');
@@ -375,4 +391,14 @@ $('choice-dialog')?.addEventListener('close', () => {
   if (!busy && current?.outcome === 'playing') $('word-input').focus({ preventScroll: true });
 });
 $('retry-button').addEventListener('click', () => void initialize());
+expansionPicker?.addEventListener('change', () => {
+  if (!ready || busy) return;
+  nextExpansion = expansionPicker.value;
+  persist();
+  if (current.outcome === 'playing' && !current.entries.length) {
+    void action('new', undefined, expansionPicker);
+  } else {
+    announce('Ce choix sera appliqué à la prochaine partie.');
+  }
+});
 void initialize();

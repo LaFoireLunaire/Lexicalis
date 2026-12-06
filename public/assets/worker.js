@@ -4,15 +4,15 @@ import { loadDataset } from './data.js?v=ffxiv-proximity-1';
 let game;
 const progress = (text, details) => self.postMessage({ progress: text, progressDetails: details });
 
-async function initialize({ mode, manifestUrl, snapshot }) {
+async function initialize({ mode, manifestUrl, snapshot, expansion }) {
   if (mode === 'ffxiv') {
     const [{ FfxivGame }, { loadFFXIV }] = await Promise.all([
-      import('../ffxiv/game.js?v=ffxiv-quality-1'), import('../ffxiv/data.js?v=ffxiv-proximity-1'),
+      import('../ffxiv/game.js?v=ffxiv-filtres-1'), import('../ffxiv/data.js?v=ffxiv-proximity-1'),
     ]);
     const dataset = await loadFFXIV(progress);
     progress('Préparation de votre partie…');
     game = new FfxivGame(dataset);
-    return game.start(snapshot);
+    return { ...game.start(snapshot, expansion), expansions: game.expansions.map(({ id, label }) => ({ id, label })) };
   }
   const dataset = await loadDataset(manifestUrl, progress, snapshot?.dataId);
   progress('Préparation de votre partie…');
@@ -29,7 +29,7 @@ self.onmessage = async ({ data: message }) => {
     } else {
       if (!game) throw new Error('Le dictionnaire est en cours de chargement.');
       switch (action) {
-        case 'new': result = game.start(); break;
+        case 'new': result = game.start(null, payload?.expansion); break;
         case 'guess': result = game.guess(payload.word, payload.selectedId); break;
         case 'hint': result = game.hint(); break;
         case 'give-up': result = game.giveUp(); break;

@@ -1,5 +1,13 @@
 # Lexique FFXIV
 
+## Version 0.11
+
+Le choix d’extension filtre le tirage du mot mystère. Il s’applique à une partie vide dès la sélection et à la prochaine partie dès qu’un essai ou un indice est enregistré. Le choix est mémorisé par le navigateur. Les six sélections couvrent 501 mystères documentés. « Toutes les extensions » pioche parmi les 911 mystères, y compris les termes généraux du jeu.
+
+Les rapprochements par extension utilisent les références des jobs, les conditions d’accès des instances, les territoires et les fiches du lexique. Les associations de personnages complètent ces données avec les lieux vérifiés où ils apparaissent.
+
+Les 69 sigles officiels français et anglais des classes et jobs sont retirés de la saisie. Les sauvegardes peuvent restaurer les anciennes propositions avec ces sigles. Dans les nouvelles propositions, « Arc » désigne l’objet.
+
 ## Version 0.10
 
 Huit lieux rejoignent les propositions. La v0.10 inclut les Canalisations sildiennes, le Colisée d’Ul’dah, la Trouvaille de Saint-Coinach, Rocasternes, la Ziggourat, Nagxia, Brancharquée et le Camp des Sentes tranquilles. Elle ajoute aussi les Lames de cuivre et les Forges de Garlond.
