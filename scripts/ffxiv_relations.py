@@ -13,6 +13,10 @@ from build_site import sha256_file
 
 
 REVISION = '5d45773d35a859bf2ea25c20616554cb508bc5ae'
+CORPUS_CORRECTION_VERSION = '0.17'
+# The English name of Action:139 is Holy. Adventure:2162762 uses Holy See
+# alongside the Coerthas central highlands, which created this legacy match.
+EXCLUDED_CORPUS_LINKS = (('Miracle', 'Hautes terres du Coerthas central'),)
 TABLES = {
     'fr-ClassJob': '86c2d72e5b04161e44aac8513beb566c0ac6a3c6814267d3f8442604934d8c90',
     'fr-ClassJobCategory': '58f748fa35e1cd9ca5c67f994ad73ed76442edaa3d178491cdf68b3119ac04c7',
@@ -85,13 +89,17 @@ def load_tables(directory, download=False, *, checksums=TABLES):
     return tables
 
 
-def clean_legacy_graph(source, destination):
+def clean_legacy_graph(source, destination, *, excluded_corpus_pairs=()):
     counts = defaultdict(int)
     # Textual evidence survives removal of a map field that was used as placement evidence.
     contextual = {'phrase': .46, 'paragraphe': .36, 'quête': .32, 'hyperlien': .30, 'sujet_passage': .50}
     with gzip.open(source, 'rt', encoding='utf-8') as incoming, gzip.open(destination, 'wt', encoding='utf-8') as outgoing:
         for line in incoming:
             row = json.loads(line)
+            if ((row['a'], row['b']) in excluded_corpus_pairs and row.get('origine') == 'corpus'
+                    and set(row['types']).issubset(contextual)):
+                counts['ambiguousCorpusRelationsRemoved'] += 1
+                continue
             if 'pnj_localisation' not in row.get('types', []):
                 outgoing.write(line)
                 continue

@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from build_site import sha256_file
-from compare_ffxiv import normalize
+from compare_ffxiv import load_export, normalize
 from ffxiv_expansions import audit_expansions
 from ffxiv_filters import EXPANSIONS
 from ffxiv_relations import clean_legacy_graph, load_tables
@@ -86,3 +86,30 @@ class FfxivRelationsTests(unittest.TestCase):
             {'a': 0, 'b': 2, 'poids': .33, 'types': ['paragraphe'], 'preuves': [paragraph]},
             entries[2],
         ])
+
+    def test_excluded_pair_keeps_evidence_from_game_tables(self):
+        false_match = {'a': 0, 'b': 1, 'poids': .53, 'origine': 'corpus', 'types': ['phrase', 'sujet_passage']}
+        structural = {'a': 0, 'b': 1, 'poids': .87, 'origine': 'corpus', 'types': ['action_job']}
+        unrelated = {'a': 0, 'b': 2, 'poids': .4, 'origine': 'corpus', 'types': ['phrase']}
+        with tempfile.TemporaryDirectory() as directory:
+            origin = Path(directory) / 'before.gz'
+            updated = Path(directory) / 'after.gz'
+            with gzip.open(origin, 'wt', encoding='utf-8') as stream:
+                for entry in (false_match, structural, unrelated):
+                    stream.write(json.dumps(entry) + '\n')
+            counts = clean_legacy_graph(origin, updated, excluded_corpus_pairs={(0, 1)})
+            with gzip.open(updated, 'rt', encoding='utf-8') as stream:
+                result = [json.loads(line) for line in stream]
+        self.assertEqual(counts, {'ambiguousCorpusRelationsRemoved': 1})
+        self.assertEqual(result, [structural, unrelated])
+
+    def test_published_miracle_scores_keep_the_job_link(self):
+        catalogue, matrix = load_export(Path(__file__).resolve().parents[1] / 'public/ffxiv/data')
+        positions = {entry['libelle_fr']: i for i, entry in enumerate(catalogue['entities'])}
+        miracle = positions['Miracle']
+        coerthas = positions['Hautes terres du Coerthas central']
+        white_mage = positions['Mage blanc']
+        self.assertLess(matrix[miracle, coerthas], 3500)
+        self.assertGreaterEqual(matrix[miracle, white_mage], 8700)
+        holy = next(alias for alias in catalogue['aliases'] if alias['normalise'] == 'holy')
+        self.assertEqual(holy['entites'], [catalogue['entities'][miracle]['id']])

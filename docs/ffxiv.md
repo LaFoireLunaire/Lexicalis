@@ -1,5 +1,9 @@
 # Lexique FFXIV
 
+## Version 0.17
+
+La proximité entre « Miracle » et les Hautes terres du Coerthas central passe de 53,59 °C à 31,12 °C. Pour cette paire, le recalcul écarte le lien direct et la cooccurrence issus d’une confusion entre *Holy*, le nom anglais du sort, et *Holy See*, le Saint-Siège d’Ishgard. [Carnet d’exploration](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/en/Adventure.csv#L80) · [Action dans la table anglaise](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/en/Action.csv#L141)
+
 ## Version 0.16
 
 L’audit rattache 103 entrées supplémentaires, dont 47 entrées de personnages et 12 lieux. Nedrick Ironheart est accessible dès A Realm Reborn, Khloe Aliapoh dès Heavensward et Sicinius dès Shadowbringers. Côté lieux, le Chantier naval de Moraby et les Mers du Sud sont documentés dans A Realm Reborn, Corvos dans Endwalker et Lindblum dans Dawntrail. [Relevé des extensions et des preuves](references/ffxiv-extensions.csv)

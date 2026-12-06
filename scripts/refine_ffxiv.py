@@ -23,12 +23,18 @@ from ffxiv_filters import (
     catalogue_expansions, retire_job_abbreviations,
 )
 from ffxiv_lore import RELEASES, extend_lore
-from ffxiv_relations import REVISION, TABLES, WEIGHTS, clean_legacy_graph, load_tables, official_relations
+from ffxiv_relations import (
+    CORPUS_CORRECTION_VERSION, EXCLUDED_CORPUS_LINKS, REVISION, TABLES, WEIGHTS,
+    clean_legacy_graph, load_tables, official_relations,
+)
 from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONS = ('0.7', *RELEASES, FIRST_FILTER_VERSION, FILTER_VERSION, AUDIT_VERSION, ARTICLE_VERSION, *EXPANSION_REVISIONS)
+VERSIONS = (
+    '0.7', *RELEASES, FIRST_FILTER_VERSION, FILTER_VERSION, AUDIT_VERSION, ARTICLE_VERSION,
+    *sorted({*EXPANSION_REVISIONS, CORPUS_CORRECTION_VERSION}, key=lambda version: tuple(map(int, version.split('.')))),
+)
 PROFILES = (
     'index.json', 'candidats_mysteres.json', 'couverture_documentaire.json', 'fiches_v04.json',
     'corpus/contextes.jsonl.gz', 'corpus/tfidf.npz', 'graphe_connaissances.jsonl.gz', 'sources/documents.jsonl.gz',
@@ -139,7 +145,7 @@ def refine_names(entities, aliases, tables, norm):
     return remaining, merged, past_names, {'canonicalLabels': labels, 'mergedIdentities': identity_proofs}
 
 
-def recalculate(engine, files, entities, mapping, tables):
+def recalculate(engine, files, entities, mapping, tables, *, excluded_corpus_pairs=()):
     with tempfile.TemporaryDirectory(prefix='lexicalis-ffxiv-') as name:
         work = Path(name)
         engine.P = work
@@ -150,13 +156,19 @@ def recalculate(engine, files, entities, mapping, tables):
             path = engine.H / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             if relative == 'graphe_connaissances.jsonl.gz':
-                locations = clean_legacy_graph(files[f'heritage_v05/{relative}'], path)
+                graph_report = clean_legacy_graph(files[f'heritage_v05/{relative}'], path,
+                                                  excluded_corpus_pairs=excluded_corpus_pairs)
             else:
                 path.symlink_to(files[f'heritage_v05/{relative}'])
 
         coverage = engine.coverage(entities, mapping)
         tfidf = engine.project_profiles(entities, mapping, coverage)
         ppmi, _ = engine.project_contexts(mapping, len(entities))
+        if excluded_corpus_pairs:
+            for a, b in excluded_corpus_pairs:
+                i, j = mapping[a], mapping[b]
+                ppmi[i, j] = ppmi[j, i] = 0
+            ppmi.eliminate_zeros()
         direct, walk, _, _ = engine.project_graph(entities, mapping)
         positions = {e['id']: i for i, e in enumerate(entities)}
         facts = official_relations(entities, tables, engine.norm)
@@ -173,7 +185,7 @@ def recalculate(engine, files, entities, mapping, tables):
 
     names = {e['id']: e['libelle_fr'] for e in entities}
     report = {
-        **locations,
+        **graph_report,
         'verifiedRelations': dict(sorted(Counter(kind for a, b, kind in facts).items())),
         'strengthenedRelations': dict(sorted(strengthened.items())),
     }
@@ -215,8 +227,19 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
     redirects.update(merged)
 
     matrix, coverage, report, proofs, walk = recalculate(engine, paths, entities, mapping, tables)
-    offered = set(load_json(paths['heritage_v05/candidats_mysteres.json']))
     old_words = load_json(paths['heritage_v05/index.json'])['termes']
+    if version_index >= VERSIONS.index(CORPUS_CORRECTION_VERSION):
+        old_positions = {label: i for i, label in enumerate(old_words)}
+        excluded_corpus_pairs = {tuple(sorted((old_positions[a], old_positions[b]))) for a, b in EXCLUDED_CORPUS_LINKS}
+        corrected, _, correction_report, _, _ = recalculate(
+            engine, paths, entities, mapping, tables, excluded_corpus_pairs=excluded_corpus_pairs,
+        )
+        # Only publish the reviewed pairs. Changing graph traversal can affect unrelated neighbors.
+        for a, b in excluded_corpus_pairs:
+            i, j = mapping[a], mapping[b]
+            matrix[i, j] = matrix[j, i] = corrected[i, j]
+        report['ambiguousCorpusRelationsRemoved'] = correction_report['ambiguousCorpusRelationsRemoved']
+    offered = set(load_json(paths['heritage_v05/candidats_mysteres.json']))
     eligible = {int(mapping[i]) for i, word in enumerate(old_words) if word in offered}
     candidates = [e['id'] for i, e in enumerate(entities) if i in eligible and e['libelle_fr_confirme']
                   and coverage[i]['documents'] >= 3 and np.count_nonzero(matrix[i] >= 5000) >= 6
