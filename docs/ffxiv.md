@@ -1,5 +1,11 @@
 # Lexique FFXIV
 
+## Version 0.12
+
+Le sélecteur d’extension inclut le contenu de l’extension choisie et de toutes les précédentes. Le même ensemble sert à tirer le mot mystère, à accepter les propositions, à générer les indices et à afficher les voisins. Le choix s’applique à une partie vide ou à la prochaine partie dès qu’un essai ou un indice est enregistré. La sauvegarde mémorise le filtre de la partie en cours.
+
+Stormblood donne accès à 723 entrées et à 379 mots mystères. Le catalogue rattache 1 208 entrées à une extension. Le choix « Tout le jeu » ouvre les 3 140 entrées et les 911 mystères, y compris les termes dont le rattachement reste à établir. Dans une partie où le lexique compte moins de 1 000 entrées, la progression est répartie sur les voisins disponibles.
+
 ## Version 0.11
 
 Le choix d’extension filtre le tirage du mot mystère. Il s’applique à une partie vide dès la sélection et à la prochaine partie dès qu’un essai ou un indice est enregistré. Le choix est mémorisé par le navigateur. Les six sélections couvrent 501 mystères documentés. « Toutes les extensions » pioche parmi les 911 mystères, y compris les termes généraux du jeu.

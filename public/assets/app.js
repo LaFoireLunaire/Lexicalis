@@ -3,6 +3,7 @@ import { setupMobileInput } from './mobile-input.js?v=input-loading-1';
 const $ = id => document.getElementById(id);
 const mode = document.documentElement.dataset.gameMode;
 const expansionPicker = $('ffxiv-expansion');
+const expansionNote = $('ffxiv-expansion-note');
 const storageKey = mode === 'ffxiv' ? 'lexicalis.save.ffxiv.v2' : 'lexicalis.save.v1';
 // Retired modes may still be selected in an older cached page. Keep only the
 // original game and remove their small, optional browser state.
@@ -104,6 +105,7 @@ function controls() {
   $('give-up-button').disabled = !playing || busy;
   $('give-up-button').hidden = finished;
   if (expansionPicker) expansionPicker.disabled = !ready || busy || expansionPicker.options.length < 2;
+  if (expansionNote) expansionNote.hidden = !ready || nextExpansion === (snapshot?.expansionLimit ?? '');
   $('guess-form').setAttribute('aria-busy', String(busy));
 }
 
@@ -316,7 +318,7 @@ async function initialize() {
   $('word-input').placeholder = 'Préparation du jeu…';
   showLoading('Lecture du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=ffxiv-filtres-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=ffxiv-filtres-2', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) {
       if (busy && !ready) showLoading(data.progress, data.progressDetails);
@@ -347,7 +349,7 @@ async function initialize() {
     snapshot = result.snapshot;
     if (expansionPicker) {
       const expansions = result.expansions ?? [];
-      expansionPicker.replaceChildren(new Option('Toutes les extensions', ''),
+      expansionPicker.replaceChildren(new Option('Tout le jeu', ''),
         ...expansions.map(({ id, label }) => new Option(label, id)));
       if (!expansions.some(({ id }) => id === nextExpansion)) nextExpansion = '';
       expansionPicker.value = nextExpansion;
@@ -394,11 +396,12 @@ $('retry-button').addEventListener('click', () => void initialize());
 expansionPicker?.addEventListener('change', () => {
   if (!ready || busy) return;
   nextExpansion = expansionPicker.value;
-  persist();
   if (current.outcome === 'playing' && !current.entries.length) {
     void action('new', undefined, expansionPicker);
   } else {
-    announce('Ce choix sera appliqué à la prochaine partie.');
+    persist();
+    controls();
+    announce(expansionNote?.hidden ? '' : 'Ce choix sera appliqué à la prochaine partie.');
   }
 });
 void initialize();

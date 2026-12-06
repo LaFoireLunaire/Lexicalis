@@ -99,23 +99,29 @@ test('FFXIV restores a hint that only became a target alias after an identity me
   assert.equal(game.guess('Sahuagin').state.outcome, 'won');
 });
 
-function makeGameWithFilters() {
+function makeGameWithFilters(draw = 0) {
   const entities = [
     { id: 'pct', libelle_fr: 'Pictomancien', type: 'profession' },
     { id: 'bow', libelle_fr: 'Arc', type: 'objet' },
     { id: 'archer', libelle_fr: 'Archer', type: 'profession' },
     { id: 'sastasha', libelle_fr: 'Sastasha', type: 'instance' },
+    { id: 'ishgard', libelle_fr: 'Ishgard', type: 'lieu' },
+    { id: 'hien', libelle_fr: 'Hien', type: 'personnage' },
+    { id: 'unclassified', libelle_fr: 'Vocabulaire', type: 'concept' },
   ];
   const aliases = entities.map(entity => ({ normalise: entity.libelle_fr.toLowerCase(), entites: [entity.id] }));
+  aliases.push({ normalise: 'portail', entites: ['sastasha', 'ishgard', 'pct'] });
   const catalogue = {
-    entities, aliases, candidates: ['pct', 'sastasha'],
+    entities, aliases, candidates: ['pct', 'sastasha', 'ishgard', 'hien'],
     previousAliases: [{ normalise: 'pct', entites: ['pct'] }, { normalise: 'arc', entites: ['archer', 'bow'] }],
     expansions: [
-      { id: 'arr', label: 'A Realm Reborn', candidates: ['sastasha'] },
-      { id: 'dawntrail', label: 'Dawntrail', candidates: ['pct'] },
+      { id: 'arr', label: 'A Realm Reborn', candidates: ['sastasha'], entries: ['sastasha', 'bow', 'archer'] },
+      { id: 'heavensward', label: 'Heavensward', candidates: ['ishgard'], entries: ['ishgard'] },
+      { id: 'stormblood', label: 'Stormblood', candidates: ['hien'], entries: ['hien'] },
+      { id: 'dawntrail', label: 'Dawntrail', candidates: ['pct'], entries: ['pct'] },
     ],
   };
-  return new FfxivGame({ catalogue, temperature: () => 8500 }, () => 0);
+  return new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => draw);
 }
 
 test('FFXIV restores retired job abbreviations and still accepts a word with the same spelling', () => {
@@ -133,12 +139,48 @@ test('FFXIV restores retired job abbreviations and still accepts a word with the
   assert.equal(game.guess('Pictomancien').state.outcome, 'won');
 });
 
-test('FFXIV filters new mysteries by expansion and restores a mystery outside the selected pool', () => {
+test('FFXIV draws new mysteries from the chosen and earlier expansions', () => {
   const game = makeGameWithFilters();
-  assert.equal(game.start(null, 'arr').snapshot.target, 'sastasha');
-  const { snapshot } = game.guess('Pictomancien');
-  assert.equal(snapshot.entries[0].entityId, 'pct');
-  assert.deepEqual(game.start(snapshot, 'dawntrail').snapshot, snapshot);
-  assert.equal(game.start(null, 'dawntrail').snapshot.target, 'pct');
+  const { snapshot } = game.start(null, 'arr');
+  assert.equal(snapshot.target, 'sastasha');
+  assert.equal(snapshot.expansionLimit, 'arr');
+  assert.equal(game.start(snapshot, 'stormblood').snapshot.expansionLimit, 'stormblood');
+  for (const [draw, target] of ['sastasha', 'ishgard', 'hien'].entries()) {
+    assert.equal(makeGameWithFilters(draw).start(null, 'stormblood').snapshot.target, target);
+  }
   assert.equal(game.start(null, 'unknown').snapshot.target, 'pct');
+});
+
+test('FFXIV restricts guesses, ambiguous senses, hints and neighbors to the same vocabulary', () => {
+  const game = makeGameWithFilters();
+  const { snapshot } = game.start(null, 'stormblood');
+  assert.throws(() => game.guess('Pictomancien'), /hors du vocabulaire/);
+  assert.throws(() => game.guess('Vocabulaire'), /hors du vocabulaire/);
+  assert.throws(() => game.guess('Portail', 'pct'), /hors du vocabulaire/);
+  assert.deepEqual(game.result().snapshot, snapshot);
+  assert.deepEqual(game.guess('Portail').choices.map(choice => choice.id), ['sastasha', 'ishgard']);
+  for (const [word, id] of [['Arc', 'bow'], ['Ishgard', 'ishgard'], ['Hien', 'hien']]) {
+    assert.equal(game.guess(word).snapshot.entries.at(-1).entityId, id);
+  }
+  assert.equal(game.hint().snapshot.entries.at(-1).entityId, 'archer');
+  const { neighbors } = game.giveUp().state;
+  assert.deepEqual(neighbors.map(row => row.word), ['Sastasha', 'Arc', 'Archer', 'Ishgard', 'Hien']);
+  assert.deepEqual(neighbors.map(row => row.progression), [1000, 800, 600, 400, 200]);
+
+  game.start(null, 'arr');
+  assert.equal(game.guess('Portail').snapshot.entries[0].entityId, 'sastasha');
+});
+
+test('FFXIV saves the active expansion independently of the choice for the next game', () => {
+  const game = makeGameWithFilters();
+  game.start(null, 'stormblood');
+  const { snapshot } = game.guess('Arc');
+  assert.deepEqual(game.start(snapshot, 'dawntrail').snapshot, snapshot);
+  assert.throws(() => game.guess('Pictomancien'), /hors du vocabulaire/);
+  assert.equal(game.guess('Hien').snapshot.expansionLimit, 'stormblood');
+
+  game.start();
+  const legacy = game.guess('Vocabulaire');
+  assert.deepEqual(game.start(legacy.snapshot, 'stormblood').snapshot, legacy.snapshot);
+  assert.equal(game.guess('Pictomancien').state.outcome, 'won');
 });

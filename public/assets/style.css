@@ -119,21 +119,23 @@ button {
 }
 .expansion-picker {
   display:grid;
-  gap:4px;
+  gap:2px;
   min-width:0;
   max-width:100%;
-  font-size:13px;
   color:var(--muted);
 }
 .expansion-picker select {
   max-width:100%;
-  padding:7px 8px;
+  padding:4px 6px;
   border:1px solid var(--line);
   border-radius:8px;
   background:var(--bg);
   color:var(--ink);
   font:inherit;
   font-size:16px;
+}
+.expansion-picker small {
+  font-size:12px;
 }
 .live-label {
   font-size:12px;

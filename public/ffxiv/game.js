@@ -1,5 +1,5 @@
 import { chooseHint, GameError, randomIndex } from '../assets/engine.js?v=ffxiv-proximity-1';
-import './entites_runtime.js?v=ffxiv-filtres-1';
+import './entites_runtime.js?v=ffxiv-filtres-2';
 
 const { norm, createResolver, guess } = globalThis.LexicalisEntities;
 
@@ -65,19 +65,42 @@ export class FfxivGame {
     } catch { return null; }
   }
 
-  start(snapshot = null, expansion = '') {
-    const restored = this.restore(snapshot);
-    const candidates = this.expansions.find(option => option.id === expansion)?.candidates ?? this.candidates;
+  scope(expansion) {
+    const index = this.expansions.findIndex(option => option.id === expansion);
+    if (index === -1) return { expansionLimit: '', candidates: this.candidates, allowed: null };
+    const groups = this.expansions.slice(0, index + 1);
+    const candidateIds = new Set(groups.flatMap(group => group.candidates));
+    const candidates = this.candidates.filter(id => candidateIds.has(id));
+    const allowed = groups.every(group => Array.isArray(group.entries))
+      ? new Set(groups.flatMap(group => group.entries)) : null;
+    return { expansionLimit: expansion, candidates, allowed };
+  }
+
+  start(snapshot = null, expansion) {
+    let restored = this.restore(snapshot);
+    const savedLimit = snapshot?.expansionLimit ?? '';
+    if (restored?.outcome === 'playing' && !restored.entries.length && expansion !== undefined && expansion !== savedLimit) {
+      restored = null;
+    }
+    const { expansionLimit, candidates, allowed } = this.scope(restored ? savedLimit : expansion);
     this.target = restored?.target ?? candidates[randomIndex(candidates.length, this.draw)];
     this.targetIndex = this.resolver.byId.get(this.target).index;
+    this.expansionLimit = expansionLimit;
+    this.allowed = allowed;
+    // Keep an existing puzzle playable if a newer catalogue moves its target to another expansion.
+    this.allowed?.add(this.target);
     this.entries = restored?.entries ?? [];
     this.lastSequence = restored?.lastSequence ?? null;
     this.outcome = restored?.outcome ?? 'playing';
     this.scores = this.entities.map((_, index) => this.temperature(index, this.targetIndex));
-    this.nearest = this.entities.map((_, index) => index).sort((a, b) => this.scores[b] - this.scores[a] ||
-      Number(b === this.targetIndex) - Number(a === this.targetIndex) || a - b).slice(0, 1000);
+    this.nearest = this.entities.map((_, index) => index)
+      .filter(index => !this.allowed || this.allowed.has(this.entities[index].id))
+      .sort((a, b) => this.scores[b] - this.scores[a] ||
+        Number(b === this.targetIndex) - Number(a === this.targetIndex) || a - b).slice(0, 1000);
     this.ranks = new Uint16Array(this.entities.length);
-    this.nearest.forEach((index, position) => { this.ranks[index] = 1000 - position; });
+    // Keep progression spread over the full scale when the selected vocabulary has fewer than 1,000 entries.
+    const rankScale = this.allowed ? this.nearest.length : 1000;
+    this.nearest.forEach((index, position) => { this.ranks[index] = Math.ceil(1000 * (rankScale - position) / rankScale); });
     return this.result();
   }
 
@@ -94,8 +117,9 @@ export class FfxivGame {
     this.assertPlaying();
     const word = value.trim();
     if (!word) throw new GameError('Écrivez un mot pour commencer.');
-    const result = guess(this.resolver, word, this.target, this.temperature, selectedId);
+    const result = guess(this.resolver, word, this.target, this.temperature, selectedId, false, this.allowed);
     if (result.statut === 'absent') throw new GameError('Cette appellation est absente du dictionnaire FFXIV.');
+    if (result.statut === 'hors_extension') throw new GameError('Cette appellation est hors du vocabulaire de cette partie.');
     if (result.statut === 'ambigu') return { choices: result.candidats };
 
     const entry = makeEntry(result, 'guess');
@@ -151,6 +175,7 @@ export class FfxivGame {
         neighbors: finished ? this.nearest.map(index => ({ word: this.entities[index].libelle_fr,
           temperature: this.scores[index] / 100, progression: this.ranks[index] })) : [] },
       snapshot: { schemaVersion: 2, target: this.target, outcome: this.outcome, lastSequence: this.lastSequence,
+        ...(this.expansionLimit ? { expansionLimit: this.expansionLimit } : {}),
         entries: this.entries.map(({ word, entityId, kind }) => ({ text: word, entityId, kind })) },
     };
   }

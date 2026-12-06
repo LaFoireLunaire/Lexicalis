@@ -219,8 +219,11 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const palette = catalogue.entities.find(entity => entity.libelle_fr === 'Palette soustractive').id;
   const sahuagin = catalogue.entities.find(entity => entity.libelle_fr === 'Sahuagin').id;
   const arc = catalogue.entities.find(entity => entity.libelle_fr === 'Arc').id;
-  const stormblood = catalogue.expansions.find(expansion => expansion.id === 'stormblood').candidates;
-  const endwalker = catalogue.expansions.find(expansion => expansion.id === 'endwalker').candidates;
+  const groupsThrough = id => catalogue.expansions.slice(0, catalogue.expansions.findIndex(group => group.id === id) + 1);
+  const stormblood = groupsThrough('stormblood').flatMap(group => group.candidates);
+  const endwalker = groupsThrough('endwalker').flatMap(group => group.candidates);
+  const endwalkerIds = new Set(groupsThrough('endwalker').flatMap(group => group.entries));
+  const endwalkerNames = new Set(catalogue.entities.filter(entity => endwalkerIds.has(entity.id)).map(entity => entity.libelle_fr));
   assert.ok(catalogue.candidates.includes(targetFFXIV));
   assert.ok(catalogue.candidates.includes(palette));
   assert.deepEqual(catalogue.aliases.find(alias => alias.normalise === 'sahagin').entites, [sahuagin]);
@@ -304,12 +307,14 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.equal(await frame.locator('#attempts').innerText(), '4');
   assert.equal(await frame.locator('#guesses tr').count(), 5);
   assert.equal(await frame.locator('#last-guess-row .animate-progress').count(), 0);
-  const expansion = frame.getByLabel('Extension du prochain mystère');
+  const expansion = frame.getByLabel('Extension maximale de la partie');
+  const pendingExpansion = frame.locator('#ffxiv-expansion-note');
   const beforeFiltering = JSON.parse(await readFFXIV()).game;
   await expansion.selectOption('stormblood');
   const ffxivSave = await readFFXIV();
   assert.equal(JSON.parse(ffxivSave).expansion, 'stormblood');
   assert.deepEqual(JSON.parse(ffxivSave).game, beforeFiltering);
+  assert.ok(await pendingExpansion.isVisible());
   await frame.getByRole('link', { name: 'Proximité', exact: true }).click();
   await frame.locator('html:not([data-game-mode]) #word-input:enabled').waitFor({ timeout: 180000 });
   assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.v1')), classicSave);
@@ -327,6 +332,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     assert.ok(await frame.locator('html').evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await frame.locator('.game-logo').evaluate(logo => getComputedStyle(logo).width),
       size.width <= 680 ? '120px' : '240px');
+    assert.ok(await expansion.evaluate(select => select.getBoundingClientRect().height <= 36));
   }
   await submitFFXIV('PICTOMANCIEN');
   await frame.locator('#result strong').waitFor();
@@ -342,13 +348,26 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await frame.locator('#word-input:enabled').waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '0');
   assert.equal(await frame.locator('#hint-count').innerText(), '0');
-  assert.ok(stormblood.includes(JSON.parse(await readFFXIV()).game.target));
+  const stormbloodGame = JSON.parse(await readFFXIV()).game;
+  assert.equal(stormbloodGame.expansionLimit, 'stormblood');
+  assert.ok(stormblood.includes(stormbloodGame.target));
+  assert.ok(await pendingExpansion.isHidden());
+  await submitFFXIV('Pictomancien');
+  await frame.locator('#word-input[aria-invalid="true"]').waitFor();
+  assert.match(await ffxivInput.evaluate(input => input.validationMessage), /hors du vocabulaire/);
+  assert.deepEqual(JSON.parse(await readFFXIV()).game, stormbloodGame);
   await expansion.selectOption('endwalker');
   await ffxivFrame.waitForFunction(candidates => {
     const saved = JSON.parse(localStorage.getItem('lexicalis.save.ffxiv.v2'));
-    return saved.expansion === 'endwalker' && candidates.includes(saved.game.target) &&
+    return saved.game.expansionLimit === 'endwalker' && candidates.includes(saved.game.target) &&
       !document.querySelector('#guess-button').disabled;
   }, endwalker);
+  await submitFFXIV('Arc');
+  await ffxivLatest.filter({ hasText: 'Arc' }).waitFor();
+  assert.equal(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId, arc);
+  await frame.locator('#hint-button').click();
+  await frame.locator('#hint-count').filter({ hasText: /^1$/ }).waitFor();
+  assert.ok(endwalkerIds.has(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId));
   await frame.locator('#give-up-button').click();
   await frame.locator('#cancel-confirm').click();
   assert.ok(await ffxivInput.isEnabled());
@@ -356,6 +375,9 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await frame.locator('#accept-confirm').click();
   await frame.getByText('Le mot mystère était…', { exact: true }).waitFor();
   assert.ok(await frame.locator('#new-button').isVisible());
+  const limitedNeighbors = await frame.locator('#neighbors li b').allTextContents();
+  assert.equal(limitedNeighbors.length, Math.min(1000, endwalkerIds.size));
+  assert.ok(limitedNeighbors.every(name => endwalkerNames.has(name)));
 
   await context.addInitScript(({ target, url }) => {
     if (location.href === url) localStorage.setItem('lexicalis.save.ffxiv.v2', JSON.stringify({

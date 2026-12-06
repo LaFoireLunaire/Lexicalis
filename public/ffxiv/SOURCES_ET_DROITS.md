@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.12
+
+Le rattachement des propositions reprend les références de la révision 0.11. Le champ `Expansion` fournit aussi la période des quêtes de société. Les termes historiques rattachés directement au lexique sont enregistrés dans le script de génération. [Table des sociétés](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/BeastTribe.csv) · [Rattachements du lexique](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_filters.py)
+
 ## Révision 0.11
 
 Les sigles des classes et des jobs proviennent des lignes localisées de la table `ClassJob`. Le tirage par extension s’appuie sur les rattachements des fiches du lexique, les conditions d’accès des contenus, les territoires et les placements du jeu au commit de référence. [Table des classes et jobs](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ClassJob.csv) · [Conditions d’accès des contenus](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ContentFinderCondition.csv)

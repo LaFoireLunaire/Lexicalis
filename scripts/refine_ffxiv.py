@@ -12,14 +12,17 @@ from uuid import NAMESPACE_URL, uuid5
 
 import numpy as np
 
-from ffxiv_filters import TABLES as FILTER_TABLES, VERSION as FILTER_VERSION, mystery_expansions, retire_job_abbreviations
+from ffxiv_filters import (
+    FIRST_VERSION as FIRST_FILTER_VERSION, TABLES as FILTER_TABLES, VERSION as FILTER_VERSION,
+    catalogue_expansions, retire_job_abbreviations,
+)
 from ffxiv_lore import RELEASES, extend_lore
 from ffxiv_relations import REVISION, TABLES, WEIGHTS, clean_legacy_graph, load_tables, official_relations
 from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONS = ('0.7', *RELEASES, FILTER_VERSION)
+VERSIONS = ('0.7', *RELEASES, FIRST_FILTER_VERSION, FILTER_VERSION)
 PROFILES = (
     'index.json', 'candidats_mysteres.json', 'couverture_documentaire.json', 'fiches_v04.json',
     'corpus/contextes.jsonl.gz', 'corpus/tfidf.npz', 'graphe_connaissances.jsonl.gz', 'sources/documents.jsonl.gz',
@@ -189,7 +192,8 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
     checksums = TABLES.copy()
     for sources, _ in lore_releases:
         checksums.update(sources)
-    if version == FILTER_VERSION:
+    has_filters = version in {FIRST_FILTER_VERSION, FILTER_VERSION}
+    if has_filters:
         checksums.update(FILTER_TABLES)
     tables = load_tables(table_directory, download, checksums=checksums)
     entities, merged, past_names, names_report = refine_names(entities, aliases, tables, engine.norm)
@@ -222,17 +226,20 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
         report['loreRelations'] = len(proofs) - previous_relation_count
 
     filter_data = {}
-    if version == FILTER_VERSION:
+    if has_filters:
         legacy_entry_limit = max(legacy_entry_limit, sum(len(row['entites']) for row in aliases))
         aliases, previous_aliases = retire_job_abbreviations(entities, aliases, tables, engine.norm)
         legacy_profiles = load_json(paths['heritage_v05/fiches_v04.json'])
-        expansions = mystery_expansions(entities, candidates, tables, legacy_profiles, proofs, engine.norm)
+        expansions = catalogue_expansions(entities, candidates, tables, legacy_profiles, proofs, engine.norm,
+                                          include_vocabulary=version == FILTER_VERSION)
         filter_data = {'expansions': expansions,
                        'previousAliases': [{key: row[key] for key in ('id', 'normalise', 'entites')}
                                            for row in previous_aliases]}
         report['retiredJobAbbreviations'] = len(previous_aliases)
         report['expansionMysteries'] = {group['id']: len(group['candidates']) for group in expansions}
         report['classifiedMysteries'] = len({identifier for group in expansions for identifier in group['candidates']})
+        if version == FILTER_VERSION:
+            report['classifiedEntries'] = len({identifier for group in expansions for identifier in group['entries']})
 
     catalogue = {
         'entities': [{key: entry[key] for key in ('id', 'libelle_fr', 'type', 'libelle_fr_confirme')}

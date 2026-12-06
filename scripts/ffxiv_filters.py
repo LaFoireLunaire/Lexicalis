@@ -4,7 +4,8 @@ from collections import defaultdict
 import re
 
 
-VERSION = '0.11'
+FIRST_VERSION = '0.11'
+VERSION = '0.12'
 TABLES = {
     'en-ClassJob': 'da65a1a26fe11951fff4654a2fec1a0702375294a07ae270bbbcaf35cf22d691',
 }
@@ -16,6 +17,34 @@ EXPANSIONS = (
     ('endwalker', 'Endwalker', (39, 40)),
     ('dawntrail', 'Dawntrail', (41, 42, 43)),
 )
+VOCABULARY_EXPANSIONS = {
+    'arr': (
+        'Arc', 'Bouclier', 'Épée', 'Lance', 'Chocobo', 'Mog', 'Cristal', 'Éther', 'Éthérite',
+        'Materia', 'Mémoquartz', 'Monture', 'Invocation', 'Primordial', 'Compagnie libre',
+        'DPS', 'Soigneur', 'Tank', 'Eau', 'Feu', 'Foudre', 'Glace', 'Terre', 'Vent',
+        'Donjon', 'Niveau', 'Quête', 'Raid', 'Récolte', 'Soin', 'Or',
+        'Aggro', 'ALÉA', 'Alliance', 'Artisan', 'Classe', 'Disciples de la guerre', 'Disciples de la magie',
+        'Disciples de la main', 'Disciples de la terre', 'DPS de mêlée', 'DPS magique à distance',
+        'DPS physique à distance', 'Gil', 'Job', 'Téléport', 'Téléportation',
+        'Aéronef', 'Alliance éorzéenne', 'Écho', 'Immortels', 'Le Maelstrom', 'Les Douze', 'Magitek',
+        'Abîme de Bahamut', 'Ahriman', 'Aldenard', 'Amdapor', 'Arme Ultima', 'Prisme mirage',
+        'Allag', 'Empire allagois', 'Héritiers', 'Héritiers de la Septième Aube', 'Bon roi Moggle Mog XII',
+        'Bataille de Carteneau', 'Brancharquée', 'Braves du Cristal', 'Camp des Sentes tranquilles',
+        'Cartel des Scorpions', "Colisée d'Ul'dah", 'Fondation de Saint-Coinach',
+        'Forges de Garlond', 'Lames de cuivre', 'Monétaristes', 'Trouvaille de Saint-Coinach',
+    ),
+    'heavensward': ('Alexander',),
+    'stormblood': ('Ailes rivales', 'Doma', 'Ivalice', 'La Ziggourat', 'Poing de Rhalgr', 'Sixième fléau'),
+    'shadowbringers': (
+        "Cristal d'Azem", 'Arme Émeraude', 'Arme Rubis', 'Arme Saphir', 'Arme Diamant',
+        'Éden', 'Nagxia', 'Rocasternes', 'Werlyt',
+    ),
+    'endwalker': (
+        'Abyssos', 'Aetherys', 'Akasha', 'Aloalo', 'Anabaseios', 'Canalisations sildiennes',
+        'Dynamis', 'Éthérys', 'Glaneurs',
+    ),
+    'dawntrail': ('Contes du Camelot',),
+}
 
 
 def retire_job_abbreviations(entities, aliases, tables, norm):
@@ -80,13 +109,23 @@ def map_expansions(tables):
     return sites, zones, placements
 
 
-def mystery_expansions(entities, candidates, tables, legacy_profiles, proofs, norm):
+def catalogue_expansions(entities, candidates, tables, legacy_profiles, proofs, norm, *, include_vocabulary=False):
     by_id = {entity['id']: entity for entity in entities}
     by_label = {entity['libelle_fr']: entity for entity in entities}
     expansion_tags = {f'extension:{norm(label)}': i for i, (_, label, _) in enumerate(EXPANSIONS)}
+    documented = {}
+    if include_vocabulary:
+        for i, (identifier, label, _) in enumerate(EXPANSIONS):
+            for name in (label, *VOCABULARY_EXPANSIONS.get(identifier, ())):
+                documented[name] = i
     jobs = {str(row): (i,) for i, (_, _, rows) in enumerate(EXPANSIONS) for row in rows}
     duties = tables['fr-ContentFinderCondition']
     duty_versions = {row: {int(data['RequiredExVersion'])} for row, data in duties.items()}
+    tribes = tables['fr-BeastTribe']
+    tribe_versions = {row: {int(data['Expansion'])} for row, data in tribes.items() if data['Name']}
+    tribe_names = named_expansions(tribes, tribe_versions, norm)
+    for key, expansions in named_expansions(tables['en-BeastTribe'], tribe_versions, norm).items():
+        tribe_names[key].update(expansions)
     sites, zones, placements = map_expansions(tables)
     duty_names = named_expansions(duties, duty_versions, norm)
     site_names = named_expansions(tables['fr-PlaceName'], sites, norm)
@@ -102,9 +141,13 @@ def mystery_expansions(entities, candidates, tables, legacy_profiles, proofs, no
                 bosses[opponent].update(references(by_label[name], 'ContentFinderCondition', duty_versions))
 
     pools = [[] for _ in EXPANSIONS]
-    for candidate in candidates:
-        entity = by_id[candidate]
+    target_ids = set(candidates)
+    for identifier in by_id if include_vocabulary else candidates:
+        entity = by_id[identifier]
         label = entity['libelle_fr']
+        if label in documented:
+            pools[documented[label]].append(identifier)
+            continue
         key = title_key(label, norm)
         official = (
             references(entity, 'ClassJob', jobs),
@@ -115,6 +158,11 @@ def mystery_expansions(entities, candidates, tables, legacy_profiles, proofs, no
             site_names[key] if entity['type'] == 'lieu' else set(),
             references(entity, 'PlaceName', zones),
         )
+        if include_vocabulary:
+            official += (
+                references(entity, 'BeastTribe', tribe_versions),
+                tribe_names[key] if entity['type'] in {'bestiaire', 'peuple'} else set(),
+            )
         recorded = next((matches for matches in official if matches), set())
         if recorded:
             expansions = (min(recorded),)
@@ -126,7 +174,13 @@ def mystery_expansions(entities, candidates, tables, legacy_profiles, proofs, no
             expansions = (tags & npc_versions) or tags or ((min(npc_versions),) if npc_versions else ())
         for expansion in sorted(expansions):
             if 0 <= expansion < len(pools):
-                pools[expansion].append(candidate)
+                pools[expansion].append(identifier)
 
-    return [{'id': identifier, 'label': label, 'candidates': pool}
-            for (identifier, label, _), pool in zip(EXPANSIONS, pools, strict=True) if pool]
+    groups = []
+    for (identifier, label, _), pool in zip(EXPANSIONS, pools, strict=True):
+        if pool:
+            group = {'id': identifier, 'label': label, 'candidates': [i for i in pool if i in target_ids]}
+            if include_vocabulary:
+                group['entries'] = pool
+            groups.append(group)
+    return groups
