@@ -62,6 +62,7 @@ function showInputError(message) {
 function showSpellingSuggestion(word) {
   const input = $('word-input');
   spellingWord.textContent = word;
+  spellingWord.setAttribute('aria-label', `Proposer « ${word} »`);
   spellingSuggestion.hidden = false;
   input.setAttribute('aria-invalid', 'true');
   input.setAttribute('aria-describedby', spellingSuggestion.id);
@@ -404,10 +405,9 @@ $('guess-form').addEventListener('submit', event => {
 });
 $('word-input').addEventListener('input', clearInputError);
 spellingWord?.addEventListener('click', () => {
-  const input = $('word-input');
-  input.value = spellingWord.textContent;
-  clearInputError();
-  input.focus({ preventScroll: true });
+  const word = spellingWord.textContent;
+  $('word-input').value = word;
+  void action('guess', { word });
 });
 setupMobileInput($('word-input'));
 $('hint-button').addEventListener('click', () => void action('hint'));

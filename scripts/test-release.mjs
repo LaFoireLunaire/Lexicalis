@@ -291,9 +291,10 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     await frame.locator('#guess-button').click();
   };
   const spelling = frame.locator('#spelling-suggestion');
+  const proposeSpelling = word => spelling.getByRole('button', { name: `Proposer « ${word} »`, exact: true });
   const beforeSpelling = await readFFXIV();
   await submitFFXIV('Yshtola');
-  await spelling.getByRole('button', { name: "Y'shtola", exact: true }).waitFor();
+  await proposeSpelling("Y'shtola").waitFor();
   assert.equal(await readFFXIV(), beforeSpelling);
   assert.equal(await ffxivLatest.innerText(), 'Krile');
   assert.equal(await ffxivInput.getAttribute('aria-describedby'), 'spelling-suggestion');
@@ -306,18 +307,15 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.ok(await choices.isHidden());
   assert.equal(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId, arc);
   await submitFFXIV('Doma Caslte');
-  await spelling.getByRole('button', { name: 'doma castle', exact: true }).click();
-  assert.equal(await ffxivInput.inputValue(), 'doma castle');
-  assert.ok(await choices.isHidden());
-  assert.equal(await frame.locator('#attempts').innerText(), '2');
-  await ffxivInput.press('Enter');
+  await proposeSpelling('doma castle').click();
   await choices.waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '2');
   await choices.getByRole('button', { name: 'Annuler' }).click();
   assert.equal(await frame.locator('#attempts').innerText(), '2');
-  await submitFFXIV('Doma Castle');
+  await submitFFXIV('Doma Caslte');
+  await proposeSpelling('doma castle').click();
   await choices.getByRole('button', { name: 'Château de Doma · lieu', exact: true }).click();
-  await ffxivLatest.filter({ hasText: 'Doma Castle' }).waitFor();
+  await ffxivLatest.filter({ hasText: /^doma castle$/ }).waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '3');
 
   for (const abbreviation of ['DNS', 'MEN', 'OCC', 'PEC', 'PCT']) {
@@ -373,7 +371,8 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
       size.width <= 680 ? '120px' : '240px');
     assert.ok(await expansion.evaluate(select => select.getBoundingClientRect().height <= 36));
   }
-  await submitFFXIV('PICTOMANCIEN');
+  await submitFFXIV('Pictomancine');
+  await proposeSpelling('Pictomancien').click();
   await frame.locator('#result strong').waitFor();
   assert.equal(await frame.locator('#result strong').innerText(), 'Pictomancien');
   assert.equal(await frame.locator('#last-guess-progression .progress-count').innerText(), '1000');
@@ -408,10 +407,9 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
       !document.querySelector('#guess-button').disabled;
   }, endwalker);
   await submitFFXIV('Corvoss');
-  await spelling.getByRole('button', { name: 'Corvos', exact: true }).click();
-  assert.equal(await ffxivInput.inputValue(), 'Corvos');
+  await proposeSpelling('Corvos').waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '0');
-  await ffxivInput.press('Enter');
+  await proposeSpelling('Corvos').click();
   await ffxivLatest.filter({ hasText: /^Corvos$/ }).waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '1');
   await submitFFXIV('Arc');
