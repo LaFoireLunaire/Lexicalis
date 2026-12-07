@@ -57,6 +57,8 @@ lx:ffxiv:14bc199f-3264-57ab-b418-700ba948751e,Aitia,instance,Endwalker,Endwalker
 lx:ffxiv:76ce12bf-388e-522c-b7b7-6e73eb26e2c5,Akadaemia Anydre,lieu,Shadowbringers,Shadowbringers,Historique des mises à jour,PlaceName:3007 (5.0),shadowbringers
 lx:ffxiv:fb89a28a-a979-54a9-bbd5-9e7e19fd48ba,Akasha,lore,Endwalker,Endwalker,Contexte vérifié,Notice du lexique et sources du jeu,
 lx:ffxiv:2fd10389-41c1-5441-bf79-7bcca64ba314,Akh Afah,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
+lx:ffxiv:74db5ec3-90ea-5887-9a76-263f91cf25e5,Ala Gannha,lieu,,Stormblood,Historique des mises à jour,PlaceName:2646 (4.0),
+lx:ffxiv:aae7be8c-bbd0-509f-963e-7e947c473cec,Ala Ghiri,lieu,,Stormblood,Historique des mises à jour,PlaceName:2660 (4.0),
 lx:ffxiv:e8422ac5-9c9e-58bc-bfd9-4aa706caab37,Ala Mhigo,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:2292 (4.0),stormblood
 lx:ffxiv:911dfe61-2bfd-5f01-9d52-7d0b1bb760fb,Alaimbert,personnage,,Endwalker,Historique des mises à jour,ENpcResident:1045566 (6.45),
 lx:ffxiv:fac720d3-386b-5d15-a030-809962c96926,Alambic,objet,,A Realm Reborn,Historique des mises à jour,Item:2468 (2.0),
@@ -247,6 +249,7 @@ lx:ffxiv:0d5aab9b-3ef4-57e2-95d9-c36406fa99d2,ATH,gameplay,,,Rattachement à con
 lx:ffxiv:7a40735e-3c39-56fb-8abb-addafb2a804d,Athéna,personnage,Endwalker,Endwalker,Historique des mises à jour,ENpcResident:1044743 (6.4),endwalker
 lx:ffxiv:5ba1aab0-ba95-5f77-a59d-cc1456b7c544,Atma,lore,,A Realm Reborn,Contexte vérifié,Épopée 2.x et épisodes du VIIe fléau,
 lx:ffxiv:7f1dc4e7-2def-5373-baa2-71a6dcf5a8f0,Atomos,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
+lx:ffxiv:909d5234-aca0-57ed-a154-cf3a45aeefb8,Âtrefroid,lieu,,Stormblood,Historique des mises à jour,PlaceName:2669 (4.0),
 lx:ffxiv:b1c5de6a-1d03-539b-87cb-a70452095285,Attaque automatique,gameplay,,A Realm Reborn,Contexte vérifié,"Manuel de jeu d’A Realm Reborn, combat et groupe",
 lx:ffxiv:36ec6e91-1dbe-54b1-861c-0702747ce04d,Attaque sournoise,action,,A Realm Reborn,Historique des mises à jour,Action:2258 (2.4),
 lx:ffxiv:008c0b1f-d0da-5d5b-b667-d9bf9699592a,Attraction,gameplay,,,Rattachement à confirmer,,
@@ -323,6 +326,7 @@ lx:ffxiv:3f218e22-06ac-5f2c-82de-125d5b5d2fe5,Bâton,objet,,A Realm Reborn,Histo
 lx:ffxiv:e606b223-9fd7-5074-a03d-8508821af1e4,Batraal,bestiaire,,A Realm Reborn,Historique des mises à jour,BNpcName:1396 (2.0),
 lx:ffxiv:4e2e6499-a610-5954-b851-0a7afcdfc91b,Batsquatch,bestiaire,,Shadowbringers,Historique des mises à jour,BNpcName:8232 (5.0),
 lx:ffxiv:5bae02ed-ac8d-55e2-93c7-3efc16cb1493,Batterie,action,,,Rattachement à confirmer,,
+lx:ffxiv:45e43174-2e05-55db-a492-c6cffbd73836,Bazar doré,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:304 (2.0),
 lx:ffxiv:df4ca4ce-3cca-5f4f-b8d3-51b074db1fda,Beatin,personnage,A Realm Reborn,A Realm Reborn,Historique des mises à jour,ENpcResident:1000153 (2.1),
 lx:ffxiv:0835266d-56e8-53ff-b400-818096c7a7de,Béhémoth,bestiaire,,A Realm Reborn,Historique des mises à jour,BNpcName:655 (2.0),
 lx:ffxiv:b54c1407-6141-55dc-8fd5-bb4f460dfe2d,Béhémoth ancestral,bestiaire,,,Rattachement à confirmer,,
@@ -392,6 +396,7 @@ lx:ffxiv:5c85ef31-8741-5c7e-9ce6-db69f59d8023,Brithael,personnage,A Realm Reborn
 lx:ffxiv:d85bb7c5-3553-59c3-b161-2d27eda9003c,Broken Mountain,personnage,A Realm Reborn,A Realm Reborn,Historique des mises à jour,ENpcResident:1007127 (2.1),
 lx:ffxiv:9dcdcc69-9405-5744-ab2f-b7be107fea5d,Brontes,bestiaire,,A Realm Reborn,Historique des mises à jour,BNpcName:2958 (2.3),
 lx:ffxiv:08414ab8-7bfd-5222-bd06-8a54f3d9fdf7,Bronze,objet,,,Rattachement à confirmer,,
+lx:ffxiv:02d5735e-72bb-5440-a000-21b94f4b7340,Brumebleue,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:258 (2.0),
 lx:ffxiv:e715492e-962d-54eb-ba21-8c2fb9a3edc2,Brumée,lieu,A Realm Reborn,A Realm Reborn,Historique des mises à jour,PlaceName:425 (2.0),
 lx:ffxiv:e8529506-cb42-57d7-8ba4-bce3ccd21ff8,Brumelame,personnage,Stormblood,,Rattachement à confirmer,,stormblood
 lx:ffxiv:73e327b9-f248-57b4-be01-aaad74bc95fb,Brutal,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:19 (Manoir des Haukke, brutal)",
@@ -425,6 +430,7 @@ lx:ffxiv:e818de44-f4d9-5217-91c7-8675e6ce35f6,Calofisteri,instance,,Heavensward,
 lx:ffxiv:495a18d5-b8f2-5f11-b39b-e21d760346dc,Camp Bleu-Azur,lieu,,Heavensward,Contexte vérifié,"ContentFinderCondition:86–89,120,168–193,220 et épopée 3.x",
 lx:ffxiv:155370ef-bfc6-58e5-b173-364998e824b8,Camp Brisé,lieu,Endwalker,Endwalker,Contexte vérifié,"ContentFinderCondition:783–811,869,896,936–965 et zones de l’épopée 6.x",endwalker
 lx:ffxiv:2295a3ec-a221-5de8-bbf8-6a5b8f109416,Camp de Bronze,lieu,,A Realm Reborn,Contexte vérifié,Zones et donjons de l’Éorzéa d’A Realm Reborn,
+lx:ffxiv:6ab196f9-cd9e-5229-b8bd-64878dac7b6a,Camp de Cime-des-nuages,lieu,,Heavensward,Historique des mises à jour,PlaceName:2116 (3.0),
 lx:ffxiv:c96bda4f-2298-5f12-bb33-bbb7811d8267,Camp de l'Épine noire,lieu,,,Rattachement à confirmer,,
 lx:ffxiv:de457349-2566-5442-854e-f1f83d0b3cf2,Camp de la carrière,lieu,,,Rattachement à confirmer,,
 lx:ffxiv:9905c9de-9a4a-5608-86cd-4d26ee4fe38f,Camp de la Roche de l'Arbre,lieu,,A Realm Reborn,Contexte vérifié,Zones et donjons de l’Éorzéa d’A Realm Reborn,
@@ -1111,7 +1117,9 @@ lx:ffxiv:c2d77d84-4fed-5a9c-ad06-e2d72ea14485,Garantie,gameplay,,,Rattachement �
 lx:ffxiv:b3112dbc-1b62-5826-9b75-838cd6566944,Garde-robe,gameplay,,Stormblood,Contexte vérifié,Mises à jour 4.x et épopée de la Mer de Rubis et d’Ala Mhigo,
 lx:ffxiv:38c4dcc0-62ca-516b-b8ed-8314ad83aeb8,Gardien,instance,,Stormblood,Contexte vérifié,ContentFinderConditionTransient:288 (le Gardien de Sigmastice v3.0),
 lx:ffxiv:2f3a1fdc-d932-5976-9a9f-d1f4811dda29,Gardien du néant,instance,,Heavensward,Contexte vérifié,"ContentFinderCondition:86–89,120,168–193,220 et épopée 3.x",
+lx:ffxiv:4ad7bfdd-bfa4-53f6-9ff2-0525b1b80041,Gare de Roncenoire,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:290 (2.0),
 lx:ffxiv:0a20c06e-73ec-5908-9910-45b913fb4d89,Gare de Senatus,lieu,Endwalker,Endwalker,Historique des mises à jour,PlaceName:4381 (6.4),endwalker
+lx:ffxiv:bafbabf7-d138-5b3f-9986-08938b9d86c8,Gare de Tertium,lieu,,Endwalker,Historique des mises à jour,PlaceName:3915 (6.0),
 lx:ffxiv:57d02758-87fc-5de4-a981-135a98487b08,Gargantua,boss,,Dawntrail,Historique des mises à jour,BNpcName:13131 (7.0),
 lx:ffxiv:666f2cfd-434e-516b-b909-5f37c8837b14,Gargouille,bestiaire,,,Rattachement à confirmer,,
 lx:ffxiv:ebd660ae-d8e0-5ef2-9a22-9e60f2093b2a,Garlean,bestiaire,,,Rattachement à confirmer,,
@@ -1544,6 +1552,7 @@ lx:ffxiv:9ea02c15-8bc0-5bbc-8158-da8ffcad01ba,La Cloche de cristal,lieu,,,Rattac
 lx:ffxiv:3b9506ee-10f2-5991-b5ed-f1f0d3b0153c,La Coupe,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:427 (2.0),
 lx:ffxiv:f61a0d73-df68-557b-a5ce-2c012f747e0d,La Force de Bardam,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:240,stormblood
 lx:ffxiv:2200a389-a8a3-5a69-af73-861e4367cb4f,La Forteresse de Dzemael,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:13,a realm reborn
+lx:ffxiv:6b9a3c56-eba2-5f21-9ca0-acd30fd21837,La Fournée,lieu,,Dawntrail,Historique des mises à jour,PlaceName:4603 (7.0),
 lx:ffxiv:fe64d885-8d32-51c4-8f67-79a0b02802ca,La Gardienne de l'Immémorial,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1027,dawntrail
 lx:ffxiv:30f2da75-c6a1-554a-9fba-1ea3ec841d03,La Grande bibliothèque de Gubal,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:31,heavensward
 lx:ffxiv:69fc5091-1ab5-5257-9b68-9fd704c7f542,La Grande bibliothèque de Gubal (brutal),instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:196,heavensward
@@ -1618,6 +1627,7 @@ lx:ffxiv:3d582372-eec5-53b6-bb74-4cd7ad23589b,Le Cratère des Martyrs,instance,E
 lx:ffxiv:e2cc0b76-c35e-5bd9-85f2-f37b9acbf005,Le Cristal-mère,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:790,
 lx:ffxiv:7c7a03e6-09c1-5cab-8beb-e14e2c4c5a14,Le Gardien du lac,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:32,a realm reborn
 lx:ffxiv:ac4b9654-f271-533a-8d0a-1e5d30a72b44,Le Gouffre hurlant,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:12,a realm reborn
+lx:ffxiv:821e21a0-cf2a-543f-b9a0-9fccd9d380b0,Le Grand Œuvre,lieu,,Endwalker,Historique des mises à jour,PlaceName:3886 (6.0),
 lx:ffxiv:b8b40640-e36f-5a65-884a-eebe09283662,Le Laboratoire de magismologie,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:38,heavensward
 lx:ffxiv:f31afe63-a623-5984-a072-6af6d57eedb7,Le Labyrinthos,lieu,Endwalker,Endwalker,Historique des mises à jour,PlaceName:3708 (6.0),endwalker
 lx:ffxiv:65ec0e34-f9ea-53b9-8220-456762344f73,Le legs d'Alzadaal,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:844,endwalker
@@ -1667,6 +1677,7 @@ lx:ffxiv:070b9e37-388c-577d-948e-8594556d7ffb,Les Mines de Clochecuivre,instance
 lx:ffxiv:46338f07-6ecd-5728-a7d2-80064d06e529,Les Mines de Clochecuivre (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:18,a realm reborn
 lx:ffxiv:d955bf27-9c06-5bcb-9a80-460bb559955e,Les Pics,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:1959 (4.0),stormblood
 lx:ffxiv:28535f97-bdfc-5d46-a4cd-5d9c5dcd588b,Les Piliers,lieu,Heavensward,Heavensward,Contexte vérifié,Zones et personnages de l’épopée 3.x et du Règne de Thordan,heavensward
+lx:ffxiv:5cac6673-4796-50f6-8629-0c57bb7e7e8b,Les Pruches,lieu,,Heavensward,Historique des mises à jour,PlaceName:2208 (3.0),
 lx:ffxiv:55fd9a99-7321-50b7-9504-f016f2e3f80d,Les Quatre Bêtes sacrées,lore,,Stormblood,Contexte vérifié,Mises à jour 4.x et épopée de la Mer de Rubis et d’Ala Mhigo,
 lx:ffxiv:9840a0ec-e05a-5e1d-bcbd-d7a025ecc379,Les Sources oubliées,lieu,,,Rattachement à confirmer,,
 lx:ffxiv:e9c80442-4005-5153-9180-02abedefd349,Les Ténèbres de Ghimlyt,instance,Stormblood,Stormblood,Table du jeu,ContentFinderCondition:611,stormblood
@@ -2081,6 +2092,7 @@ lx:ffxiv:ca9f0022-e33b-5015-9fc3-212e7e98e9ac,Nyelbert,personnage,Shadowbringers
 lx:ffxiv:8fcb37bf-12fe-58e6-877d-ba7921859c5f,Nym,lieu,,A Realm Reborn,Contexte vérifié,Zones et donjons de l’Éorzéa d’A Realm Reborn,
 lx:ffxiv:f2a93cb3-d6d4-5712-a93a-3b5e6f8cf827,Nymeia,personnage,Endwalker,Endwalker,Historique des mises à jour,ENpcResident:1044456 (6.3),endwalker
 lx:ffxiv:94b323aa-2706-54df-a709-c15a1d5d80fd,Nymien,bestiaire,,,Rattachement à confirmer,,
+lx:ffxiv:9a467dd5-85ae-5718-b6b4-671011f47a5b,Oasis oubliée,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:323 (2.0),
 lx:ffxiv:8fa8fbff-7f77-598b-ad18-cbf8cce319db,Objet de collection,objet,,,Rattachement à confirmer,,
 lx:ffxiv:0664ecef-1e43-5836-81bd-57f3a342ae06,Oblivion,personnage,Dawntrail,Dawntrail,Contexte vérifié,"Épopée de Tural, Échos de Vana’diel et exploration 7.x",dawntrail
 lx:ffxiv:03784150-2202-5d85-8cc6-fdd7921e3603,Oboro,personnage,A Realm Reborn,A Realm Reborn,Historique des mises à jour,ENpcResident:1010139 (2.4),
@@ -2224,6 +2236,7 @@ lx:ffxiv:d1d38246-48d7-5951-a41d-8185e628c37a,Perle,objet,,A Realm Reborn,Histor
 lx:ffxiv:9fc4bb01-acdb-5159-9d96-19bac74607ac,Pertuisane,objet,,,Rattachement à confirmer,,
 lx:ffxiv:028ea86f-a300-52b1-8e06-ea39a616de60,Pesanteur,gameplay,,A Realm Reborn,Contexte vérifié,"Manuel de jeu d’A Realm Reborn, combat et groupe",
 lx:ffxiv:a810822e-4d1d-52ba-ae75-218eebd2205e,Pétalite,objet,,Shadowbringers,Historique des mises à jour,Item:27724 (5.0),
+lx:ffxiv:82bdb86b-f924-58a4-a792-adb668a08c83,Petite Ala Mhigo,lieu,,A Realm Reborn,Historique des mises à jour,PlaceName:313 (2.0),
 lx:ffxiv:03105bcd-781f-5fb1-b627-5bc1e5c3c071,Petite équipe,gameplay,,A Realm Reborn,Contexte vérifié,"Manuel de jeu d’A Realm Reborn, combat et groupe",
 lx:ffxiv:0d6cb698-c16c-5ab9-a15b-4a911f25d4a3,Peuple allié,peuple,,,Rattachement à confirmer,,
 lx:ffxiv:8d318643-209d-5d94-9857-2f01c3de9710,Peuple des dunes,peuple,,A Realm Reborn,Historique des mises à jour,Tribe:6 (2.0),
@@ -2384,6 +2397,7 @@ lx:ffxiv:6c39272d-0ebe-5d5d-b21c-f4960d4a2410,Quête de rôle,gameplay,,Shadowbr
 lx:ffxiv:dc3edee2-11e3-5ca4-958b-d1e6f45f71af,Quête quotidienne,gameplay,,A Realm Reborn,Contexte vérifié,"Mises à jour 2.x du logement, des missions, de la chasse et du JcJ",
 lx:ffxiv:5fa567d4-66c6-5c27-8d90-16d2c80827c4,Quête tribale,gameplay,,A Realm Reborn,Contexte vérifié,"Mises à jour 2.x du logement, des missions, de la chasse et du JcJ",
 lx:ffxiv:1142ef20-ceec-5139-9f05-2036f5d7f812,Queue du dragon,lieu,Heavensward,Heavensward,Contexte vérifié,Zones et personnages de l’épopée 3.x et du Règne de Thordan,heavensward
+lx:ffxiv:f276d520-a588-5315-b6aa-370b7b179fd8,Queues-liées,lieu,,Shadowbringers,Historique des mises à jour,PlaceName:3135 (5.0),
 lx:ffxiv:845eef3e-1a2d-5566-9fac-5f23734101d4,Quickthinx,instance,,Heavensward,Contexte vérifié,"ContentFinderCondition:86–89,120,168–193,220 et épopée 3.x",
 lx:ffxiv:a9276ebd-1ec4-51a3-84ed-1221aeebaef1,Quimperain,personnage,Heavensward,Heavensward,Historique des mises à jour,ENpcResident:1014685 (3.0),heavensward
 lx:ffxiv:85052b60-4d23-596f-b7fa-6cdb2b205451,Quinfort,personnage,Shadowbringers,Shadowbringers,Historique des mises à jour,ENpcResident:1029365 (5.0),shadowbringers
@@ -2517,6 +2531,7 @@ lx:ffxiv:f9b874e9-7221-554d-8027-521d9af2f9c7,Roc,bestiaire,,A Realm Reborn,Hist
 lx:ffxiv:d09b4135-1cf5-537b-83cc-46c89779ee9c,Rocasternes,lieu,Shadowbringers,Shadowbringers,Contexte vérifié,Notice du lexique et sources du jeu,
 lx:ffxiv:acbef846-88ad-5b31-a882-fd979b6deba3,Rocher,personnage,,A Realm Reborn,Historique des mises à jour,BNpcName:1262 (2.0),
 lx:ffxiv:f09c81c3-7a36-59ee-99d4-7e48fcf8fd7f,Rocher des malheurs,lieu,,A Realm Reborn,Contexte vérifié,Zones et donjons de l’Éorzéa d’A Realm Reborn,
+lx:ffxiv:4b44b14c-d2ff-56a1-bb4a-75f940c1f573,Rochers d'aguet,lieu,,Stormblood,Historique des mises à jour,PlaceName:2634 (4.0),
 lx:ffxiv:738a07de-4498-50eb-a394-b533e112a1dd,Rôdeur vipère,profession,Dawntrail,Dawntrail,Table du jeu,ClassJob:41,
 lx:ffxiv:a28ee926-7085-53a3-9f63-e2fe1b3c3e3d,Roegadyn,peuple,,A Realm Reborn,Table du jeu,Race:5,
 lx:ffxiv:b03f9a33-d585-52df-96ba-f7ef058fe118,Rofocale,instance,,Stormblood,Contexte vérifié,"ContentFinderCondition:252–295,587–594,636 et raid de la série Oméga",

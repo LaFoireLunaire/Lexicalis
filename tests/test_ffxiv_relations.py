@@ -113,3 +113,29 @@ class FfxivRelationsTests(unittest.TestCase):
         self.assertGreaterEqual(matrix[miracle, white_mage], 8700)
         holy = next(alias for alias in catalogue['aliases'] if alias['normalise'] == 'holy')
         self.assertEqual(holy['entites'], [catalogue['entities'][miracle]['id']])
+
+    def test_published_localities_are_linked_to_their_zone_and_expansion(self):
+        catalogue, matrix = load_export(Path(__file__).resolve().parents[1] / 'public/ffxiv/data')
+        positions = {entry['libelle_fr']: i for i, entry in enumerate(catalogue['entities'])}
+        examples = {
+            'Ala Gannha': ('stormblood', 'Les Pics'),
+            'Ala Ghiri': ('stormblood', 'Les Pics'),
+            'Petite Ala Mhigo': ('arr', 'Thanalan méridional'),
+            'Brumebleue': ('arr', 'Thanalan septentrional'),
+            'Gare de Roncenoire': ('arr', 'Thanalan central'),
+            'Les Pruches': ('heavensward', 'Hautes terres du Coerthas occidental'),
+            'Queues-liées': ('shadowbringers', 'Amh Araeng'),
+            'Gare de Tertium': ('endwalker', 'Garlemald'),
+            'La Fournée': ('dawntrail', "Kozama'uka"),
+        }
+        for label, (expansion, zone) in examples.items():
+            with self.subTest(label=label):
+                index = positions[label]
+                entity = catalogue['entities'][index]
+                self.assertEqual(entity['type'], 'lieu')
+                self.assertEqual([group['id'] for group in catalogue['expansions']
+                                  if entity['id'] in group['entries']], [expansion])
+                self.assertGreaterEqual(matrix[index, positions[zone]], 9000)
+        station = catalogue['entities'][positions['Gare de Roncenoire']]['id']
+        alias = next(row for row in catalogue['aliases'] if row['normalise'] == 'black brush station')
+        self.assertEqual(alias['entites'], [station])

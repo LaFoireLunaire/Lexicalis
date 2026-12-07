@@ -25,6 +25,11 @@ EXPLORATION_TABLES = {
     'fr-quest/025/JobPld601_02571': '6cd6e9ca6ff3914f57dbdd732d763d335973a0d0be81f015bb1862bc80096050',
     'fr-quest/040/LucKyw402_04032': '8e95729080af307f188b4e31e3ac28bac8ea58cde6bfc2bb075c9fa449114aa5',
 }
+LOCALITY_TABLES = {
+    'fr-quest/007/GaiUsa704_00777': '333498ea495114f639aa411631acb959acaea13667816f0d820efd63ef263315',
+    'fr-quest/008/GaiUsb101_00820': '6b06642d1bb5ad226c6ca00f4547f1813f49b5637881f45be83aded4c5265f86',
+    'fr-quest/028/StmBdz992_02886': 'a5acf6e88a0b0703f33ceb6aa9b1d4e3cd1799028d156acce955a5680bc42c3a',
+}
 
 # Direct centidegrees and the weight the existing engine uses for propagation.
 WEIGHTS = {'principal': (9200, .82), 'direct': (8400, .74), 'contexte': (7200, .58)}
@@ -267,10 +272,98 @@ EXPLORATION_ENTRIES = {
     },
 }
 
+
+def locality(name, place_row, links, *, aliases=()):
+    return {'name': name, 'type': 'lieu', 'place_row': place_row, 'aliases': aliases, 'links': links}
+
+
+LOCALITIES = {
+    'gare-de-roncenoire': locality('Gare de Roncenoire', '290', (
+        ('Thanalan central', 'principal', 'Adventure:2162740', 'PlaceName:43'),
+        ('Lames de cuivre', 'direct', 'Adventure:2162740'),
+        ("Ul'dah", 'direct', 'Adventure:2162740'),
+    ), aliases=('La Gare de Roncenoire',)),
+    'brumebleue': locality('Brumebleue', '258', (
+        ('Thanalan septentrional', 'principal', 'Adventure:2162752', 'PlaceName:46'),
+        ('Céruléum', 'principal', 'Adventure:2162752'),
+        ('Thanalan', 'contexte', 'TerritoryType:147', 'PlaceName:24'),
+    )),
+    'petite-ala-mhigo': locality('Petite Ala Mhigo', '313', (
+        ('Thanalan méridional', 'principal', 'Quest:66228', 'Level:3974981', 'PlaceName:45'),
+        ('Gundobald', 'principal', 'quest/007/GaiUsa704_00777:1', 'quest/028/StmBdz992_02886:5'),
+        ('Ala Mhigo', 'direct', 'quest/028/StmBdz992_02886:3', 'quest/028/StmBdz992_02886:5'),
+    )),
+    'bazar-dore': locality('Bazar doré', '304', (
+        ('Thanalan oriental', 'principal', 'Adventure:2162743', 'PlaceName:44'),
+        ("Ul'dah", 'direct', 'Adventure:2162743'),
+        ('Mithril', 'contexte', 'Adventure:2162743'),
+    ), aliases=('Le Bazar doré',)),
+    'oasis-oubliee': locality('Oasis oubliée', '323', (
+        ('Thanalan méridional', 'principal', 'Quest:66356', 'quest/008/GaiUsb101_00820:1', 'PlaceName:45'),
+        ("Miqo'te", 'direct', 'quest/008/GaiUsb101_00820:1', 'quest/008/GaiUsb101_00820:53'),
+        ('Sagolii', 'direct', 'quest/008/GaiUsb101_00820:1', 'quest/008/GaiUsb101_00820:55'),
+    ), aliases=("L'Oasis oubliée",)),
+    'camp-de-cime-des-nuages': locality('Camp de Cime-des-nuages', '2116', (
+        ("L'Écume des cieux d'Abalathia", 'principal', 'Adventure:2162789'),
+        ('Maison Haillenarte', 'principal', 'Adventure:2162789'),
+        ('Aéronef', 'direct', 'Adventure:2162789'),
+        ('Ishgard', 'contexte', 'Adventure:2162789'),
+    )),
+    'les-pruches': locality('Les Pruches', '2208', (
+        ('Hautes terres du Coerthas occidental', 'principal', 'Adventure:2162773'),
+        ('Septième fléau', 'direct', 'Adventure:2162773'),
+        ('Coerthas', 'contexte', 'TerritoryType:397', 'PlaceName:25'),
+    ), aliases=('Pruches',)),
+    'ala-gannha': locality('Ala Gannha', '2646', (
+        ('Les Pics', 'principal', 'Adventure:2162840'),
+        ('Ala Mhigo', 'direct', 'Adventure:2162840'),
+        ('Meffrid', 'direct', 'Quest:67993', 'ENpcResident:1020376'),
+        ('Gyr Abania', 'contexte', 'Adventure:2162840'),
+    )),
+    'ala-ghiri': locality('Ala Ghiri', '2660', (
+        ('Les Pics', 'principal', 'Adventure:2162878'),
+        ('Ala Mhigo', 'direct', 'Adventure:2162878'),
+        ("M'naago", 'direct', 'Quest:68071', 'ENpcResident:1020600'),
+        ('Garlemald', 'contexte', 'Adventure:2162878'),
+    )),
+    'atrefroid': locality('Âtrefroid', '2669', (
+        ('Les Pics', 'principal', 'Adventure:2162838'),
+        ('Raubahn', 'principal', 'Adventure:2162838'),
+        ('Ala Mhigo', 'contexte', 'Adventure:2162838'),
+    )),
+    'rochers-d-aguet': locality("Rochers d'aguet", '2634', (
+        ('Les Marges', 'principal', 'Adventure:2162836'),
+        ('Tribu du soleil', 'principal', 'Adventure:2162836'),
+        ('Garlemald', 'contexte', 'Adventure:2162836'),
+    ), aliases=("Les Rochers d'aguet",)),
+    'queues-liees': locality('Queues-liées', '3135', (
+        ('Amh Araeng', 'principal', 'Adventure:2162918'),
+        ('Nabaath Areng', 'direct', 'Adventure:2162918'),
+        ('Talos', 'direct', 'Adventure:2162918'),
+        ('Mystel', 'contexte', 'Adventure:2162918'),
+    )),
+    'gare-de-tertium': locality('Gare de Tertium', '3915', (
+        ('Garlemald', 'principal', 'Adventure:2162962'),
+        ('Magitek', 'direct', 'Adventure:2162962'),
+        ('Ilsabard', 'contexte', 'TerritoryType:958', 'PlaceName:3703'),
+    ), aliases=('La Gare de Tertium',)),
+    'le-grand-oeuvre': locality('Le Grand Œuvre', '3886', (
+        ('Thavnair', 'principal', 'Adventure:2162961'),
+        ('Alchimiste', 'principal', 'Adventure:2162961'),
+        ('Matsya', 'direct', 'Quest:69908', 'ENpcResident:1038616'),
+    ), aliases=('Grand Œuvre',)),
+    'la-fournee': locality('La Fournée', '4603', (
+        ("Kozama'uka", 'principal', 'Adventure:2162998'),
+        ('Artisan', 'direct', 'Adventure:2162998'),
+        ('Yok Tural', 'contexte', 'TerritoryType:1188', 'PlaceName:4500'),
+    )),
+}
+
 RELEASES = {
     '0.8': (LORE_TABLES, ENTRIES),
     '0.9': (ULDAH_TABLES, ULDAH_ENTRIES),
     '0.10': (EXPLORATION_TABLES, EXPLORATION_ENTRIES),
+    '0.19': (LOCALITY_TABLES, LOCALITIES),
 }
 VERSION = next(reversed(RELEASES))
 
@@ -281,7 +374,15 @@ def source_text(tables, reference, language='fr'):
 
 
 def entry_spellings(entry, tables, norm):
-    forms = [entry['name'], *entry['aliases']]
+    name = entry['name']
+    forms = [name, *entry['aliases']]
+    if 'place_row' in entry:
+        row = entry['place_row']
+        if tables['fr-PlaceName'][row]['Name'] != name:
+            raise ValueError(f'Libellé FFXIV incompatible avec la table des lieux. {name}')
+        english = tables['en-PlaceName'][row]['Name']
+        if english and norm(english) != norm(name):
+            forms.append(english)
     if 'english_aliases' in entry:
         reference, translations = entry['english_aliases']
         text = norm(source_text(tables, reference, 'en'))
@@ -296,6 +397,9 @@ def extend_lore(engine, entities, aliases, matrix, walk, tables, entries):
     new_entities = [
         {'id': f'lx:ffxiv:{uuid5(NAMESPACE_URL, "lexicalis:ffxiv:lore:" + key)}',
          'libelle_fr': entry['name'], 'type': entry['type'], 'libelle_fr_confirme': True,
+         'references_officielles': (
+             [{'sheet': 'PlaceName', 'row_id': entry['place_row']}] if 'place_row' in entry else []
+         ),
          'appellations_historiques': entry_spellings(entry, tables, engine.norm)}
         for key, entry in entries.items()
     ]

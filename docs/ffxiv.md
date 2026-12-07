@@ -1,5 +1,18 @@
 # Lexique FFXIV
 
+## Version 0.19
+
+Quinze hameaux, gares et avant-postes rejoignent le lexique des propositions. Chaque lieu appartient à son extension de première apparition et reconnaît le nom de la carte française ainsi que son équivalent anglais. Les liens directs s’appuient sur les cartes, le carnet d’exploration et les quêtes. Ala Gannha est par exemple relié aux Pics, à Ala Mhigo et à Meffrid. [Table des lieux](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/PlaceName.csv) · [Carnet d’exploration](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Adventure.csv)
+
+| Extension | Lieux ajoutés |
+| --- | --- |
+| A Realm Reborn | Petite Ala Mhigo, Brumebleue, Gare de Roncenoire, Bazar doré, Oasis oubliée |
+| Heavensward | Camp de Cime-des-nuages, Les Pruches |
+| Stormblood | Ala Gannha, Ala Ghiri, Âtrefroid, Rochers d’aguet |
+| Shadowbringers | Queues-liées |
+| Endwalker | Gare de Tertium, Le Grand Œuvre |
+| Dawntrail | La Fournée |
+
 ## Version 0.18
 
 Les trois grandes compagnies sont disponibles dès A Realm Reborn sous les noms « L’Ordre des Deux Vipères », « Le Maelstrom » et « Les Immortels ». Les saisies sans article restent acceptées. [Table des grandes compagnies](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/GrandCompany.csv) · [Historique des mises à jour](https://github.com/xivapi/ffxiv-datamining-patches/blob/d6397410fa051a8a35827c6b7f97fc59dd00d5e5/patchdata/GrandCompany.json)

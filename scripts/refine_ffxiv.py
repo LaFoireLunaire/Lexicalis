@@ -33,10 +33,10 @@ from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundl
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONS = (
+VERSIONS = tuple(sorted({
     '0.7', *RELEASES, FIRST_FILTER_VERSION, FILTER_VERSION, AUDIT_VERSION, ARTICLE_VERSION,
-    *sorted({*EXPANSION_REVISIONS, CORPUS_CORRECTION_VERSION}, key=lambda version: tuple(map(int, version.split('.')))),
-)
+    *EXPANSION_REVISIONS, CORPUS_CORRECTION_VERSION,
+}, key=lambda version: tuple(map(int, version.split('.')))))
 PROFILES = (
     'index.json', 'candidats_mysteres.json', 'couverture_documentaire.json', 'fiches_v04.json',
     'corpus/contextes.jsonl.gz', 'corpus/tfidf.npz', 'graphe_connaissances.jsonl.gz', 'sources/documents.jsonl.gz',
@@ -209,7 +209,8 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
     migration = load_json(paths['migration_v05.json'])
     print('Vérification des tables du jeu…', flush=True)
     version_index = VERSIONS.index(version)
-    lore_releases = list(RELEASES.values())[:version_index]
+    applied_versions = VERSIONS[:version_index + 1]
+    lore_releases = [RELEASES[revision] for revision in applied_versions if revision in RELEASES]
     checksums = TABLES.copy()
     for sources, _ in lore_releases:
         checksums.update(sources)
@@ -271,7 +272,7 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
                                           include_vocabulary=version != FIRST_FILTER_VERSION)
         if has_audit:
             contexts = list(ARTICLE_CONTEXTS) if has_articles else []
-            for revision in VERSIONS[:version_index + 1]:
+            for revision in applied_versions:
                 contexts.extend(EXPANSION_REVISIONS.get(revision, ()))
             expansions, audit_rows = audit_expansions(entities, candidates, aliases, tables, history, legacy_profiles,
                                                        expansions, proofs, paths['heritage_v05/sources/documents.jsonl.gz'],
