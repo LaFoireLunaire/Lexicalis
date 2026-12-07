@@ -1,5 +1,9 @@
 # Lexique FFXIV
 
+## Version 0.18
+
+Les trois grandes compagnies sont disponibles dès A Realm Reborn sous les noms « L’Ordre des Deux Vipères », « Le Maelstrom » et « Les Immortels ». Les saisies sans article restent acceptées. [Table des grandes compagnies](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/GrandCompany.csv) · [Historique des mises à jour](https://github.com/xivapi/ffxiv-datamining-patches/blob/d6397410fa051a8a35827c6b7f97fc59dd00d5e5/patchdata/GrandCompany.json)
+
 ## Version 0.17
 
 La proximité entre « Miracle » et les Hautes terres du Coerthas central passe de 53,59 °C à 31,12 °C. Pour cette paire, le recalcul écarte le lien direct et la cooccurrence issus d’une confusion entre *Holy*, le nom anglais du sort, et *Holy See*, le Saint-Siège d’Ishgard. [Carnet d’exploration](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/en/Adventure.csv#L80) · [Action dans la table anglaise](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/en/Action.csv#L141)
@@ -10,7 +14,7 @@ L’audit rattache 103 entrées supplémentaires, dont 47 entrées de personnage
 
 La datation utilise les dialogues de quêtes, les tables des personnages et des lieux, ainsi que l’historique des mises à jour. Pour un lieu exploré dans le jeu, le relevé retient l’extension où il devient accessible. Pour un lieu connu par le récit, il retient la première mention vérifiée. Le relevé précise aussi l’identité derrière les surnoms, par exemple Sir pour Stigma-1 et Greg pour Gilgamesh. [Références par entrée](../scripts/ffxiv_expansion_notes.py)
 
-Il reste 818 rattachements à confirmer, dont 15 lieux et 6 entrées de personnages. Ces entrées sont accessibles avec « Tout le jeu ». [Télécharger le relevé à jour](references/ffxiv-rattachements-a-confirmer.csv)
+La version 0.16 laissait 818 rattachements à confirmer, dont 15 lieux et 6 entrées de personnages. Les entrées encore à confirmer sont accessibles avec « Tout le jeu ». [Télécharger le relevé à jour](references/ffxiv-rattachements-a-confirmer.csv)
 
 ## Version 0.15
 

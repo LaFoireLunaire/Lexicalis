@@ -12,8 +12,10 @@ from uuid import NAMESPACE_URL, uuid5
 
 import numpy as np
 
-from ffxiv_article_aliases import CONTEXTS as ARTICLE_CONTEXTS, VERSION as ARTICLE_VERSION, merge_article_variants
-from ffxiv_expansion_notes import REVISIONS as EXPANSION_REVISIONS
+from ffxiv_article_aliases import (
+    CONTEXTS as ARTICLE_CONTEXTS, VERSION as ARTICLE_VERSION, merge_article_variants, prefer_grand_company_labels,
+)
+from ffxiv_expansion_notes import GRAND_COMPANY_VERSION, REVISIONS as EXPANSION_REVISIONS
 from ffxiv_expansions import (
     HISTORY_HASHES, HISTORY_REVISION, TABLES as AUDIT_TABLES, VERSION as AUDIT_VERSION,
     audit_expansions, load_history, write_audit, write_unassigned,
@@ -288,6 +290,8 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
     }
     if has_articles:
         matrix, audit_rows, report['articleMerges'] = merge_article_variants(catalogue, matrix, audit_rows, tables, engine.norm)
+    if version_index >= VERSIONS.index(GRAND_COMPANY_VERSION):
+        audit_rows = prefer_grand_company_labels(catalogue, audit_rows, engine.norm)
     if has_filters:
         expansions = catalogue['expansions']
         report['retiredJobAbbreviations'] = len(catalogue['previousAliases'])

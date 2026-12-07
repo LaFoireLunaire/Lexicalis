@@ -1,6 +1,7 @@
 """Entries whose meaning is established by a feature, location or content series."""
 
 
+GRAND_COMPANY_VERSION = '0.18'
 REVISIONS = {
     '0.15': (('arr', 'BeastTribe:3 (Kobolds, Expansion 0)', ('Kobold',)),),
     '0.16': (
@@ -111,6 +112,11 @@ REVISIONS = {
         ('dawntrail', 'BNpcName:13662 (Fafnir de Jeuno, Échos de Vana’diel, 7.1)', ('Fafnir',)),
         ('dawntrail', 'Quest:70716, Lindblum, l’oubliée', ('Lindblum',)),
         ('dawntrail', 'BNpcName:13029 et ContentFinderConditionTransient:984 (Queen Eternal, Sphene)', ('Reine éternelle',)),
+    ),
+    GRAND_COMPANY_VERSION: (
+        ('arr', 'GrandCompany:1 (2.0), En bonne compagnie Quest:66217', ('Le Maelstrom',)),
+        ('arr', 'GrandCompany:2 (2.0), En bonne compagnie Quest:66216', ('Ordre des Deux Vipères',)),
+        ('arr', 'GrandCompany:3 (2.0), En bonne compagnie Quest:66218', ('Immortels', 'Les Immortels')),
     ),
 }
 

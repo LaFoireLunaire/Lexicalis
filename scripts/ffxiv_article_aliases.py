@@ -1,6 +1,7 @@
 """Merge alternate French titles with a verified shared identity."""
 
 import re
+from uuid import NAMESPACE_URL, uuid5
 
 import numpy as np
 
@@ -55,6 +56,35 @@ GROUPS = (
     ('Les Douze', 'Douze', 'ContentFinderConditionTransient', '962', 'Description'),
     ('Immortels', 'Les Immortels', 'ContentFinderConditionTransient', '15', 'Description'),
 )
+GRAND_COMPANY_LABELS = (
+    ('Ordre des Deux Vipères', "L'Ordre des Deux Vipères"),
+    ('Immortels', 'Les Immortels'),
+)
+
+
+def prefer_grand_company_labels(catalogue, audit, norm):
+    by_label = {entry['libelle_fr']: entry for entry in catalogue['entities']}
+    aliases = {row['normalise']: row['entites'] for row in catalogue['aliases']}
+    renamed = {}
+    for previous_label, label in GRAND_COMPANY_LABELS:
+        entry = by_label[previous_label]
+        identifier, spelling = entry['id'], norm(label)
+        if spelling not in aliases:
+            catalogue['aliases'].append({
+                'id': f'lx:nom:{uuid5(NAMESPACE_URL, "lexicalis:ffxiv:" + spelling)}',
+                'normalise': spelling,
+                'entites': [identifier],
+            })
+        elif aliases[spelling] != [identifier]:
+            raise ValueError(f'Appellation de grande compagnie ambiguë. {label}')
+
+        previous_forms = entry.get('formes_reference_fr', [previous_label])
+        entry.update(libelle_fr=label, formes_reference_fr=list(dict.fromkeys([label, *previous_forms])))
+        catalogue['previousLabels'].setdefault(identifier, previous_label)
+        renamed[identifier] = label
+
+    rows = [(identifier, renamed.get(identifier, label), *fields) for identifier, label, *fields in audit]
+    return sorted(rows, key=lambda row: (norm(row[1]), row[2], row[0]))
 
 
 def merge_article_variants(catalogue, matrix, audit, tables, norm):

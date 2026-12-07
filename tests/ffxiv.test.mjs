@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { FfxivGame } from '../public/ffxiv/game.js';
 
@@ -142,6 +143,33 @@ test('FFXIV shows reference labels and recalls equivalent spellings without chan
     assert.equal(won.state.entries[1].temperature, 100);
     assert.deepEqual(target.start(won.snapshot).state, won.state);
   }
+});
+
+test('FFXIV displays full grand company names from A Realm Reborn', async () => {
+  const directory = new URL('../public/ffxiv/data/', import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('manifest.json', directory), 'utf8'));
+  const catalogue = JSON.parse(await readFile(new URL(manifest.files.catalogue.url, directory), 'utf8'));
+  const game = new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => 0);
+  const { snapshot: initial } = game.start(null, 'arr');
+  assert.equal(initial.expansionLimit, 'arr');
+
+  const companies = [
+    ['Ordre des Deux Vipères', "L'Ordre des Deux Vipères"],
+    ['Maelstrom', 'Le Maelstrom'],
+    ['Immortels', 'Les Immortels'],
+  ];
+  for (const [shortName, fullName] of companies) {
+    const result = game.guess(shortName);
+    assert.equal(result.state.entries[result.state.lastSequence].word, fullName);
+    assert.deepEqual(game.guess(fullName), result);
+  }
+
+  const { entite_id: companyId } = game.resolver.resolve('Immortels');
+  const { state } = game.start({ ...initial, lastSequence: 0, entries: [
+    { text: 'Immortels', entityId: companyId, kind: 'hint' },
+  ] });
+  assert.equal(state.hints, 1);
+  assert.equal(state.entries[0].word, 'Les Immortels');
 });
 
 test('FFXIV restores a game whose target and earlier proposal were later merged as article forms', () => {

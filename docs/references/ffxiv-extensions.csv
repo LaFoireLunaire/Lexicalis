@@ -1377,7 +1377,6 @@ lx:ffxiv:8fe5623b-c368-565b-a29d-85d41242e0ec,Îles de Cieldalaes,lieu,,Shadowbr
 lx:ffxiv:1909682d-1fda-5e3c-8ca2-1ad6a3a5ea90,Ilsabard,lieu,Endwalker,Endwalker,Historique des mises à jour,PlaceName:3703 (6.0),
 lx:ffxiv:4b52e603-750d-528c-ad60-112b7f0dc069,Ilvl,gameplay,,A Realm Reborn,Contexte vérifié,"Manuel de jeu d’A Realm Reborn, combat et groupe",
 lx:ffxiv:51b0565b-3b49-5098-9024-83f089dc30e4,Imdugud,instance,,A Realm Reborn,Contexte vérifié,"ContentFinderCondition:1,77–80,92–111 et épopée 2.x",
-lx:ffxiv:4c9fce63-c807-5245-9b99-4014de198503,Immortels,organisation,A Realm Reborn,A Realm Reborn,Contexte vérifié,Notice du lexique et sources du jeu,
 lx:ffxiv:a0dbe5a9-1d9e-5dc1-9e06-ec574bc960df,Impérial,peuple,,,Rattachement à confirmer,,
 lx:ffxiv:19e0b2e1-2d7d-51e4-8f38-dd3a951a91c5,Incantation,gameplay,,A Realm Reborn,Contexte vérifié,"Manuel de jeu d’A Realm Reborn, combat et groupe",
 lx:ffxiv:129181ff-c512-5318-827a-846cf386119e,Incube,bestiaire,,,Rattachement à confirmer,,
@@ -1535,6 +1534,7 @@ lx:ffxiv:ab625083-92d2-51a1-9c72-65762c9421fe,L'Îlot des Amertumes,instance,Sto
 lx:ffxiv:de5da8e9-63e4-5a22-8994-1b12cebe86ed,L'Immensité bleue,instance,,Heavensward,Contexte vérifié,"ContentFinderCondition:86–89,120,168–193,220 et épopée 3.x",
 lx:ffxiv:67a7bb20-f611-57ea-9908-7e634e712126,L'Issue aux Impasses,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:792,endwalker
 lx:ffxiv:8a9ad476-5a6a-5150-888b-8f23fd7cde32,L'Observatoire,lieu,Shadowbringers,Shadowbringers,Territoire du jeu,"Territoires de PlaceName:3223, PlaceName:385",shadowbringers
+lx:ffxiv:d55ea815-1c08-5a39-9d41-7bebb8fec5bb,L'Ordre des Deux Vipères,lore,,A Realm Reborn,Contexte vérifié,"GrandCompany:2 (2.0), En bonne compagnie Quest:66216",
 lx:ffxiv:23e4b9fc-af99-5308-af41-2f8ffe7bdb30,L'Origenèse,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:825,dawntrail
 lx:ffxiv:8c449052-235f-5707-937e-069e71a1c981,La Canopée,lieu,,A Realm Reborn,Contexte vérifié,Zones et donjons de l’Éorzéa d’A Realm Reborn,
 lx:ffxiv:a9d0e458-0c45-5f0e-a603-a8bfda116994,La chimère dhorme du Coerthas,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:74,
@@ -1621,7 +1621,7 @@ lx:ffxiv:ac4b9654-f271-533a-8d0a-1e5d30a72b44,Le Gouffre hurlant,instance,A Real
 lx:ffxiv:b8b40640-e36f-5a65-884a-eebe09283662,Le Laboratoire de magismologie,instance,Heavensward,Heavensward,Table du jeu,ContentFinderCondition:38,heavensward
 lx:ffxiv:f31afe63-a623-5984-a072-6af6d57eedb7,Le Labyrinthos,lieu,Endwalker,Endwalker,Historique des mises à jour,PlaceName:3708 (6.0),endwalker
 lx:ffxiv:65ec0e34-f9ea-53b9-8220-456762344f73,Le legs d'Alzadaal,instance,Endwalker,Endwalker,Table du jeu,ContentFinderCondition:844,endwalker
-lx:ffxiv:073df199-c9c6-50e9-a573-62d659744f30,Le Maelstrom,organisation,A Realm Reborn,A Realm Reborn,Contexte vérifié,Notice du lexique et sources du jeu,
+lx:ffxiv:073df199-c9c6-50e9-a573-62d659744f30,Le Maelstrom,organisation,A Realm Reborn,A Realm Reborn,Contexte vérifié,"GrandCompany:1 (2.0), En bonne compagnie Quest:66217",
 lx:ffxiv:a8fdeba2-8190-51db-998d-e3002146b0a7,Le Manoir des Haukke,instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:6,a realm reborn
 lx:ffxiv:78016f6f-bfb0-5b84-96d5-2be23098dcf2,Le Manoir des Haukke (brutal),instance,A Realm Reborn,A Realm Reborn,Table du jeu,ContentFinderCondition:19,a realm reborn
 lx:ffxiv:de67dce8-6154-5092-b7be-1139fe91e5e2,Le Mésoterminal,instance,Dawntrail,Dawntrail,Table du jeu,ContentFinderCondition:1028,dawntrail
@@ -1658,6 +1658,7 @@ lx:ffxiv:b797d6e3-13d1-55a8-b50a-240b09a9446a,Leofard Mist,personnage,,Heavenswa
 lx:ffxiv:92d2efbb-8679-53bd-90ae-b5a92eab5bca,Les Canalisations de Sil'dih,instance,Dawntrail,Endwalker,Contexte vérifié,Donjons à embranchements et alternatifs introduits en 6.25,dawntrail
 lx:ffxiv:8586da58-e995-5b6b-9e0c-60e6fe398fbc,Les Contreforts,lieu,Heavensward,Heavensward,Contexte vérifié,Zones et personnages de l’épopée 3.x et du Règne de Thordan,heavensward
 lx:ffxiv:3cea8ae3-c16e-5101-ad68-9a9151ef1586,Les Douze,organisation,A Realm Reborn,A Realm Reborn,Contexte vérifié,Notice du lexique et sources du jeu,
+lx:ffxiv:4c9fce63-c807-5245-9b99-4014de198503,Les Immortels,organisation,A Realm Reborn,A Realm Reborn,Contexte vérifié,"GrandCompany:3 (2.0), En bonne compagnie Quest:66218",
 lx:ffxiv:2c5de32c-59db-5453-9cc5-73d3cb98bf18,Les Lacs,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:2408 (4.0),stormblood
 lx:ffxiv:0aa64db7-5bfb-50e2-ad06-c42ee89cdc4b,Les Marges,lieu,Stormblood,Stormblood,Historique des mises à jour,PlaceName:1958 (4.0),stormblood
 lx:ffxiv:3d63b5ef-2f46-5a05-985f-a24cd8799a1e,Les Mers du Sud,lieu,,A Realm Reborn,Contexte vérifié,"Quest:65987, Premiers pas à la guilde des arcanistes (South Sea Isles, îles méridionales)",
@@ -2130,7 +2131,6 @@ lx:ffxiv:b021df48-9a81-57a4-8cc6-acd8e0cc191d,Orbe,lore,,,Rattachement à confir
 lx:ffxiv:bdbd71ae-b81e-56a5-9f41-ba004877d6e6,Orchestrion,gameplay,,Heavensward,Contexte vérifié,"Contenu secondaire des mises à jour 3.x, PlaceName:1799 pour l’Aquapole",
 lx:ffxiv:66aeb2bf-917b-5616-b921-c9ea07959ee9,Ordelle,objet,,,Rattachement à confirmer,,
 lx:ffxiv:c3d25a0f-49f3-58cc-8168-4fd8e16aa694,Ordelle de bronze,objet,,Dawntrail,Historique des mises à jour,Item:44549 (7.1),
-lx:ffxiv:d55ea815-1c08-5a39-9d41-7bebb8fec5bb,Ordre des Deux Vipères,lore,,,Rattachement à confirmer,,
 lx:ffxiv:71ccb6c0-b3ae-5d94-8f5b-245365b957c6,Orfèvre,profession,A Realm Reborn,A Realm Reborn,Table du jeu,ClassJob:11,
 lx:ffxiv:2a2cf160-e8f8-563f-a045-0570bb6839c1,Orge,objet,,,Rattachement à confirmer,,
 lx:ffxiv:3ec7bc87-e7f0-5099-9d1c-891daaf1cd3f,Orghana,bestiaire,,Stormblood,Historique des mises à jour,BNpcName:5986 (4.0),
