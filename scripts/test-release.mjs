@@ -70,6 +70,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.ok(!['lexicalRelations', 'wolfSource', 'wolfLicense'].some(name => Object.hasOwn(dataManifest.files, name)));
   const manifestUrl = new URL('data/manifest.json', appUrl).href;
   const assetUrls = new Set(Object.values(dataManifest.files).map(record => new URL(record.url, manifestUrl).href));
+  const motusUrl = new URL('motus.html', appUrl).href;
   const ffxivUrl = new URL('ffxiv/', appUrl).href;
   const ffxivManifest = JSON.parse(await readFile(path.join(temp, 'Lexicalis/ffxiv/data/manifest.json'), 'utf8'));
   const catalogue = JSON.parse(await readFile(path.join(temp, 'Lexicalis/ffxiv/data', ffxivManifest.files.catalogue.url), 'utf8'));
@@ -83,6 +84,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
       </style><header>En-tête du blog</header><main class="blog-column"><h1>Titre Blogger</h1>${embed}</main><aside>Colonne du blog</aside></html>`);
   });
   await new Promise(resolve => blogServer.listen(0, '127.0.0.1', resolve));
+  const blogUrl = `http://localhost:${blogServer.address().port}/`;
   // Restore Chromium's feature defaults: Playwright disables third-party storage
   // partitioning by default, which prevents IndexedDB in a cross-site iframe.
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
@@ -109,7 +111,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
     if (request.url().startsWith(ffxivUrl)) ffxivRequests.push(request.url());
   });
   // A different hostname also exercises the browser's third-party storage rules.
-  await page.goto(`http://localhost:${blogServer.address().port}/`);
+  await page.goto(blogUrl);
   const frame = page.frameLocator('iframe');
   await frame.locator('#word-input:enabled').waitFor({ timeout: 180000 });
   assert.equal(requests.assets, dataManifest.files.ranking ? 4 : 3);
@@ -468,7 +470,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const coldPage = await coldContext.newPage();
   const coldRequests = [];
   coldPage.on('request', request => { if (assetUrls.has(request.url())) coldRequests.push(request.url()); });
-  await coldPage.goto(new URL('motus.html', appUrl).href);
+  await coldPage.goto(motusUrl);
   await coldPage.locator('#word-input:enabled').waitFor({ timeout: 180000 });
   assert.equal(coldRequests.length, 3);
   assert.ok(!coldRequests.includes(new URL(dataManifest.files.vectors.url, manifestUrl).href));
@@ -478,10 +480,33 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await coldPage.locator('#word-input:enabled').waitFor({ timeout: 180000 });
   assert.equal(coldRequests.length, coldCount);
   await coldContext.close();
+
+  const linkedPage = await context.newPage();
+  const linkedFrame = linkedPage.frameLocator('#lexicalis-blogger-frame');
+  const gameNavigations = [];
+  linkedPage.on('request', request => {
+    if (request.isNavigationRequest() && request.url().startsWith(appUrl)) gameNavigations.push(request.url());
+  });
+  const modeLinks = [
+    ['/p/lexicalis.html?m=1&mode=ffxiv', ffxivUrl, 'html[data-game-mode="ffxiv"]'],
+    ['/p/lexicalis-ffxiv.html', ffxivUrl, 'html[data-game-mode="ffxiv"]'],
+    ['/p/lexicalis.html?mode=motus', motusUrl, '.motus-panel'],
+    ['/p/lexicalis-motus.html', motusUrl, '.motus-panel'],
+    ['/p/lexicalis-ffxiv.html?mode=proximite', appUrl, '#guesses-table'],
+    ['/p/lexicalis.html?mode=autre', appUrl, '#guesses-table'],
+  ];
+  for (const [pagePath, gameUrl, selector] of modeLinks) {
+    gameNavigations.length = 0;
+    await linkedPage.goto(new URL(pagePath, blogUrl).href);
+    await linkedFrame.locator(selector).waitFor({ state: 'attached' });
+    assert.deepEqual(gameNavigations, [gameUrl], pagePath);
+  }
+  await linkedPage.close();
+
   const report = { archiveIntegrity: true, allInventoryHashesValid: true, projectSubpath: '/Lexicalis/',
     realDataDesktopAndMobile: true, separateOriginIframe: true, parentStylesIsolated: true,
     iframeGuessAccepted: true, iframeCrossSite: true, iframeCacheReload: true,
-    iframeDataFetchesOnReload: 0, iframeManifestRechecked: true,
+    iframeDataFetchesOnReload: 0, iframeManifestRechecked: true, bloggerModeLinks: true,
     modes: ['proximity', 'motus', 'ffxiv'], experimentalAssetsAbsent: true,
     ffxivSeparateOriginIframe: true, ffxivClassicInterface: true, ffxivKnownTemperatures: true,
     ffxivHintsAndGuessRecall: true, ffxivRetiredFeaturesAbsent: true, ffxivSaveMigratedAndIndependent: true,

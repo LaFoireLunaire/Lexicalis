@@ -15,6 +15,9 @@ from urllib.parse import urlsplit
 import zipfile
 
 
+DEFAULT_SITE_URL = 'https://lafoirelunaire.github.io/Lexicalis/'
+
+
 def sha256_file(path):
     digest = hashlib.sha256()
     with path.open('rb') as stream:
@@ -56,55 +59,10 @@ def canonical_site_url(value):
 
 def blogger_snippet(site_url):
     safe_url = html.escape(canonical_site_url(site_url), quote=True)
-    return '''<!-- Remplacer l’ancien bloc iframe de la page Blogger par ce bloc complet.
-     Le jeu occupe toute la fenêtre sur cette page uniquement. -->
-<style>
-  html.lexicalis-blogger-page,
-  html.lexicalis-blogger-page body {
-    overflow: hidden !important;
-  }
-  #lexicalis-blogger-frame {
-    position: fixed !important;
-    inset: 0 !important;
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: #101722;
-    z-index: 2147483647 !important;
-  }
-</style>
-<iframe
-  id="lexicalis-blogger-frame"
-  src="__LEXICALIS_URL__"
-  title="Lexicalis — jeu de proximité sémantique de La Foire Lunaire"
-  width="100%"
-  height="900"
-  loading="eager"
-  referrerpolicy="strict-origin-when-cross-origin"
-></iframe>
-<script>
-(function () {
-  var frame = document.getElementById('lexicalis-blogger-frame');
-  if (!frame) return;
-  document.documentElement.classList.add('lexicalis-blogger-page');
-  var viewport = document.querySelector('meta[name="viewport"]');
-  if (!viewport) {
-    viewport = document.createElement('meta');
-    viewport.name = 'viewport';
-    document.head.appendChild(viewport);
-  }
-  viewport.content = 'width=device-width, initial-scale=1';
-  // Escape theme columns and transformed/clipped ancestors on this page.
-  if (frame.parentNode !== document.body) document.body.appendChild(frame);
-})();
-</script>
-'''.replace('__LEXICALIS_URL__', safe_url)
+    template = Path(__file__).resolve().parents[1] / 'docs' / 'blogger.html'
+    return template.read_text(encoding='utf-8').replace(
+        f'data-site-url="{DEFAULT_SITE_URL}"', f'data-site-url="{safe_url}"', 1,
+    )
 
 
 def build(source, destination, site_url):
@@ -194,7 +152,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=Path('public'))
     parser.add_argument('--output', type=Path, default=Path('dist/release'))
-    parser.add_argument('--site-url', default='https://lafoirelunaire.github.io/Lexicalis/')
+    parser.add_argument('--site-url', default=DEFAULT_SITE_URL)
     args = parser.parse_args()
     inventory = build(args.source, args.output, args.site_url)
     print(json.dumps({'output': str(args.output), 'dataId': inventory['dataId'],

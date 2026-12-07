@@ -56,18 +56,24 @@ GitHub Pages ne fournit pas de réglage libre d’en-têtes HTTP comme `Content-
 
 1. Dans l’administration de `https://lafoirelunaire.blogspot.com/`, créer une page ou ouvrir la page destinée au jeu.
 2. Passer l’éditeur en **mode HTML**.
-3. Coller le contenu de `docs/blogger.html`. Si GitHub affiche une URL de déploiement différente, remplacer le `src` de l’iframe par cette URL HTTPS.
+3. Coller le contenu de `docs/blogger.html`. Si GitHub affiche une URL de déploiement différente, renseigner cette adresse HTTPS dans `data-site-url`, avec un `/` final.
 4. Prévisualiser, puis publier la page lorsque son rendu vous convient.
 
 Le bloc actuel affiche le jeu sur **toute la fenêtre**, avec une hauteur qui suit l’écran du téléphone et un défilement interne au jeu. Il sort l’iframe des colonnes étroites du thème Blogger et garde les styles du jeu isolés. Le stockage local dépend des règles du navigateur concernant les iframes ; vérifier la reprise après actualisation sur le blog lui-même.
 
 **Pour mettre à jour une page existante**, remplacer intégralement l’ancien bloc iframe par le contenu complet de `docs/blogger.html` : il contient le style, l’iframe et le script nécessaires. Coller ce bloc uniquement dans la page Lexicalis, en mode HTML. Le thème et les gadgets globaux du blog ne sont pas à modifier. Les autres pages gardent leur présentation habituelle.
 
+### Ouvrir un mode depuis un lien
+
+Ajouter `?mode=ffxiv`, `?mode=motus` ou `?mode=proximite` à l’adresse de la page Blogger qui contient le bloc. Si l’adresse contient déjà un paramètre, ajouter `&mode=ffxiv` par exemple.
+
+Le même bloc ouvre directement le mode correspondant sur les pages `/p/lexicalis-ffxiv.html` et `/p/lexicalis-motus.html`. Un paramètre `mode` reconnu a priorité sur le nom de la page. Les autres pages affichent Proximité par défaut.
+
 Les changements de l’interface doivent aussi être déployés sur GitHub Pages : fusionner la branche de mise à jour dans `main` déclenche désormais le workflow automatiquement. Il reste à vérifier sa réussite dans Actions. Le bloc Blogger peut conserver la même URL du jeu. Le nouveau rendu sur votre vrai thème reste à vérifier après remplacement du bloc.
 
 ## Autre hébergement statique
 
-Décompresser `dist/release/lexicalis-site.zip` dans le répertoire servi en HTTPS. L’archive contient directement `index.html`, `assets/` et `data/` ; il n’y a pas de serveur de calcul à installer. L’hébergeur doit accepter un fichier de plus de 161 Mio et l’affichage dans une iframe. Si l’URL change, régénérer le bloc Blogger avec `--site-url` ou modifier son attribut `src`.
+Décompresser `dist/release/lexicalis-site.zip` dans le répertoire servi en HTTPS. L’archive contient directement `index.html`, `assets/` et `data/` ; il n’y a pas de serveur de calcul à installer. L’hébergeur doit accepter un fichier de plus de 161 Mio et l’affichage dans une iframe. Si l’URL change, régénérer le bloc Blogger avec `--site-url` ou mettre à jour `data-site-url` avec l’adresse terminée par `/`.
 
 Ne pas déposer l’archive ZIP ou les vecteurs volumineux comme fichiers Git du dépôt. Le ZIP sert à un hébergement statique ou à un transfert, pas à remplacer le workflow Pages.
 
@@ -84,6 +90,6 @@ Le constructeur refuse d’écraser une sortie existante afin de préserver vos 
 
 Le test vérifie le ZIP et toutes les empreintes, l’extrait sous `/Lexicalis/`, joue avec les vraies données sur ordinateur et mobile émulé, puis teste le bloc Blogger réellement généré depuis un autre site local, avec une colonne étroite transformée et des styles parents incompatibles. Il vérifie la reprise et l’absence de nouvelle requête de vecteurs après actualisation, y compris dans cette iframe. Le remplissage exact de la fenêtre est vérifié en 320 × 700, 390 × 844 et 1 440 × 900 pixels, ainsi que les éléments supprimés de l’interface. Il arrête ses serveurs temporaires et laisse les rapports dans `test-results/`.
 
-Le jeu propose les modes Proximité et Motus depuis le même bloc Blogger. `motus.html` est inclus dans le paquet, avec ses modules ; il charge uniquement les listes de mots, sans les vecteurs. Le passage entre les deux pages conserve les sauvegardes séparées et le cache existant. Le bloc Blogger garde la même URL.
+Le jeu propose les modes Proximité, Motus et FFXIV depuis le même bloc Blogger. Motus charge ses listes de mots et FFXIV utilise son propre dictionnaire. Le passage entre les modes conserve les sauvegardes séparées et le cache existant.
 
 La syntaxe du workflow a été validée avec Actionlint 1.7.7, dont le binaire a été contrôlé contre les SHA-256 de sa release officielle. Les étapes Python correspondent à la chaîne de préparation déjà exécutée sur les vraies données. Le workflow se déclenche automatiquement sur `main` ; consulter le run du commit publié pour vérifier son résultat.
