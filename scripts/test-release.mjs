@@ -302,7 +302,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await spelling.waitFor({ state: 'hidden' });
   assert.equal(await ffxivInput.getAttribute('aria-describedby'), null);
   await submitFFXIV('ARC');
-  await ffxivLatest.filter({ hasText: 'ARC' }).waitFor();
+  await ffxivLatest.filter({ hasText: /^Arc$/ }).waitFor();
   const choices = frame.getByRole('dialog', { name: 'Quel sens voulez-vous proposer ?' });
   assert.ok(await choices.isHidden());
   assert.equal(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId, arc);
@@ -315,7 +315,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await submitFFXIV('Doma Caslte');
   await proposeSpelling('doma castle').click();
   await choices.getByRole('button', { name: 'Château de Doma · lieu', exact: true }).click();
-  await ffxivLatest.filter({ hasText: /^doma castle$/ }).waitFor();
+  await ffxivLatest.filter({ hasText: /^Château de Doma$/ }).waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '3');
 
   for (const abbreviation of ['DNS', 'MEN', 'OCC', 'PEC', 'PCT']) {
@@ -344,6 +344,22 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.equal(await frame.locator('#attempts').innerText(), '4');
   assert.equal(await frame.locator('#guesses tr').count(), 5);
   assert.equal(await frame.locator('#last-guess-row .animate-progress').count(), 0);
+
+  await submitFFXIV('Foulkes');
+  await proposeSpelling('Foulques').click();
+  await ffxivLatest.filter({ hasText: /^Foulques$/ }).waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '5');
+  await submitFFXIV('Limsa');
+  await ffxivLatest.filter({ hasText: /^Limsa Lominsa$/ }).waitFor();
+  await frame.locator('#guesses').getByText('Limsa Lominsa', { exact: true }).waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '6');
+  const afterLimsa = await readFFXIV();
+  assert.equal(JSON.parse(afterLimsa).game.entries.at(-1).text, 'Limsa');
+  await submitFFXIV('Limsa Lominsa');
+  await frame.locator('#guess-button:enabled').waitFor();
+  assert.equal(await readFFXIV(), afterLimsa);
+  assert.equal(await frame.locator('#last-guess-number').innerText(), '6');
+
   const expansion = frame.getByLabel('Extension maximale de la partie');
   const pendingExpansion = frame.locator('#ffxiv-expansion-note');
   const beforeFiltering = JSON.parse(await readFFXIV()).game;
@@ -360,8 +376,8 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   assert.equal(await readFFXIV(), ffxivSave);
   assert.equal(await expansion.inputValue(), 'stormblood');
   assert.equal(await frame.locator('html').evaluate(() => localStorage.getItem('lexicalis.save.motus.v1')), finishedMotus);
-  assert.equal(await frame.locator('#attempts').innerText(), '4');
-  await ffxivLatest.filter({ hasText: 'Pictomancer' }).waitFor();
+  assert.equal(await frame.locator('#attempts').innerText(), '6');
+  await ffxivLatest.filter({ hasText: /^Limsa Lominsa$/ }).waitFor();
   const ffxivFrame = page.frame({ url: ffxivUrl });
   for (const size of [{ width: 320, height: 700 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size);

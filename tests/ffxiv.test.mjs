@@ -75,7 +75,8 @@ test('FFXIV restores a retired mystery, renamed hints and guesses whose senses w
   assert.equal(state.attempts, 2);
   assert.equal(state.tableEntries.length, 2);
   assert.equal(state.entries[state.lastSequence].attempt, 1);
-  assert.equal(state.entries[0].word, 'Subtractive palette');
+  assert.deepEqual(state.entries.map(entry => entry.word), ['Palette soustractive', 'Sahuagin', 'Sahuagin']);
+  assert.deepEqual(snapshot.entries, previous.entries);
   assert.deepEqual(game.start(snapshot).snapshot, snapshot);
   assert.equal(game.guess('Pictomancien').state.outcome, 'won');
   assert.equal(game.start().snapshot.target, '3');
@@ -110,17 +111,32 @@ function makeGameWithArticles(draw = 0) {
   return new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => draw);
 }
 
-test('FFXIV accepts either verified article form as the same attempt and the same winning answer', () => {
+test('FFXIV shows reference labels and recalls equivalent spellings without changing the winning forms', () => {
   const game = makeGameWithArticles();
   game.start();
-  const guess = game.guess('Le Dédale antique');
+  const guess = game.guess('Labyrinth of the Ancients');
+  assert.equal(guess.state.entries[0].word, 'Dédale antique');
+  assert.equal(guess.snapshot.entries[0].text, 'Labyrinth of the Ancients');
+  assert.deepEqual(game.start(guess.snapshot), guess);
+  assert.deepEqual(game.guess('Le Dédale antique'), guess);
   assert.deepEqual(game.guess('Dédale antique'), guess);
+
+  const previous = { ...guess.snapshot, lastSequence: 1, entries: [
+    ...guess.snapshot.entries, { text: 'Le Dédale antique', entityId: 'dedale', kind: 'guess' },
+  ] };
+  const restored = game.start(previous);
+  assert.deepEqual(restored.snapshot, previous);
+  assert.equal(restored.state.attempts, 2);
+  assert.equal(restored.state.tableEntries.length, 1);
+  assert.equal(game.guess('Dédale antique').state.lastSequence, 0);
   assert.deepEqual(game.giveUp().state.neighbors.map(row => row.word), ['Amon', 'Dédale antique']);
 
   const target = makeGameWithArticles(1);
   for (const word of ['Dédale antique', 'Le Dédale antique']) {
     target.start();
-    assert.equal(target.guess('Labyrinth of the Ancients').state.entries[0].temperature, 99.99);
+    const alias = target.guess('Labyrinth of the Ancients').state.entries[0];
+    assert.equal(alias.word, 'Labyrinth of the Ancients');
+    assert.equal(alias.temperature, 99.99);
     const won = target.guess(word);
     assert.equal(won.state.outcome, 'won');
     assert.equal(won.state.entries[1].temperature, 100);
@@ -154,7 +170,7 @@ test('FFXIV restores a game whose target and earlier proposal were later merged 
 test('FFXIV suggests accepted spellings for close typos without playing the correction', () => {
   const game = makeGameWithArticles(1);
   const starting = game.start();
-  assert.throws(() => game.guess('Le Dedal anitque'), { suggestion: 'Le Dédale antique' });
+  assert.throws(() => game.guess('Le Dedal anitqeu'), { suggestion: 'Le Dédale antique' });
   assert.throws(() => game.guess('labyrint of the anciens'), { suggestion: 'labyrinth of the ancients' });
   assert.deepEqual(game.result(), starting);
   const won = game.guess('Le Dédale antique');

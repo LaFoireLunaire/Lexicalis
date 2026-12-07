@@ -1,12 +1,13 @@
 import { chooseHint, GameError, randomIndex } from '../assets/engine.js?v=ffxiv-proximity-1';
-import './entites_runtime.js?v=ffxiv-spelling-1';
+import './entites_runtime.js?v=ffxiv-appellations-1';
 
 const { norm, createResolver, guess } = globalThis.LexicalisEntities;
 
 function makeEntry(result, kind) {
-  return { word: result.saisie, key: norm(result.variante_article ? result.libelle_fr : result.saisie),
+  const targetAlias = result.statut === 'appellation_cible';
+  return { word: result.saisie, key: norm(targetAlias ? result.saisie : result.libelle_fr),
     entityId: result.entite_id, index: result.index,
-    temperature: result.temperature, targetAlias: result.statut === 'appellation_cible', kind };
+    temperature: result.temperature, targetAlias, kind };
 }
 
 export class FfxivGame {
@@ -169,7 +170,8 @@ export class FfxivGame {
   result() {
     let attempts = 0;
     const entries = this.entries.map((entry, sequence) => ({
-      word: entry.word, index: entry.index, temperature: entry.temperature,
+      word: entry.targetAlias ? entry.word : this.entities[entry.index].libelle_fr,
+      index: entry.index, temperature: entry.temperature,
       targetAlias: entry.targetAlias && !entry.historicNeighbor,
       progression: this.progression(entry), kind: entry.kind, sequence,
       attempt: entry.kind === 'guess' ? ++attempts : null,

@@ -51,7 +51,9 @@
       const letters = key.match(/\p{L}/gu)?.length ?? 0;
       if (letters < 4) return null;
 
-      let bestDistance = letters < 8 ? 1 : 2;
+      let bestDistance = 1;
+      if (letters >= 12) bestDistance = 3;
+      else if (letters >= 6) bestDistance = 2;
       let closest = null;
       let tied = false;
       for (const record of aliases.values()) {
