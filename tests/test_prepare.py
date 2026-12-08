@@ -278,7 +278,8 @@ class PreparationTests(unittest.TestCase):
                        ('stickers', [0, 1, 0]), ('podcaster', [0, 1, 1]), ('podcastez', [0, 1, 1]),
                        ('référent', [1, 0, 1]), ('référente', [1, 0, 1]), ('vlogs', [1, 1, 0]),
                        ('label', [1, 0, 0]), ('labels', [1, 0, 0]), ('sédaté', [0, 0, 1]),
-                       ('orange', [1, 1, 0])]
+                       ('orange', [1, 1, 0]), ('podcasté', [0, 1, 1]), ('préremplir', [1, 0, 1]),
+                       ('prérempli', [1, 0, 1]), ('préremplie', [1, 0, 1])]
         self.model.write_bytes(f'{len(source_rows)} 3\n'.encode() + b'\n'.join(
             w.encode() + b' ' + np.array(v, dtype='<f4').tobytes() for w, v in source_rows))
         lexique = self.root / 'canonical.tsv'
@@ -292,9 +293,10 @@ class PreparationTests(unittest.TestCase):
         prefix = self.root / 'fr'
         prefix.with_suffix('.aff').write_text('SET UTF-8\nFLAG long\n'
             'SFX S. Y 1\nSFX S. 0 s [^s]\nSFX F. Y 1\nSFX F. 0 e [^e]t\nSFX a0 Y 1\nSFX a0 er ez er\n'
-            'SFX p+ Y 1\nSFX p+ er é er\n')
+            'SFX p+ Y 3\nSFX p+ er é er\nSFX p+ ir i ir\nSFX p+ ir ie ir\n')
         prefix.with_suffix('.dic').write_text(
-            '10\nblog/S.\nsitographie/S.\nsticker/S.\npodcaster/a0\nréférent/F.\nvlog/S.\nlabel/S.\nlabels\nvirtuel\nsédater/p+\n')
+            '11\nblog/S.\nsitographie/S.\nsticker/S.\npodcaster/a0p+\nréférent/F.\nvlog/S.\n'
+            'label/S.\nlabels\nvirtuel\nsédater/p+\npréremplir/p+\n')
         spelling_source = {'name': 'TEST-ONLY', 'files': {kind: {'sha256': digest(prefix.with_suffix('.' + kind))}
                                                        for kind in ('aff', 'dic')}}
         morphology_path = self.root / 'morphology'
@@ -314,7 +316,8 @@ class PreparationTests(unittest.TestCase):
         self.assertNotIn('Paris', morphology.lemmas)
         self.assertIn('blogs', morphology.forms)
         overrides = self.root / 'overrides.json'
-        corrections = {'schemaVersion': 1, 'additions': {'référente': 'Lecture nominale.'},
+        corrections = {'schemaVersion': 1, 'additions': {'référente': 'Lecture nominale.',
+                                                       'prérempli': 'Lecture adjectivale.'},
                        'exclusions': {'http': 'Fragment Web.'}}
         options = dict(lexique=lexique, lexique_sha256=digest(lexique), expected_sha256=digest(self.model),
                        dimensions=3, min_frequency=2, min_words=1, min_targets=1, morphology=morphology)
@@ -332,17 +335,17 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(set(words), {w for w, v in source_rows} - {'http'})
         self.assertEqual({words[i] for i in read('ranking')}, {'blog', 'courir', 'virtuel', 'étoile',
                          'sitographie', 'sticker', 'stickers', 'podcaster', 'référent', 'référente',
-                         'vlogs', 'label', 'labels'})
+                         'vlogs', 'label', 'labels', 'préremplir', 'prérempli'})
         self.assertEqual({words[i] for i in read('targets')}, {'virtuel', 'étoile', 'courir'})
-        self.assertEqual(manifest['rankedCount'], 13)
-        self.assertEqual(manifest['acceptedCount'], 13)
+        self.assertEqual(manifest['rankedCount'], 15)
+        self.assertEqual(manifest['acceptedCount'], 15)
         self.assertEqual(before['acceptedCount'], manifest['acceptedCount'] + 2)
         self.assertEqual(before['targetCount'], manifest['targetCount'] + 1)
         for name in ('vocabulary', 'vectors', 'legacyVocabulary'):
             self.assertEqual(manifest['files'][name], before['files'][name])
         self.assertEqual(manifest['inputPolicy'], 'ranking-v1')
-        self.assertEqual(manifest['filtering']['playableWords'], 13)
-        self.assertEqual(manifest['filtering']['supplementalInflectionsExcluded'], 2)
+        self.assertEqual(manifest['filtering']['playableWords'], 15)
+        self.assertEqual(manifest['filtering']['supplementalInflectionsExcluded'], 4)
         # Original vectors remain for historical rows, including refused forms.
         vectors = np.fromfile(output / manifest['files']['vectors']['url'], dtype='<f4').reshape(-1, 3)
         np.testing.assert_array_equal(vectors[words.index('étoile')], vectors[words.index('étoiles')])

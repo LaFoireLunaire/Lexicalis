@@ -74,3 +74,12 @@ La liste transcrit les 1 000 entrées fournies par le propriétaire, de `blessur
 python scripts/compare_rankings.py \
   --reference docs/references/cemantix-blessure.txt --target blessure
 ```
+
+## Liste de voisins « enregistrement » — 8 décembre 2026
+
+La liste fournie compte 1 000 lignes, dont deux occurrences de `presse-papier`. La transcription conserve la première occurrence et l’ordre des 999 graphies distinctes. La ligne `spectroscopie` figure telle qu’elle a été fournie. Le fichier a pour SHA-256 `3fff3d9115ea332f2291b8c3fac2222ed4f77d9d94553f14758a2e85ec0269a4`. Il sert à la comparaison hors ligne. [Classement fourni pour « enregistrement »](cemantix-enregistrement.txt)
+
+```sh
+python scripts/compare_rankings.py \
+  --reference docs/references/cemantix-enregistrement.txt --target enregistrement
+```

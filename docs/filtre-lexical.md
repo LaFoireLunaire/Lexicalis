@@ -177,3 +177,20 @@ Le modèle original reproduit l’ordre relatif des 1 000 entrées fournies. La 
 | Écart absolu moyen de progression, en comptant les absents à 0 | 6,867 | 6,607 |
 
 L’export `efdf7ef44ca7304d043bef0e` admet **59 591 formes**. Les fichiers de vocabulaire, des vecteurs et des mystères ont les mêmes tailles et empreintes SHA-256 que ceux de l’export précédent. Le cache réutilise donc les vecteurs et charge le classement mis à jour de **350 686 octets**. Motus utilise également cette liste et compte **34 388 propositions normalisées**.
+
+## Formes de référence révélées par « enregistrement »
+
+Vingt-six lemmes attestés par Morphalou 3.1 entrent dans le vocabulaire jouable, dont `jukebox`, `coarticulation`, `requêter`, `sampleur` et `préampli`. Leurs vecteurs figurent déjà dans l’export.
+
+Le filtre du complément orthographique utilise désormais les règles de participes passés réguliers de Grammalecte 7.5. Il écarte 51 formes reconnues uniquement comme des flexions de verbes jouables, dont `dézippé`, `monitoré` et `réétalonné`. `prérempli` est conservé comme graphie de référence pour l’usage adjectival, par exemple dans « formulaire prérempli ».
+
+| Mesure sur les 999 mots distincts fournis pour « enregistrement » | Avant | Après |
+| --- | ---: | ---: |
+| Mots de référence acceptés | 956 | 982 |
+| Mots communs entre les tops 1 000 | 853 | 861 |
+| Positions identiques | 12 | 12 |
+| Écart absolu moyen de progression, en comptant les absents à 0 | 70,874 | 66,362 |
+
+`spectroscopie` et `spectroscopique` donnent respectivement 16,14 °C et 23,18 °C face à `enregistrement`. Leurs rangs dans le vocabulaire jouable reflètent les ajouts et retraits autour d’eux. [Référence de « enregistrement »](references/cemantix-enregistrement.txt)
+
+L’export `3a5efa17e51364376eebbcf6` admet **59 566 formes** et **16 143 mystères**. Le nouveau classement pèse **350 531 octets** et réutilise les vecteurs en cache. Motus réutilise ce vocabulaire avec **34 370 propositions normalisées**.

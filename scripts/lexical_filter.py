@@ -13,9 +13,9 @@ import unicodedata
 from download_data import SPELLING_SOURCE, digest
 
 WORD = re.compile(r"[a-zàâäæçéèêëîïôöœùûüÿ]+(?:[-'’][a-zàâäæçéèêëîïôöœùûüÿ]+)*\Z")
-# Flags in the pinned Grammalecte dictionary for regular plurals, gender and
-# number agreement, and regular first-group verb forms, respectively.
-SIMPLE_INFLECTION_FLAGS = frozenset({'S.', 'F.', 'a0'})
+# Flags in the pinned Grammalecte dictionary for regular plurals, agreement,
+# first-group conjugations and regular past participles.
+SIMPLE_INFLECTION_FLAGS = frozenset({'S.', 'F.', 'a0', 'p+'})
 
 
 class FrenchLexicon:
