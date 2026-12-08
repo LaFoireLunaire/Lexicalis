@@ -25,7 +25,6 @@ Alliage,objet
 Alpha,annexe
 Amandine,bestiaire
 Âme,lore
-Âme ténébreuse,action
 Âmes,lore
 Amirale,peuple
 Anémone,bestiaire
@@ -66,13 +65,11 @@ Assignats jaunes,objet
 Assignats orange,objet
 Assignats rouges,objet
 Assignats violets,objet
-Assise,action
 Atelier,objet
 ATH,gameplay
 Attraction,gameplay
 Augmentation,objet
 Aurum Regis,bestiaire
-Auto-arbalète,action
 Automate,bestiaire
 Autorité,lore
 Aventure,lore
@@ -83,7 +80,6 @@ Bague,objet
 Bahamut solaire,action
 Bahut,gameplay
 Bahut personnel,gameplay
-Ballade,action
 Balmung,annexe
 Bannière,lore
 Barde de chocobo,gameplay
@@ -177,7 +173,6 @@ Cooldown,gameplay
 Cornue,objet
 Corruption,lore
 Coton,objet
-Coup explosif,action
 Courant,gameplay
 Courant éthéré,lore
 Courant éthéréen,lore
@@ -204,13 +199,9 @@ Cyprès,objet
 Dague,objet
 Dagues,objet
 Danse,action
-Danse improvisée,action
-Danse standard,action
-Danse technique,action
 Darksteel,objet
 Datacenter,gameplay
 Debuff,gameplay
-Déchaînement bestial,action
 Demi-Bahamut,action
 Demi-Phénix,action
 Démon,bestiaire
@@ -271,7 +262,6 @@ Enrage,gameplay
 Épéiste,boss
 Épice,objet
 Épieu,action
-Épine du chaos,action
 Épuisette,objet
 Équipe,gameplay
 Équipement,objet
@@ -279,7 +269,6 @@ Escarmouche,gameplay
 Esprit de corps,action
 Esprit de l'eau,bestiaire
 Esprit du feu,bestiaire
-Esprit du Serpent-Monde,action
 Esprit élémentaire,bestiaire
 Étain,objet
 Éternels,lore
@@ -289,7 +278,6 @@ Esprit élémentaire,bestiaire
 Éthérologie,lore
 Éthérolyse,objet
 Étoile,lore
-Éventail,action
 Evercold,lieu
 EW,annexe
 Excelsior,lore
@@ -307,7 +295,6 @@ Faucon,bestiaire
 Favori,gameplay
 FC,gameplay
 Fer,objet
-Ferrage,objet
 Ferveur,lore
 FF14,annexe
 FFXIV,annexe
@@ -316,7 +303,6 @@ Fil,objet
 Filet,objet
 Final Fantasy,annexe
 Final Fantasy XIV,annexe
-Finale radieuse,action
 Flanc,gameplay
 Fléau,lore
 Fleur,bestiaire
@@ -411,7 +397,6 @@ Impérial,peuple
 Incube,bestiaire
 Intuition du pêcheur,objet
 Invasion,lore
-Invocation de Bahamut,action
 Ishgardais,peuple
 Jauge,lore
 Jet de dés,gameplay
@@ -499,7 +484,6 @@ Mémoquartz allagois poétiques,objet
 Mémoquartz mnémonique,objet
 Mémoquartz poétique,objet
 Ménestrel itinérant,lore
-Menuet,action
 Méphite,bestiaire
 Mer de Cendres,lieu
 Mer de Verre,lieu
@@ -514,7 +498,6 @@ Mimik,bestiaire
 Mimique,bestiaire
 Minerai,objet
 Mirage d'ensemble,gameplay
-Misère,action
 Mithril,objet
 Mitigation,gameplay
 Mitigations,gameplay
@@ -538,7 +521,6 @@ Naga,bestiaire
 Nain,bestiaire
 Nankas,bestiaire
 Naoki Yoshida,annexe
-Nebula supérieure,action
 Nécromancie,lore
 Nhalmasque,lieu
 Nobuo Uematsu,annexe
@@ -585,14 +567,10 @@ Palladium,objet
 Pampa géant,bestiaire
 Parse,gameplay
 Partenaire de danse,action
-Pas standard,action
-Patience,objet
 Paysage,action
 PC,gameplay
-Péan,action
 Peau,objet
 Pêche au harpon,objet
-Pêche au vif,objet
 Pêche en mer,objet
 Pêche océanique,objet
 Pêcheur des cieux,objet
@@ -617,9 +595,6 @@ Pistolet-lame,objet
 Planche,objet
 Plat,objet
 Platine,objet
-Plongeon de haut vol,action
-Plongeon du dragon,action
-Poing interdit,action
 Poings,objet
 Point de collecte,objet
 Point de combo,gameplay
@@ -678,7 +653,6 @@ Renards de Khloe,gameplay
 Rendement,objet
 Réparation,objet
 Repoussement,gameplay
-Requiem,action
 Requin,bestiaire
 Résine,objet
 Résistance,lore
@@ -697,7 +671,6 @@ Sabre,objet
 Sagittarius,annexe
 Sahagins,lore
 Sali,personnage
-Samba,action
 Sanctuaire de la clairière,lieu
 Sanglier,bestiaire
 Sangsue,bestiaire
@@ -755,7 +728,6 @@ Susano lunaire,boss
 Synthèse,objet
 Synthèse rapide,objet
 Tacos,objet
-Tacticien,profession
 Tankbuster,gameplay
 Teck,objet
 Télésium,objet
@@ -785,7 +757,6 @@ Tribu alliée,peuple
 Tribu barbare,peuple
 Tribun,peuple
 Triple ferrage,objet
-Triple incantation,action
 Tronc,action
 Truite,objet
 Tug,objet
@@ -797,10 +768,7 @@ Vaisseau,lore
 Vaisseau-mère,lore
 Valefor,annexe
 Valeur de collection,objet
-Valse,action
 Veil of Wiyu,objet
-Verpierre,action
-VerRésurrection,action
 Vespe,bestiaire
 Vide,lieu
 Vigogne,objet

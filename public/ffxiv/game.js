@@ -13,10 +13,14 @@ function makeEntry(result, kind) {
 export class FfxivGame {
   constructor({ catalogue, temperature }, draw) {
     const { entities, aliases, candidates, redirects, expansions = [] } = catalogue;
-    const { previousLabels = {}, previousAliases = [], previousCandidates = [], previousEntryLimit = 0 } = catalogue;
+    const { previousLabels = {}, previousAliases = [], previousCandidates = [], previousEntryLimit = 0,
+      retiredJobActions = [] } = catalogue;
+    const retiredActions = new Set(retiredJobActions);
     this.entities = entities;
     this.candidates = candidates;
     this.expansions = expansions;
+    this.activeIds = retiredActions.size ? new Set(entities.map(entity => entity.id)
+      .filter(id => !retiredActions.has(id))) : null;
     this.candidateIds = new Set([...candidates, ...previousCandidates]);
     this.resolver = createResolver(entities, aliases, redirects, previousAliases);
     this.previousLabels = new Map(Object.entries(previousLabels));
@@ -75,12 +79,12 @@ export class FfxivGame {
 
   scope(expansion) {
     const index = this.expansions.findIndex(option => option.id === expansion);
-    if (index === -1) return { expansionLimit: '', candidates: this.candidates, allowed: null };
+    if (index === -1) return { expansionLimit: '', candidates: this.candidates, allowed: this.activeIds };
     const groups = this.expansions.slice(0, index + 1);
     const candidateIds = new Set(groups.flatMap(group => group.candidates));
     const candidates = this.candidates.filter(id => candidateIds.has(id));
     const allowed = groups.every(group => Array.isArray(group.entries))
-      ? new Set(groups.flatMap(group => group.entries)) : null;
+      ? new Set(groups.flatMap(group => group.entries)) : this.activeIds;
     return { expansionLimit: expansion, candidates, allowed };
   }
 
@@ -94,9 +98,8 @@ export class FfxivGame {
     this.target = restored?.target ?? candidates[randomIndex(candidates.length, this.draw)];
     this.targetIndex = this.resolver.byId.get(this.target).index;
     this.expansionLimit = expansionLimit;
-    this.allowed = allowed;
-    // Keep an existing puzzle playable if a newer catalogue moves its target to another expansion.
-    this.allowed?.add(this.target);
+    // Keep a saved target playable while limiting the exception to this puzzle.
+    this.allowed = allowed && !allowed.has(this.target) ? new Set(allowed).add(this.target) : allowed;
     this.entries = restored?.entries ?? [];
     this.lastSequence = restored?.lastSequence ?? null;
     this.outcome = restored?.outcome ?? 'playing';

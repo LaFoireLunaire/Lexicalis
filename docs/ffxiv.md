@@ -1,5 +1,9 @@
 # Lexique FFXIV
 
+## Version 0.20
+
+Les sorts et techniques propres à un job, comme « Miracle » et « Palette soustractive », sortent du tirage, des propositions, des suggestions, des indices et du classement final. Le filtre utilise les catégories d’actions du jeu et les anciennes appellations du lexique. Les actions de rôle et les notions générales comme « Soin » font partie du vocabulaire jouable. Une partie sauvegardée peut être reprise, y compris si son mot mystère était une action de job. [Table des actions](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Action.csv)
+
 ## Version 0.19
 
 Quinze hameaux, gares et avant-postes rejoignent le lexique des propositions. Chaque lieu appartient à son extension de première apparition et reconnaît le nom de la carte française ainsi que son équivalent anglais. Les liens directs s’appuient sur les cartes, le carnet d’exploration et les quêtes. Ala Gannha est par exemple relié aux Pics, à Ala Mhigo et à Meffrid. [Table des lieux](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/PlaceName.csv) · [Carnet d’exploration](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Adventure.csv)

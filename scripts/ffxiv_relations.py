@@ -116,6 +116,17 @@ def clean_legacy_graph(source, destination, *, excluded_corpus_pairs=()):
     return dict(counts)
 
 
+def exclusive_job_categories(tables):
+    jobs = tables['fr-ClassJob']
+    exclusive = {}
+    for row_id, category in tables['fr-ClassJobCategory'].items():
+        members = [i for i, row in jobs.items() if category.get(row['Abbreviation']) == 'True']
+        if len(members) == 1 or (len(members) == 2 and any(
+                jobs[i]['ClassJobParent'] != i and jobs[i]['ClassJobParent'] in members for i in members)):
+            exclusive[row_id] = members
+    return exclusive
+
+
 def official_relations(entities, tables, norm):
     references = defaultdict(set)
     for entity in entities:
@@ -134,12 +145,7 @@ def official_relations(entities, tables, norm):
     jobs = tables['fr-ClassJob']
     for row_id, row in jobs.items():
         add(entity('ClassJob', row_id), entity('ClassJob', row['ClassJobParent']), 'classe_job', f'ClassJob:{row_id}')
-    job_categories = {}
-    for row_id, category in tables['fr-ClassJobCategory'].items():
-        members = [i for i, row in jobs.items() if category.get(row['Abbreviation']) == 'True']
-        if len(members) == 1 or (len(members) == 2 and any(
-                jobs[i]['ClassJobParent'] != i and jobs[i]['ClassJobParent'] in members for i in members)):
-            job_categories[row_id] = members
+    job_categories = exclusive_job_categories(tables)
     for sheet in ('Action', 'Trait'):
         for row_id, row in tables[f'fr-{sheet}'].items():
             action = entity(sheet, row_id)

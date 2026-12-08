@@ -3,6 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { FfxivGame } from '../public/ffxiv/game.js';
 
+async function publishedCatalogue() {
+  const directory = new URL('../public/ffxiv/data/', import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('manifest.json', directory), 'utf8'));
+  return JSON.parse(await readFile(new URL(manifest.files.catalogue.url, directory), 'utf8'));
+}
+
 function makeGame() {
   const entities = ['Pictomancien', 'Arc', 'Archer', ...Array.from({ length: 999 }, (_, i) => `Terme ${i}`)]
     .map((label, index) => ({ id: String(index), libelle_fr: label, libelle_fr_confirme: true, type: 'terme' }));
@@ -146,9 +152,7 @@ test('FFXIV shows reference labels and recalls equivalent spellings without chan
 });
 
 test('FFXIV displays full grand company names from A Realm Reborn', async () => {
-  const directory = new URL('../public/ffxiv/data/', import.meta.url);
-  const manifest = JSON.parse(await readFile(new URL('manifest.json', directory), 'utf8'));
-  const catalogue = JSON.parse(await readFile(new URL(manifest.files.catalogue.url, directory), 'utf8'));
+  const catalogue = await publishedCatalogue();
   const game = new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => 0);
   const { snapshot: initial } = game.start(null, 'arr');
   assert.equal(initial.expansionLimit, 'arr');
@@ -170,6 +174,41 @@ test('FFXIV displays full grand company names from A Realm Reborn', async () => 
   ] });
   assert.equal(state.hints, 1);
   assert.equal(state.entries[0].word, 'Les Immortels');
+});
+
+test('FFXIV leaves job actions out of new games and restores saved action entries', async () => {
+  const catalogue = await publishedCatalogue();
+  const retired = new Set(catalogue.retiredJobActions);
+  const retiredNames = new Set(catalogue.entities.filter(entity => retired.has(entity.id)).map(entity => entity.libelle_fr));
+  for (const action of ['Miracle', 'Arts ténébreux', 'Palette soustractive', 'Ferrage']) {
+    assert.ok(retiredNames.has(action), action);
+  }
+  assert.ok(catalogue.candidates.every(id => !retired.has(id)));
+  for (const group of catalogue.expansions) {
+    assert.ok([...group.entries, ...group.candidates].every(id => !retired.has(id)));
+  }
+
+  const game = new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => 0);
+  for (const expansion of ['', 'arr']) {
+    game.start(null, expansion);
+    assert.throws(() => game.guess('Miracle'), /hors du vocabulaire/);
+    assert.throws(() => game.guess('Palete soustractive'),
+      error => error.message.includes('absente du dictionnaire') && !error.suggestion);
+    assert.equal(game.guess('Soin').state.attempts, 1);
+    assert.equal(game.guess('Rempart').state.attempts, 2);
+    const hint = game.hint().snapshot.entries.at(-1);
+    assert.ok(!retired.has(hint.entityId));
+    assert.ok(game.giveUp().state.neighbors.every(row => !retiredNames.has(row.word)));
+  }
+
+  const miracle = catalogue.entities.find(entity => entity.libelle_fr === 'Miracle').id;
+  const initial = game.start().snapshot;
+  const olderHint = { ...initial, lastSequence: 0, entries: [{ text: 'Miracle', entityId: miracle, kind: 'hint' }] };
+  assert.deepEqual(game.start(olderHint).snapshot, olderHint);
+  assert.equal(game.start({ ...initial, target: miracle }).snapshot.target, miracle);
+  assert.equal(game.guess('Miracle').state.outcome, 'won');
+  game.start();
+  assert.throws(() => game.guess('Miracle'), /hors du vocabulaire/);
 });
 
 test('FFXIV restores a game whose target and earlier proposal were later merged as article forms', () => {

@@ -21,8 +21,8 @@ from ffxiv_expansions import (
     audit_expansions, load_history, write_audit, write_unassigned,
 )
 from ffxiv_filters import (
-    FIRST_VERSION as FIRST_FILTER_VERSION, TABLES as FILTER_TABLES, VERSION as FILTER_VERSION,
-    catalogue_expansions, retire_job_abbreviations,
+    FIRST_VERSION as FIRST_FILTER_VERSION, JOB_ACTION_VERSION, TABLES as FILTER_TABLES, VERSION as FILTER_VERSION,
+    catalogue_expansions, retire_job_abbreviations, retire_job_actions,
 )
 from ffxiv_lore import RELEASES, extend_lore
 from ffxiv_relations import (
@@ -35,7 +35,7 @@ from prepare_ffxiv import REQUIRED_FILES, load_json, verified_files, write_bundl
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = tuple(sorted({
     '0.7', *RELEASES, FIRST_FILTER_VERSION, FILTER_VERSION, AUDIT_VERSION, ARTICLE_VERSION,
-    *EXPANSION_REVISIONS, CORPUS_CORRECTION_VERSION,
+    *EXPANSION_REVISIONS, CORPUS_CORRECTION_VERSION, JOB_ACTION_VERSION,
 }, key=lambda version: tuple(map(int, version.split('.')))))
 PROFILES = (
     'index.json', 'candidats_mysteres.json', 'couverture_documentaire.json', 'fiches_v04.json',
@@ -293,6 +293,10 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
         matrix, audit_rows, report['articleMerges'] = merge_article_variants(catalogue, matrix, audit_rows, tables, engine.norm)
     if version_index >= VERSIONS.index(GRAND_COMPANY_VERSION):
         audit_rows = prefer_grand_company_labels(catalogue, audit_rows, engine.norm)
+    if version_index >= VERSIONS.index(JOB_ACTION_VERSION):
+        retired_actions = retire_job_actions(catalogue, entities, tables, legacy_profiles, engine.norm)
+        audit_rows = [row for row in audit_rows if row[0] not in retired_actions]
+        report['retiredJobActions'] = len(retired_actions)
     if has_filters:
         expansions = catalogue['expansions']
         report['retiredJobAbbreviations'] = len(catalogue['previousAliases'])

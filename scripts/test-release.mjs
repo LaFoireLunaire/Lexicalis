@@ -232,7 +232,7 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   const endwalkerIds = new Set(groupsThrough('endwalker').flatMap(group => group.entries));
   const endwalkerNames = new Set(catalogue.entities.filter(entity => endwalkerIds.has(entity.id)).map(entity => entity.libelle_fr));
   assert.ok(catalogue.candidates.includes(targetFFXIV));
-  assert.ok(catalogue.candidates.includes(palette));
+  assert.ok(catalogue.retiredJobActions.includes(palette) && catalogue.previousCandidates.includes(palette));
   assert.ok(catalogue.expansions[0].entries.includes(amon));
   assert.ok(catalogue.expansions[0].entries.includes(kobold));
   for (const [expansionId, name] of [

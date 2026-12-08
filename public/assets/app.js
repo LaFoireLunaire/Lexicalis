@@ -339,7 +339,7 @@ async function initialize() {
   $('word-input').placeholder = 'Préparation du jeu…';
   showLoading('Lecture du dictionnaire…');
   worker?.terminate();
-  worker = new Worker(new URL('./worker.js?v=ffxiv-appellations-1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./worker.js?v=ffxiv-job-actions-1', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }) => {
     if (data.progress) {
       if (busy && !ready) showLoading(data.progress, data.progressDetails);

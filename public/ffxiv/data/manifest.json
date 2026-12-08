@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "0.19",
+  "version": "0.20",
   "entityCount": 3118,
   "files": {
     "catalogue": {
-      "url": "catalogue-cfd4e2955651c4f3.json",
-      "bytes": 1214978,
-      "sha256": "cfd4e2955651c4f32d84f7f3fa158bfbd765ccdf93aca1e0defe5335fde0e358"
+      "url": "catalogue-57fef382bf44d2d4.json",
+      "bytes": 1212168,
+      "sha256": "57fef382bf44d2d4a81aab6d0044a5c5e384eeb437322cbc09123e26872edea8"
     },
     "temperatures": {
       "url": "temperatures-4af9222daa517f8a.u16",

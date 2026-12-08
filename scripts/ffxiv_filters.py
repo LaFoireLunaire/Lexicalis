@@ -1,11 +1,14 @@
-"""Build the FFXIV expansion pools and retire class and job abbreviations."""
+"""Build the FFXIV expansion pools and filter job vocabulary."""
 
 from collections import defaultdict
 import re
 
+from ffxiv_relations import exclusive_job_categories
+
 
 FIRST_VERSION = '0.11'
 VERSION = '0.12'
+JOB_ACTION_VERSION = '0.20'
 TABLES = {
     'en-ClassJob': 'da65a1a26fe11951fff4654a2fec1a0702375294a07ae270bbbcaf35cf22d691',
 }
@@ -47,6 +50,22 @@ VOCABULARY_EXPANSIONS = {
     'dawntrail': ('Contes du Camelot',),
 }
 
+# These entries denote an action despite the type inherited from the old lexicon.
+JOB_ACTIONS_WITH_LEGACY_TYPES = {
+    'Ferrage': '296', 'Invincible': '30', 'Ninjutsu': '2260',
+    'Patience': '4102', 'Pêche au vif': '297', 'Tacticien': '16889',
+}
+# Old skills and shortened action names from the documented job vocabulary.
+LEGACY_JOB_ACTIONS = {
+    'Âme ténébreuse', 'Arts ténébreux', 'Assise', 'Astrodynamie', 'Auto-arbalète', 'Ballade',
+    'Coup explosif', 'Couperet', 'Danse improvisée', 'Danse standard', 'Danse technique',
+    'Déchaînement bestial', 'Délivrance', 'Épine du chaos', 'Éventail', 'Finale radieuse',
+    'Invocation de Bahamut', 'Kaiten', 'Libération', 'Méditation', 'Menuet', 'Misère',
+    'Nebula supérieure', 'Pas standard', 'Péan', 'Plongeon de haut vol', 'Plongeon du dragon',
+    'Poing interdit', 'Requiem', 'Samba', 'Sang du dragon', 'Scie circulaire', 'Super saut',
+    'Triple incantation', 'Valse', 'Verbrasier', 'Vermiracle', 'Verpierre', 'VerRésurrection',
+}
+
 
 def retire_job_abbreviations(entities, aliases, tables, norm):
     abbreviated = defaultdict(set)
@@ -67,6 +86,48 @@ def retire_job_abbreviations(entities, aliases, tables, norm):
         if remaining:
             active.append({**row, 'entites': remaining})
     return active, previous
+
+
+def retire_job_actions(catalogue, entities, tables, legacy_profiles, norm):
+    actions = tables['fr-Action']
+    categories = exclusive_job_categories(tables)
+    jobs = {row_id for row_id, row in tables['fr-ClassJob'].items() if row['Name']}
+    job_rows = {row_id for row_id, row in actions.items() if row['Name'] and row['IsRoleAction'] != 'True'
+                and (row['ClassJob'] in jobs or row['ClassJobCategory'] in categories)}
+    job_names = {norm(actions[row]['Name']) for row in job_rows}
+    role_names = {norm(row['Name']) for row in actions.values() if row['Name'] and row['IsRoleAction'] == 'True'}
+    spellings = defaultdict(set)
+    for alias in catalogue['aliases']:
+        if len(alias['entites']) == 1:
+            spellings[alias['entites'][0]].add(alias['normalise'])
+
+    retired = set()
+    for entity in entities:
+        identifier, name = entity['id'], entity['libelle_fr']
+        explicit_row = JOB_ACTIONS_WITH_LEGACY_TYPES.get(name)
+        if explicit_row:
+            if explicit_row not in job_rows or norm(actions[explicit_row]['Name']) != norm(name):
+                raise ValueError(f'Action de job FFXIV à vérifier. {name} ({explicit_row})')
+            retired.add(identifier)
+        elif entity['type'] == 'action':
+            names = spellings[identifier] | {norm(name)}
+            profile_index = entity.get('indice_reference_v05')
+            tags = legacy_profiles[profile_index]['tags_structurels'] if profile_index is not None else ()
+            other_senses = any(tag.startswith('type:') and tag != 'type:action' for tag in tags)
+            if other_senses or names & role_names:
+                continue
+            references = {ref['row_id'] for ref in entity.get('references_officielles', ()) if ref['sheet'] == 'Action'}
+            if name in LEGACY_JOB_ACTIONS or names & job_names or references & job_rows:
+                retired.add(identifier)
+
+    catalogue['retiredJobActions'] = [entry['id'] for entry in catalogue['entities'] if entry['id'] in retired]
+    retired_candidates = [identifier for identifier in catalogue['candidates'] if identifier in retired]
+    catalogue['previousCandidates'] = list(dict.fromkeys(catalogue['previousCandidates'] + retired_candidates))
+    catalogue['candidates'] = [identifier for identifier in catalogue['candidates'] if identifier not in retired]
+    for group in catalogue['expansions']:
+        for field in ('entries', 'candidates'):
+            group[field] = [identifier for identifier in group[field] if identifier not in retired]
+    return retired
 
 
 def title_key(text, norm):
