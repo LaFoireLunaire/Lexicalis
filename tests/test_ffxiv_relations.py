@@ -139,3 +139,31 @@ class FfxivRelationsTests(unittest.TestCase):
         station = catalogue['entities'][positions['Gare de Roncenoire']]['id']
         alias = next(row for row in catalogue['aliases'] if row['normalise'] == 'black brush station')
         self.assertEqual(alias['entites'], [station])
+
+    def test_published_lore_uses_verified_expansions_relations_and_spellings(self):
+        catalogue, matrix = load_export(Path(__file__).resolve().parents[1] / 'public/ffxiv/data')
+        positions = {entry['libelle_fr']: i for i, entry in enumerate(catalogue['entities'])}
+        examples = {
+            'Papashan': ('arr', "Casques d'argent"),
+            'Haldrath': ('arr', 'Estinien'),
+            'Quatrième fléau': ('arr', 'Tour de cristal'),
+            'La Pique': ('heavensward', 'Haldrath'),
+            'Larmes de Lenté': ('stormblood', 'Fran'),
+            'Le Grand Vide': ('shadowbringers', 'Déluge de Lumière'),
+            'Dabog aan Inivisch': ('shadowbringers', 'Sicinius'),
+            'Grande chasse aux zombis': ('endwalker', "Zahar'ak"),
+            'Calyx': ('dawntrail', 'Préservation'),
+            'Guerre des fulgurations': ('dawntrail', 'Alexandrie'),
+        }
+        for label, (expansion, neighbor) in examples.items():
+            with self.subTest(label=label):
+                index = positions[label]
+                identifier = catalogue['entities'][index]['id']
+                self.assertEqual([group['id'] for group in catalogue['expansions']
+                                  if identifier in group['entries']], [expansion])
+                self.assertGreaterEqual(matrix[index, positions[neighbor]], 8400)
+        ancient = catalogue['entities'][positions['Ancien']]
+        aliases = {row['normalise']: row['entites'] for row in catalogue['aliases']}
+        for form in ('Ancien', 'Anciens', 'Les Anciens'):
+            self.assertEqual(aliases[normalize(form)], [ancient['id']])
+            self.assertIn(form, ancient['formes_reference_fr'])

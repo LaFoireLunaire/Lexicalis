@@ -1,5 +1,7 @@
 """Entries whose meaning is established by a feature, location or content series."""
 
+from ffxiv_lore import HISTORICAL_LORE_VERSION
+
 
 GRAND_COMPANY_VERSION = '0.18'
 REVISIONS = {
@@ -117,6 +119,22 @@ REVISIONS = {
         ('arr', 'GrandCompany:1 (2.0), En bonne compagnie Quest:66217', ('Le Maelstrom',)),
         ('arr', 'GrandCompany:2 (2.0), En bonne compagnie Quest:66216', ('Ordre des Deux Vipères',)),
         ('arr', 'GrandCompany:3 (2.0), En bonne compagnie Quest:66218', ('Immortels', 'Les Immortels')),
+    ),
+    HISTORICAL_LORE_VERSION: (
+        ('arr', 'Quest:66087, Les ténèbres qui menacent la couronne (2.0)', ('Papashan', "Casques d'argent")),
+        ('arr', 'Quest:66604, La lance du destin (2.0)', ('Haldrath',)),
+        ('arr', 'Quest:67010, La Tour de Syrcus (2.3)', ('Quatrième fléau',)),
+        ('heavensward', 'PlaceName:2215 et Adventure:2162810 (Coerthas occidental, 3.0)', ('La Pique',)),
+        ('stormblood', 'Quest:68723, La résistance dalmasquienne (4.5)', ('Larmes de Lenté',)),
+        ('shadowbringers', 'MYCWarResultNotebook:6,26 (école de combat de Bozja)', ('Voie verdoyante',)),
+        ('shadowbringers', 'MYCWarResultNotebook:14,43 (pilote de la IVe légion à Bozja)', ('Dabog aan Inivisch',)),
+        ('shadowbringers', 'PlaceName:3143 et ContentFinderConditionTransient:653 (Éveil d’Éden)', ('Le Grand Vide',)),
+        ('shadowbringers', 'Adventure:2162926 (Forteresse de Gohn, 5.0)', ('Peuple de la Nuit',)),
+        ('endwalker', 'VVDNotebookContents:2,5 (Canalisations sildiennes, 6.25)', ('Grande chasse aux zombis',)),
+        ('dawntrail', 'AkatsukiNoteString:155,158,185 (histoire d’Alexandrie)', (
+            'Préservation', 'Guerre des fulgurations',
+        )),
+        ('dawntrail', 'ENpcResident:1052412 et ContentFinderConditionTransient:1028 (histoire d’Alexandrie)', ('Calyx',)),
     ),
 }
 

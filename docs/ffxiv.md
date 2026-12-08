@@ -1,5 +1,20 @@
 # Lexique FFXIV
 
+## Version 0.21
+
+Quatorze termes de lore rejoignent les propositions et le classement. Les liens directs s’appuient sur les dialogues de quêtes, le Codex, le carnet d’exploration et les notes de Bozja. « Les Anciens » et « Anciens » désignent l’entrée « Ancien » et rappellent le même essai. [Règles et sources des liens](../scripts/ffxiv_lore.py)
+
+| Extension | Propositions ajoutées |
+| --- | --- |
+| A Realm Reborn | Papashan, Casques d’argent, Haldrath, Quatrième fléau |
+| Heavensward | La Pique |
+| Stormblood | Larmes de Lenté |
+| Shadowbringers | Le Grand Vide, Peuple de la Nuit, Voie verdoyante, Dabog aan Inivisch |
+| Endwalker | Grande chasse aux zombis |
+| Dawntrail | Préservation, Calyx, Guerre des fulgurations |
+
+Les quêtes de chevalier dragon nomment Haldrath dès A Realm Reborn. Sa statue, La Pique, est accessible dans Heavensward. La Tour de Syrcus nomme le Quatrième fléau en 2.3 et « La résistance dalmasquienne » présente les Larmes de Lenté en 4.5. Le récit de la Grande chasse aux zombis est documenté dans les Canalisations sildiennes, ouvertes en 6.25. [Relevé des extensions](references/ffxiv-extensions.csv)
+
 ## Version 0.20
 
 Les sorts et techniques propres à un job, comme « Miracle » et « Palette soustractive », sortent du tirage, des propositions, des suggestions, des indices et du classement final. Le filtre utilise les catégories d’actions du jeu et les anciennes appellations du lexique. Les actions de rôle et les notions générales comme « Soin » font partie du vocabulaire jouable. Une partie sauvegardée peut être reprise, y compris si son mot mystère était une action de job. [Table des actions](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Action.csv)

@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.21
+
+Les nouveaux liens de lore et les appellations s’appuient sur les textes français et anglais du jeu. Les quêtes datent notamment Haldrath, le Quatrième fléau et les Larmes de Lenté. Le Codex, le carnet d’exploration et les notes de Bozja documentent les autres rapprochements. [Règles et références des liens](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_lore.py) · [Relevé des extensions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/docs/references/ffxiv-extensions.csv)
+
 ## Révision 0.14
 
 Les variantes d’article sont vérifiées dans les titres d’instance, les noms de lieu et les notices du jeu. L’objectif 6305 de la Tour de Syrcus nomme Amon, dont l’entrée de bestiaire 2821 date de la mise à jour 2.3. [Références des fusions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_article_aliases.py) · [Objectifs d’instance](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/InstanceContentTextData.csv#L811) · [Relevé actuel des extensions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/docs/references/ffxiv-extensions.csv)

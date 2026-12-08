@@ -30,6 +30,15 @@ LOCALITY_TABLES = {
     'fr-quest/008/GaiUsb101_00820': '6b06642d1bb5ad226c6ca00f4547f1813f49b5637881f45be83aded4c5265f86',
     'fr-quest/028/StmBdz992_02886': 'a5acf6e88a0b0703f33ceb6aa9b1d4e3cd1799028d156acce955a5680bc42c3a',
 }
+HISTORICAL_LORE_VERSION = '0.21'
+HISTORICAL_TABLES = {
+    'en-Adventure': '30d53ccc3e4608898b59152e203205e273547f1a966a20bddd3ff0c805e59ca2',
+    'en-MYCWarResultNotebook': 'ca43cad142947808623b391ed9c37d42874455623c1aed973c145c0e7315bddf',
+    'fr-quest/005/ManWil007_00551': 'de9c8ff1c09e99ecbdf9e8804f67baacf08ac7999e70c00a8d4aedf7deac516e',
+    'fr-quest/010/JobDrg350_01068': 'dd8d54cf2ae89d6ed9602c9d2286b092091dd795290432fa9d60446c9a5a812b',
+    'fr-quest/014/GaiUsd401_01474': '256fb07472043f92953036c5bf6c11e1e741fac2fa94ce20587c9befdd532928',
+    'fr-quest/031/StmBdi301_03187': 'bd4a1b59f8003e1cc068acaae159ea7fd099738abeec8adea439fc2cd5632b02',
+}
 
 # Direct centidegrees and the weight the existing engine uses for propagation.
 WEIGHTS = {'principal': (9200, .82), 'direct': (8400, .74), 'contexte': (7200, .58)}
@@ -359,11 +368,139 @@ LOCALITIES = {
     )),
 }
 
+HISTORICAL_ENTRIES = {
+    'papashan': {
+        'name': 'Papashan', 'type': 'personnage', 'aliases': (),
+        'links': (
+            ("Casques d'argent", 'principal', 'quest/005/ManWil007_00551:122'),
+            ('Nanamo Ul Namo', 'direct', 'quest/005/ManWil007_00551:5', 'VVDNotebookContents:1'),
+            ("Ul'dah", 'direct', 'VVDNotebookContents:1'),
+        ),
+    },
+    'casques-d-argent': {
+        'name': "Casques d'argent", 'type': 'organisation',
+        'aliases': ("Les Casques d'argent", "Casque d'argent"),
+        'english_aliases': ('Adventure:2162701', ('Sultansworn',)),
+        'links': (
+            ("Ul'dah", 'principal', 'Adventure:2162701'),
+            ('Nanamo Ul Namo', 'principal', 'quest/005/ManWil007_00551:5', 'quest/005/ManWil007_00551:97'),
+        ),
+    },
+    'grande-chasse-aux-zombis': {
+        'name': 'Grande chasse aux zombis', 'type': 'lore',
+        'aliases': ('La Grande chasse aux zombis',),
+        'english_aliases': ('VVDNotebookContents:2', ('Zombie purge',)),
+        'links': (
+            ("Sil'dih", 'principal', 'VVDNotebookContents:2'),
+            ("Amalj'aa", 'principal', 'VVDNotebookContents:2', 'VVDNotebookContents:5'),
+            ("Zahar'ak", 'direct', 'VVDNotebookContents:5'),
+            ('Canalisations sildiennes', 'direct', 'VVDNotebookContents:2', 'VVDNotebookContents:5'),
+        ),
+    },
+    'quatrieme-fleau': {
+        'name': 'Quatrième fléau', 'type': 'lore',
+        'aliases': ('Le quatrième fléau', '4e fléau'),
+        'english_aliases': ('AkatsukiNoteString:36', ('Fourth Umbral Calamity',)),
+        'links': (
+            ('Tour de cristal', 'principal', 'quest/014/GaiUsd401_01474:3', 'AkatsukiNoteString:36'),
+            ('Empire allagois', 'principal', 'AkatsukiNoteString:36'),
+            ('Xande', 'direct', 'AkatsukiNoteString:36'),
+            ('Amon', 'direct', 'AkatsukiNoteString:36'),
+        ),
+    },
+    'haldrath': {
+        'name': 'Haldrath', 'type': 'personnage', 'aliases': ('Haldrath le draconicide',),
+        'links': (
+            ('Dragon céleste', 'principal', 'quest/010/JobDrg350_01068:1'),
+            ('Nidhogg', 'principal', 'quest/010/JobDrg350_01068:1'),
+            ('Estinien', 'direct', 'quest/010/JobDrg350_01068:49'),
+            ('Ishgard', 'contexte', 'Adventure:2162810', 'quest/010/JobDrg350_01068:54'),
+        ),
+    },
+    'la-pique': locality('La Pique', '2215', (
+        ('Haldrath', 'principal', 'Adventure:2162810'),
+        ('Hautes terres du Coerthas occidental', 'principal', 'Adventure:2162810'),
+        ('Dragon céleste', 'direct', 'Adventure:2162810'),
+    ), aliases=('Pique',)),
+    'larmes-de-lente': {
+        'name': 'Larmes de Lenté', 'type': 'organisation', 'aliases': ('Les Larmes de Lenté',),
+        'english_aliases': ('MYCWarResultNotebook:48', ("Lente's Tears",)),
+        'links': (
+            ('Fran', 'principal', 'quest/031/StmBdi301_03187:170', 'MYCWarResultNotebook:48'),
+            ('Dalmasca', 'principal', 'quest/031/StmBdi301_03187:6', 'MYCWarResultNotebook:48'),
+            ('Alliance éorzéenne', 'direct', 'quest/031/StmBdi301_03187:190'),
+        ),
+    },
+    'voie-verdoyante': {
+        'name': 'Voie verdoyante', 'type': 'organisation', 'aliases': ('La Voie verdoyante',),
+        'english_aliases': ('MYCWarResultNotebook:6', ('Verdant Path',)),
+        'links': (
+            ('Bozja', 'principal', 'MYCWarResultNotebook:26'),
+            ('Lames de Gunnhildr', 'direct', 'MYCWarResultNotebook:6', 'MYCWarResultNotebook:26'),
+            ('Samouraï', 'contexte', 'MYCWarResultNotebook:6'),
+        ),
+    },
+    'dabog-aan-inivisch': {
+        'name': 'Dabog aan Inivisch', 'type': 'personnage', 'aliases': ('Dabog',),
+        'links': (
+            ('IVe légion', 'principal', 'MYCWarResultNotebook:14'),
+            ('Sicinius', 'principal', 'MYCWarResultNotebook:14', 'MYCWarResultNotebook:43'),
+            ('Bozja', 'direct', 'MYCWarResultNotebook:14'),
+            ('Magitek', 'direct', 'MYCWarResultNotebook:14'),
+        ),
+    },
+    'le-grand-vide': locality('Le Grand Vide', '3143', (
+        ('Déluge de Lumière', 'principal', 'AkatsukiNoteString:77'),
+        ('Premier reflet', 'principal', 'AkatsukiNoteString:77'),
+        ("Éveil d'Éden", 'direct', 'ContentFinderConditionTransient:653'),
+        ('Ryne', 'direct', 'ContentFinderConditionTransient:653'),
+    ), aliases=('Grand Vide',)),
+    'peuple-de-la-nuit': {
+        'name': 'Peuple de la Nuit', 'type': 'peuple', 'aliases': ('Le Peuple de la Nuit',),
+        'english_aliases': ('Adventure:2162926', ("Night's Blessed",)),
+        'links': (
+            ("Rak'tika", 'principal', 'Adventure:2162926'),
+            ('Forteresse de Gohn', 'principal', 'Adventure:2162926'),
+            ('Serpentige', 'direct', 'Adventure:2162926'),
+            ('Purgateur', 'contexte', 'Adventure:2162926'),
+        ),
+    },
+    'preservation': {
+        'name': 'Préservation', 'type': 'organisation', 'aliases': ('La Préservation',),
+        'links': (
+            ('Oblivion', 'principal', 'AkatsukiNoteString:158'),
+            ('Alexandrie', 'direct', 'AkatsukiNoteString:155'),
+            ('Éternels', 'direct', 'AkatsukiNoteString:158', 'AkatsukiNoteString:185'),
+            ('Sphene', 'direct', 'AkatsukiNoteString:185'),
+        ),
+    },
+    'calyx': {
+        'name': 'Calyx', 'type': 'personnage', 'aliases': (),
+        'links': (
+            ('Préservation', 'principal', 'ContentFinderConditionTransient:1028'),
+            ('Éternels', 'principal', 'AkatsukiNoteString:169'),
+            ('Oblivion', 'direct', 'AkatsukiNoteString:158'),
+            ('Sphene', 'direct', 'AkatsukiNoteString:169'),
+        ),
+    },
+    'guerre-des-fulgurations': {
+        'name': 'Guerre des fulgurations', 'type': 'lore', 'aliases': ('La Guerre des fulgurations',),
+        'english_aliases': ('AkatsukiNoteString:185', ('Storm Surge',)),
+        'links': (
+            ('Sphene', 'principal', 'AkatsukiNoteString:185'),
+            ('Alexandrie', 'principal', 'AkatsukiNoteString:185'),
+            ('Continent de la Brume', 'direct', 'AkatsukiNoteString:185'),
+            ('Préservation', 'contexte', 'AkatsukiNoteString:155', 'AkatsukiNoteString:185'),
+        ),
+    },
+}
+
 RELEASES = {
     '0.8': (LORE_TABLES, ENTRIES),
     '0.9': (ULDAH_TABLES, ULDAH_ENTRIES),
     '0.10': (EXPLORATION_TABLES, EXPLORATION_ENTRIES),
     '0.19': (LOCALITY_TABLES, LOCALITIES),
+    HISTORICAL_LORE_VERSION: (HISTORICAL_TABLES, HISTORICAL_ENTRIES),
 }
 VERSION = next(reversed(RELEASES))
 
@@ -371,6 +508,27 @@ VERSION = next(reversed(RELEASES))
 def source_text(tables, reference, language='fr'):
     sheet, row = reference.split(':', 1)
     return ' '.join(tables[f'{language}-{sheet}'][row].values()).replace('\u00ad', '')
+
+
+def add_ancient_reference_forms(catalogue, tables, norm):
+    ancient = next(entry for entry in catalogue['entities'] if entry['libelle_fr'] == 'Ancien'
+                   and entry['type'] == 'peuple')
+    forms = ('Anciens', 'Les Anciens')
+    if norm(forms[-1]) not in norm(source_text(tables, 'AkatsukiNoteString:193')):
+        raise ValueError('Appellation des Anciens absente du Codex.')
+    known = {alias['normalise']: alias['entites'] for alias in catalogue['aliases']}
+    for form in forms:
+        spelling = norm(form)
+        if spelling not in known:
+            catalogue['aliases'].append({
+                'id': f'lx:nom:{uuid5(NAMESPACE_URL, "lexicalis:ffxiv:" + spelling)}',
+                'normalise': spelling,
+                'entites': [ancient['id']],
+            })
+        elif known[spelling] != [ancient['id']]:
+            raise ValueError(f'Appellation des Anciens ambiguë. {form}')
+    reference_forms = ancient.get('formes_reference_fr', [ancient['libelle_fr']])
+    ancient['formes_reference_fr'] = list(dict.fromkeys([*reference_forms, *forms]))
 
 
 def entry_spellings(entry, tables, norm):
