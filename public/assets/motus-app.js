@@ -12,13 +12,13 @@ const announce = message => { $('announcer').textContent = message; };
 
 function controls() {
   const playing = ready && current?.outcome === 'playing';
-  const finished = Boolean(current && current.outcome !== 'playing');
+  const canAbandon = current?.outcome === 'playing' && current.attempts > 0;
   $('word-input').disabled = !playing;
   $('guess-button').disabled = !playing || busy;
-  $('give-up-button').disabled = !playing || busy;
-  $('give-up-button').hidden = finished;
-  $('new-button').disabled = !ready || busy;
-  $('new-button').hidden = !finished;
+  $('give-up-button').disabled = !ready || busy || !canAbandon;
+  $('give-up-button').hidden = !canAbandon;
+  $('new-button').disabled = !ready || busy || canAbandon;
+  $('new-button').hidden = canAbandon;
   $('guess-form').setAttribute('aria-busy', String(busy));
 }
 function call(action, payload = {}) {
@@ -208,10 +208,8 @@ $('guess-form').addEventListener('submit', event => {
 });
 $('word-input').addEventListener('input', () => { clearError(); renderGrid(); });
 setupMobileInput($('word-input'));
-$('new-button').addEventListener('click', () => { if (current?.outcome !== 'playing') void action('new'); });
-$('give-up-button').addEventListener('click', () => {
-  if (ready && !busy) $('confirm-dialog').showModal();
-});
+$('new-button').addEventListener('click', () => void action('new'));
+$('give-up-button').addEventListener('click', () => $('confirm-dialog').showModal());
 $('cancel-confirm').addEventListener('click', () => $('confirm-dialog').close());
 $('accept-confirm').addEventListener('click', () => { $('confirm-dialog').close(); void action('give-up'); });
 $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());

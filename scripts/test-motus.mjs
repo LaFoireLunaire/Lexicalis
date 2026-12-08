@@ -104,6 +104,14 @@ try {
   assert.equal(await save(page, 'lexicalis.save.v1'), null);
   cases.push('Motus seul : première lettre et grille 6 × 6, trois listes vérifiées, aucun téléchargement de vecteurs');
 
+  assert.ok(await page.locator('#new-button').isVisible());
+  assert.ok(await page.locator('#give-up-button').isHidden());
+  await page.locator('#word-input').fill('cabane');
+  await page.locator('#new-button').click();
+  await page.waitForFunction(() => document.getElementById('word-input').value === '');
+  assert.ok(await page.locator('#confirm-dialog').isHidden());
+  assert.equal(await page.locator('#attempts').innerText(), '0');
+
   for (const word of ['mot', 'abcdef', 'pêches']) {
     const before = await save(page);
     await submit(page, word);
@@ -116,6 +124,8 @@ try {
   assert.deepEqual(await page.locator('.motus-row:first-child .motus-cell').allTextContents(), [...'CABANE']);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.getElementById('attempts').textContent === '1');
+  assert.ok(await page.locator('#new-button').isHidden());
+  assert.ok(await page.locator('#give-up-button').isVisible());
   const classes = await page.locator('.motus-row:first-child .motus-cell').evaluateAll(cells => cells.map(cell => [...cell.classList].filter(name => name !== 'motus-cell')[0]));
   assert.deepEqual(classes, ['absent', 'correct', 'present', 'correct', 'correct', 'correct']);
   assert.equal(await page.locator('.motus-row:first-child .present').evaluate(node => getComputedStyle(node).borderRadius), '50%');
@@ -174,12 +184,13 @@ try {
   assert.match(await losingPage.locator('#result').innerText(), /BANANE.*six essais/s);
   assert.equal(await losingPage.locator('#attempts').innerText(), '6');
   await losingPage.locator('#new-button').click(); await ready(losingPage);
-  const empty = await save(losingPage);
+  await submit(losingPage, 'cabane');
+  const started = await save(losingPage);
   await losingPage.locator('#give-up-button').click(); await losingPage.locator('#cancel-confirm').click();
-  assert.deepEqual(await save(losingPage), empty);
+  assert.deepEqual(await save(losingPage), started);
   await losingPage.locator('#give-up-button').click(); await losingPage.locator('#accept-confirm').click();
   await losingPage.locator('#result').waitFor();
-  assert.equal(await losingPage.locator('#attempts').innerText(), '0');
+  assert.equal(await losingPage.locator('#attempts').innerText(), '1');
   cases.push('Six erreurs : réponse révélée ; abandon confirmé séparément, sans essai supplémentaire');
   await losing.close();
 

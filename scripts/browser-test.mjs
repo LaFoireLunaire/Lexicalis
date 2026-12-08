@@ -79,8 +79,9 @@ try {
   assert.equal(await page.locator('.sidebar, .help-card, #empty').count(), 0);
   assert.equal(await page.getByText('Tout commence par un mot.').count(), 0);
   assert.equal(await page.locator('.game-panel #hint-button').count(), 1);
-  assert.ok(await page.locator('#new-button').isHidden());
-  assert.ok(await page.getByRole('button', { name: 'Abandonner la partie', exact: true }).isEnabled()); checks++;
+  await page.getByRole('button', { name: 'Nouvelle partie', exact: true }).waitFor();
+  assert.ok(await page.locator('#new-button').isEnabled());
+  assert.ok(await page.locator('#give-up-button').isHidden()); checks++;
   async function guess(word) {
     await page.locator('#word-input').fill(word);
     await page.getByRole('button', { name: 'Proposer' }).click();
@@ -88,7 +89,8 @@ try {
   }
   await guess('inconnu');
   assert.match(await page.locator('#word-input').evaluate(node => node.validationMessage), /dictionnaire/);
-  assert.equal(await page.locator('#attempts').innerText(), '0'); checks++;
+  assert.equal(await page.locator('#attempts').innerText(), '0');
+  assert.ok(await page.locator('#new-button').isVisible()); checks++;
   await guess('  LUNE  ');
   await page.locator('#guesses tr').waitFor();
   assert.equal(await page.locator('#feedback, #sort, .list-toolbar, .compass-card').count(), 0);
@@ -107,7 +109,9 @@ try {
   assert.equal(matchingRows.padding, '8px');
   assert.ok(matchingRows.height < 45); checks++;
   assert.equal(await page.locator('#attempts').innerText(), '1');
-  assert.equal(await page.locator('#guesses tr').count(), 1); checks++;
+  assert.equal(await page.locator('#guesses tr').count(), 1);
+  assert.ok(await page.locator('#new-button').isHidden());
+  assert.ok(await page.locator('#give-up-button').isVisible()); checks++;
   await guess('lune');
   assert.equal(await page.locator('#word-input').evaluate(node => node.validationMessage), '');
   assert.equal(await page.locator('#attempts').innerText(), '1');
@@ -147,8 +151,8 @@ try {
   assert.ok(await page.locator('#new-button').isVisible());
   await page.getByRole('button', { name: 'Nouvelle partie', exact: false }).click();
   await page.locator('#word-input:enabled').waitFor();
-  assert.ok(await page.locator('#new-button').isHidden());
-  assert.ok(await page.locator('#give-up-button').isVisible());
+  assert.ok(await page.locator('#new-button').isVisible());
+  assert.ok(await page.locator('#give-up-button').isHidden());
   await page.locator('#word-input').fill(' E\u0301TOILE ');
   await page.getByRole('button', { name: 'Proposer' }).click();
   await page.waitForFunction(() => document.querySelector('#result').textContent.includes('étoile'));
@@ -215,12 +219,18 @@ try {
     await hintPage.waitForFunction(count => document.getElementById('hint-count').textContent === String(count), index + 1);
     assert.equal(await hintPage.locator('#last-guess-progression .progress-count').innerText(), String(progression));
     assert.equal(await hintPage.locator('#attempts').innerText(), '0');
+    assert.ok(await hintPage.locator('#new-button').isVisible());
+    assert.ok(await hintPage.locator('#give-up-button').isHidden());
     if (index === 1) {
       await hintPage.reload();
       await hintPage.locator('#word-input:enabled').waitFor();
       assert.equal(await hintPage.locator('#hint-count').innerText(), '2');
     }
   }
+  await hintPage.locator('#new-button').click();
+  await hintPage.waitForFunction(() => document.getElementById('hint-count').textContent === '0');
+  assert.ok(await hintPage.locator('#confirm-dialog').isHidden());
+  assert.equal(await hintPage.locator('#guesses tr').count(), 0);
   checks++;
   await hintContext.close();
 

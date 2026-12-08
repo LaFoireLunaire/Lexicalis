@@ -404,6 +404,8 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await frame.locator('#word-input:enabled').waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '0');
   assert.equal(await frame.locator('#hint-count').innerText(), '0');
+  assert.ok(await frame.locator('#new-button').isVisible());
+  assert.ok(await frame.locator('#give-up-button').isHidden());
   const stormbloodGame = JSON.parse(await readFFXIV()).game;
   assert.equal(stormbloodGame.expansionLimit, 'stormblood');
   assert.ok(stormblood.includes(stormbloodGame.target));
@@ -430,6 +432,8 @@ print('Archive : CRC, SHA-256 et inventaire vérifiés ; extraction sous /Lexica
   await proposeSpelling('Corvos').click();
   await ffxivLatest.filter({ hasText: /^Corvos$/ }).waitFor();
   assert.equal(await frame.locator('#attempts').innerText(), '1');
+  assert.ok(await frame.locator('#new-button').isHidden());
+  assert.ok(await frame.locator('#give-up-button').isVisible());
   await submitFFXIV('Arc');
   await ffxivLatest.filter({ hasText: 'Arc' }).waitFor();
   assert.equal(JSON.parse(await readFFXIV()).game.entries.at(-1).entityId, arc);

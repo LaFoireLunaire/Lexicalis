@@ -114,14 +114,14 @@ function showSaveWarning() {
 
 function controls() {
   const playing = ready && current?.outcome === 'playing';
-  const finished = Boolean(current && current.outcome !== 'playing');
+  const canAbandon = current?.outcome === 'playing' && current.attempts > 0;
   $('word-input').disabled = !playing;
   $('guess-button').disabled = !playing || busy;
-  $('new-button').disabled = !ready || busy;
-  $('new-button').hidden = !finished;
+  $('new-button').disabled = !ready || busy || canAbandon;
+  $('new-button').hidden = canAbandon;
   $('hint-button').disabled = !playing || busy;
-  $('give-up-button').disabled = !playing || busy;
-  $('give-up-button').hidden = finished;
+  $('give-up-button').disabled = !ready || busy || !canAbandon;
+  $('give-up-button').hidden = !canAbandon;
   if (expansionPicker) expansionPicker.disabled = !ready || busy || expansionPicker.options.length < 2;
   if (expansionNote) expansionNote.hidden = !ready || nextExpansion === (snapshot?.expansionLimit ?? '');
   $('guess-form').setAttribute('aria-busy', String(busy));
@@ -311,20 +311,13 @@ async function action(name, payload, focusTarget = $('word-input')) {
   }
 }
 
-function confirmAction(name) {
-  if (!ready || busy) return;
-  if (name === 'new') {
-    if (current.outcome !== 'playing') void action('new');
-    return;
-  }
-  const giveUp = name === 'give-up';
-  $('confirm-title').textContent = giveUp ? 'Dévoiler le mot mystère ?' : 'Commencer une nouvelle partie ?';
-  $('confirm-text').textContent = giveUp ? 'Cette exploration prendra fin et le mot mystère sera révélé.' :
-    'Votre partie en cours sera remplacée par un nouveau mot mystère.';
-  $('accept-confirm').textContent = giveUp ? 'Abandonner et révéler' : 'Nouvelle partie';
+function confirmGiveUp() {
+  $('confirm-title').textContent = 'Dévoiler le mot mystère ?';
+  $('confirm-text').textContent = 'Cette exploration prendra fin et le mot mystère sera révélé.';
+  $('accept-confirm').textContent = 'Abandonner et révéler';
   $('accept-confirm').onclick = () => {
     $('confirm-dialog').close();
-    void action(name);
+    void action('give-up');
   };
   $('confirm-dialog').showModal();
   $('cancel-confirm').focus();
@@ -411,8 +404,8 @@ spellingWord?.addEventListener('click', () => {
 });
 setupMobileInput($('word-input'));
 $('hint-button').addEventListener('click', () => void action('hint'));
-$('give-up-button').addEventListener('click', () => confirmAction('give-up'));
-$('new-button').addEventListener('click', () => confirmAction('new'));
+$('give-up-button').addEventListener('click', confirmGiveUp);
+$('new-button').addEventListener('click', () => void action('new'));
 $('rules-button').addEventListener('click', () => $('rules-dialog').showModal());
 $('cancel-confirm').addEventListener('click', () => $('confirm-dialog').close());
 $('choice-dialog')?.addEventListener('close', () => {
