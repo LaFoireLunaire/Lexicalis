@@ -176,6 +176,30 @@ test('FFXIV displays full grand company names from A Realm Reborn', async () => 
   assert.equal(state.entries[0].word, 'Les Immortels');
 });
 
+test('FFXIV accepts either Aurum title and resolves Galuf from Heavensward', async () => {
+  const catalogue = await publishedCatalogue();
+  const game = new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => 0);
+  const dungeon = "Le Val d'Aurum";
+  const target = catalogue.entities.find(entity => entity.libelle_fr === dungeon).id;
+  const { snapshot } = game.start(null, 'arr');
+  for (const form of [dungeon, 'Val d’Aurum']) {
+    game.start({ ...snapshot, target });
+    assert.throws(() => game.guess('Galuf'), /hors du vocabulaire/);
+    const { state } = game.guess(form);
+    assert.equal(state.outcome, 'won');
+    assert.equal(state.answer, dungeon);
+    assert.equal(state.entries[0].temperature, 100);
+  }
+
+  game.start(null, 'heavensward');
+  const { state } = game.guess('Galuf');
+  assert.equal(state.attempts, 1);
+  assert.equal(state.entries[0].word, 'Galuf Baldesion');
+  const recalled = game.guess('Galuf Baldesion').state;
+  assert.equal(recalled.attempts, 1);
+  assert.equal(recalled.lastSequence, 0);
+});
+
 test('FFXIV leaves job actions out of new games and restores saved action entries', async () => {
   const catalogue = await publishedCatalogue();
   const retired = new Set(catalogue.retiredJobActions);

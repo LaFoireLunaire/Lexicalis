@@ -1,6 +1,6 @@
 """Entries whose meaning is established by a feature, location or content series."""
 
-from ffxiv_lore import HISTORICAL_LORE_VERSION
+from ffxiv_lore import GALUF_VERSION, HISTORICAL_LORE_VERSION
 
 
 GRAND_COMPANY_VERSION = '0.18'
@@ -135,6 +135,11 @@ REVISIONS = {
             'Préservation', 'Guerre des fulgurations',
         )),
         ('dawntrail', 'ENpcResident:1052412 et ContentFinderConditionTransient:1028 (histoire d’Alexandrie)', ('Calyx',)),
+    ),
+    GALUF_VERSION: (
+        ('heavensward', 'Quest:67695, L’œil de cristal (3.1, le grand-père de Krile) et AkatsukiNoteString:22,97', (
+            'Galuf Baldesion',
+        )),
     ),
 }
 

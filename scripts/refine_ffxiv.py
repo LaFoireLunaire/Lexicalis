@@ -24,7 +24,7 @@ from ffxiv_filters import (
     FIRST_VERSION as FIRST_FILTER_VERSION, JOB_ACTION_VERSION, TABLES as FILTER_TABLES, VERSION as FILTER_VERSION,
     catalogue_expansions, retire_job_abbreviations, retire_job_actions,
 )
-from ffxiv_lore import HISTORICAL_LORE_VERSION, RELEASES, add_ancient_reference_forms, extend_lore
+from ffxiv_lore import REFERENCE_FORMS, RELEASES, add_reference_forms, extend_lore
 from ffxiv_relations import (
     CORPUS_CORRECTION_VERSION, EXCLUDED_CORPUS_LINKS, REVISION, TABLES, WEIGHTS,
     clean_legacy_graph, load_tables, official_relations,
@@ -297,8 +297,9 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
         retired_actions = retire_job_actions(catalogue, entities, tables, legacy_profiles, engine.norm)
         audit_rows = [row for row in audit_rows if row[0] not in retired_actions]
         report['retiredJobActions'] = len(retired_actions)
-    if HISTORICAL_LORE_VERSION in applied_versions:
-        add_ancient_reference_forms(catalogue, tables, engine.norm)
+    for revision in applied_versions:
+        for label, forms, reference in REFERENCE_FORMS.get(revision, ()):
+            add_reference_forms(catalogue, tables, engine.norm, label, forms, reference)
     if has_filters:
         expansions = catalogue['expansions']
         report['retiredJobAbbreviations'] = len(catalogue['previousAliases'])

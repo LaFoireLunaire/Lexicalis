@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.22
+
+Les deux appellations françaises du Val d’Aurum proviennent de la fiche du donjon et du nom de son territoire. Les liens de Galuf Baldesion s’appuient sur le Codex et les dialogues de Heavensward. [Nom du donjon](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ContentFinderCondition.csv#L7) · [Règles et sources des liens](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_lore.py)
+
 ## Révision 0.21
 
 Les nouveaux liens de lore et les appellations s’appuient sur les textes français et anglais du jeu. Les quêtes datent notamment Haldrath, le Quatrième fléau et les Larmes de Lenté. Le Codex, le carnet d’exploration et les notes de Bozja documentent les autres rapprochements. [Règles et références des liens](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_lore.py) · [Relevé des extensions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/docs/references/ffxiv-extensions.csv)

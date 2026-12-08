@@ -31,6 +31,7 @@ LOCALITY_TABLES = {
     'fr-quest/028/StmBdz992_02886': 'a5acf6e88a0b0703f33ceb6aa9b1d4e3cd1799028d156acce955a5680bc42c3a',
 }
 HISTORICAL_LORE_VERSION = '0.21'
+GALUF_VERSION = '0.22'
 HISTORICAL_TABLES = {
     'en-Adventure': '30d53ccc3e4608898b59152e203205e273547f1a966a20bddd3ff0c805e59ca2',
     'en-MYCWarResultNotebook': 'ca43cad142947808623b391ed9c37d42874455623c1aed973c145c0e7315bddf',
@@ -38,6 +39,9 @@ HISTORICAL_TABLES = {
     'fr-quest/010/JobDrg350_01068': 'dd8d54cf2ae89d6ed9602c9d2286b092091dd795290432fa9d60446c9a5a812b',
     'fr-quest/014/GaiUsd401_01474': '256fb07472043f92953036c5bf6c11e1e741fac2fa94ce20587c9befdd532928',
     'fr-quest/031/StmBdi301_03187': 'bd4a1b59f8003e1cc068acaae159ea7fd099738abeec8adea439fc2cd5632b02',
+}
+GALUF_TABLES = {
+    'fr-quest/021/HeaVnb104_02159': '1b0e1dbaf4f39d8a54fbad9ee98aca9f9b75734c0469fd2a0ea04881594fa79d',
 }
 
 # Direct centidegrees and the weight the existing engine uses for propagation.
@@ -495,14 +499,39 @@ HISTORICAL_ENTRIES = {
     },
 }
 
+GALUF_ENTRIES = {
+    'galuf-baldesion': {
+        'name': 'Galuf Baldesion', 'type': 'personnage', 'aliases': ('Galuf',),
+        'links': (
+            ('Krile', 'principal', 'AkatsukiNoteString:22', 'quest/021/HeaVnb104_02159:55'),
+            ('Étudiants de Baldesion', 'principal', 'AkatsukiNoteString:97'),
+            ('Île de Val', 'principal', 'AkatsukiNoteString:97', 'quest/021/HeaVnb104_02159:54'),
+            ('Sharlayan', 'direct', 'AkatsukiNoteString:22', 'AkatsukiNoteString:97'),
+            ('Baldesion', 'direct', 'AkatsukiNoteString:22'),
+            ('Eurêka', 'contexte', 'AkatsukiNoteString:97', 'ContentFinderConditionTransient:639'),
+        ),
+    },
+}
+
 RELEASES = {
     '0.8': (LORE_TABLES, ENTRIES),
     '0.9': (ULDAH_TABLES, ULDAH_ENTRIES),
     '0.10': (EXPLORATION_TABLES, EXPLORATION_ENTRIES),
     '0.19': (LOCALITY_TABLES, LOCALITIES),
     HISTORICAL_LORE_VERSION: (HISTORICAL_TABLES, HISTORICAL_ENTRIES),
+    GALUF_VERSION: (GALUF_TABLES, GALUF_ENTRIES),
 }
 VERSION = next(reversed(RELEASES))
+
+REFERENCE_FORMS = {
+    HISTORICAL_LORE_VERSION: (
+        ('Ancien', ('Anciens', 'Les Anciens'), 'AkatsukiNoteString:193'),
+    ),
+    GALUF_VERSION: (
+        ("Le Val d'Aurum", ("Val d'Aurum",), 'PlaceName:65'),
+        ('Galuf Baldesion', ('Galuf',), 'AkatsukiNoteString:97'),
+    ),
+}
 
 
 def source_text(tables, reference, language='fr'):
@@ -510,25 +539,24 @@ def source_text(tables, reference, language='fr'):
     return ' '.join(tables[f'{language}-{sheet}'][row].values()).replace('\u00ad', '')
 
 
-def add_ancient_reference_forms(catalogue, tables, norm):
-    ancient = next(entry for entry in catalogue['entities'] if entry['libelle_fr'] == 'Ancien'
-                   and entry['type'] == 'peuple')
-    forms = ('Anciens', 'Les Anciens')
-    if norm(forms[-1]) not in norm(source_text(tables, 'AkatsukiNoteString:193')):
-        raise ValueError('Appellation des Anciens absente du Codex.')
+def add_reference_forms(catalogue, tables, norm, label, forms, reference):
+    entry, = (entry for entry in catalogue['entities'] if entry['libelle_fr'] == label)
+    witness = norm(source_text(tables, reference))
     known = {alias['normalise']: alias['entites'] for alias in catalogue['aliases']}
     for form in forms:
         spelling = norm(form)
+        if spelling not in witness:
+            raise ValueError(f'Appellation de référence FFXIV absente de la source. {form} ({reference})')
         if spelling not in known:
             catalogue['aliases'].append({
                 'id': f'lx:nom:{uuid5(NAMESPACE_URL, "lexicalis:ffxiv:" + spelling)}',
                 'normalise': spelling,
-                'entites': [ancient['id']],
+                'entites': [entry['id']],
             })
-        elif known[spelling] != [ancient['id']]:
-            raise ValueError(f'Appellation des Anciens ambiguë. {form}')
-    reference_forms = ancient.get('formes_reference_fr', [ancient['libelle_fr']])
-    ancient['formes_reference_fr'] = list(dict.fromkeys([*reference_forms, *forms]))
+        elif known[spelling] != [entry['id']]:
+            raise ValueError(f'Appellation de référence FFXIV ambiguë. {form}')
+    previous_forms = entry.get('formes_reference_fr', [label])
+    entry['formes_reference_fr'] = list(dict.fromkeys([*previous_forms, *forms]))
 
 
 def entry_spellings(entry, tables, norm):

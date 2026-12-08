@@ -1,5 +1,11 @@
 # Lexique FFXIV
 
+## Version 0.22
+
+« Val d’Aurum » et « Le Val d’Aurum » désignent le même donjon. Les deux formes permettent de gagner quand le Val d’Aurum est le mot mystère. [Nom du donjon](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ContentFinderCondition.csv#L7) · [Nom du lieu](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/PlaceName.csv#L67)
+
+« Galuf » est accepté sous le nom de référence « Galuf Baldesion ». Il est jouable dès Heavensward, où Krile identifie son grand-père comme le chef des Élèves de Baldesion. Ses liens les plus proches comprennent Krile, les Étudiants de Baldesion et l’île de Val. [Dialogue de la quête « L’œil de cristal »](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/quest/021/HeaVnb104_02159.csv) · [Codex](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/AkatsukiNoteString.csv#L344-L349)
+
 ## Version 0.21
 
 Quatorze termes de lore rejoignent les propositions et le classement. Les liens directs s’appuient sur les dialogues de quêtes, le Codex, le carnet d’exploration et les notes de Bozja. « Les Anciens » et « Anciens » désignent l’entrée « Ancien » et rappellent le même essai. [Règles et sources des liens](../scripts/ffxiv_lore.py)
