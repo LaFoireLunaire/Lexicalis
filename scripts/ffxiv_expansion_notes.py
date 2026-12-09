@@ -4,6 +4,7 @@ from ffxiv_lore import GALUF_VERSION, HISTORICAL_LORE_VERSION
 
 
 GRAND_COMPANY_VERSION = '0.18'
+PEOPLES_VERSION = '0.23'
 REVISIONS = {
     '0.15': (('arr', 'BeastTribe:3 (Kobolds, Expansion 0)', ('Kobold',)),),
     '0.16': (
@@ -140,6 +141,30 @@ REVISIONS = {
         ('heavensward', 'Quest:67695, L’œil de cristal (3.1, le grand-père de Krile) et AkatsukiNoteString:22,97', (
             'Galuf Baldesion',
         )),
+    ),
+    PEOPLES_VERSION: (
+        ('arr', 'Race:3 (Lalafell, ExPac 0)', ('Lalafell',)),
+        ('arr', 'ContentFinderConditionTransient:84 (l’Ascien Nabriales, 2.5)', ('Ascien',)),
+        ('arr', 'ContentFinderConditionTransient:13,25 (forteresse de Dzemael et Vigile de pierre)', ('Dragon',)),
+        ('arr', 'Quest:66171, Mettre à terre les élémentaires (2.0)', ('Élémentaire', 'Esprit élémentaire')),
+        ('arr', 'ContentFinderConditionTransient:13,16 (les Garlemaldais de l’épopée 2.0)', ('Garlemaldais',)),
+        ('arr', 'Quest:65649, De la timidité du marchand gobelin (2.0)', ('Gobelin',)),
+        ('arr', 'Quest:65898, La grande famille de la Poste mog, version anglaise (Moogle)', ('Moogle',)),
+        ('arr', 'Quest:66638, Le passé caché de Nym (2.0) et Adventure:2162721', ('Nymien',)),
+        ('arr', 'ContentFinderConditionTransient:1 et Quest:66620, Devoir de guérison (2.0)', ('Padjal',)),
+        ('arr', 'Quest:65995, Réappropriation qiqirno-hygrométrique (2.0) et Adventure:2162719', ('Qiqirn',)),
+        ('arr', 'ContentFinderConditionTransient:13,54 (français et anglais), créatures du Néant en 2.x', (
+            'Créature du néant', 'Démon du néant', 'Engeance du néant',
+        )),
+        ('heavensward', 'BeastTribe:7 et Quest:67146, Attention aux Gnathes (3.0)', ('Gnath',)),
+        ('shadowbringers', 'Race:7 et Tribe:14 (Éloigné, second clan hrothgar, 5.0)', ('Égaré',)),
+        ('shadowbringers', 'Adventure:2162903–2162904 (Elfes du Premier Reflet, 5.0)', ('Elfe',)),
+        ('shadowbringers', 'BeastTribe:14 (Nains, Expansion 3)', ('Nain',)),
+        ('shadowbringers', 'Adventure:2162896 (Zun de la Couvée de Temenos, 5.0)', ('Zun',)),
+        ('shadowbringers', 'ContentFinderConditionTransient:649,656,666 (purgateurs de l’épopée 5.0)', (
+            'Purgateur', 'Grand purgateur',
+        )),
+        ('dawntrail', 'Quest:70402, Ok’hanu, hameau des Hanu Hanu (7.0) et Adventure:2162987', ('Hanu Hanu',)),
     ),
 }
 

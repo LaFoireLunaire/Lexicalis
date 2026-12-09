@@ -53,7 +53,6 @@ Artefact,objet
 Artemis,objet
 Artisan expert,objet
 Artisanat expert,objet
-Ascien,peuple
 Asservissement,lore
 Assignat,objet
 Assignat de collection,objet
@@ -182,7 +181,6 @@ Couronne,gameplay
 Couteau,objet
 Craft,gameplay
 Créature,action
-Créature du néant,bestiaire
 Crevette,objet
 Cristal de focalisation,objet
 Cristaux,lore
@@ -205,7 +203,6 @@ Debuff,gameplay
 Demi-Bahamut,action
 Demi-Phénix,action
 Démon,bestiaire
-Démon du néant,bestiaire
 Démonologie,bestiaire
 Dérive éthérée,lore
 Dérobade,gameplay
@@ -226,7 +223,6 @@ Double ferrage,objet
 Double lame,objet
 Doubles lames,objet
 DPS check,gameplay
-Dragon,bestiaire
 Dragon céleste,peuple
 Dragon de brume,bestiaire
 Dressage,action
@@ -241,19 +237,15 @@ Durium noble,objet
 Éclat,lore
 Écu,objet
 Écurie,gameplay
-Égaré,peuple
 Égi,action
 Électrum,objet
-Élémentaire,bestiaire
 Elemental,annexe
-Elfe,peuple
 Émissaire,peuple
 Emote,gameplay
 Emoticône,gameplay
 Empereur,peuple
 Empire,lore
 Engeance,lore
-Engeance du néant,bestiaire
 Enrage,gameplay
 Éorzéen,peuple
 Épée à deux mains,objet
@@ -269,7 +261,6 @@ Escarmouche,gameplay
 Esprit de corps,action
 Esprit de l'eau,bestiaire
 Esprit du feu,bestiaire
-Esprit élémentaire,bestiaire
 Étain,objet
 Éternels,lore
 Éternité,lore
@@ -329,7 +320,6 @@ Gants,objet
 Garantie,gameplay
 Gargouille,bestiaire
 Garlean,bestiaire
-Garlemaldais,peuple
 Garuda lunaire,boss
 Garuda-Égi,action
 Gathering,gameplay
@@ -344,15 +334,12 @@ Glaives de lancer,objet
 Glam,gameplay
 Glamour,gameplay
 Globe astromantique,objet
-Gnath,bestiaire
 Gobbie,bestiaire
-Gobelin,bestiaire
 Goblin,annexe
 Golem de cristal,bestiaire
 Goobbue géant,bestiaire
 Goule,bestiaire
 Gourami,bestiaire
-Grand purgateur,bestiaire
 Grèves,objet
 Griffes,objet
 Gryphon,bestiaire
@@ -368,7 +355,6 @@ Hache à deux mains,objet
 Hache d'armes,objet
 Halicarnassus,annexe
 Hameçon,objet
-Hanu Hanu,bestiaire
 Hard,gameplay
 Harpe,objet
 Haubert,objet
@@ -413,7 +399,6 @@ La Cloche de cristal,lieu
 La Mélodie de l'eau,lieu
 Laine,objet
 Lait,objet
-Lalafell,bestiaire
 Lame,action
 Lame de lumière,lore
 Lames doubles,objet
@@ -505,7 +490,6 @@ Mog postier,bestiaire
 Mog Station,gameplay
 Monde,gameplay
 Mooch,objet
-Moogle,bestiaire
 Mort-vivant,bestiaire
 Mortier d'alchimiste,objet
 Motif,action
@@ -518,7 +502,6 @@ Muraille,gameplay
 Mythril,objet
 Nacre,objet
 Naga,bestiaire
-Nain,bestiaire
 Nankas,bestiaire
 Naoki Yoshida,annexe
 Nécromancie,lore
@@ -531,7 +514,6 @@ Nourriture,objet
 Novice,gameplay
 Noyer,objet
 NQ,objet
-Nymien,bestiaire
 Objet de collection,objet
 Observateur,peuple
 Obsidienne,objet
@@ -560,7 +542,6 @@ P2,gameplay
 Pack,gameplay
 Pacte,lore
 Pacte de sang,gameplay
-Padjal,peuple
 Palette,objet
 Palissandre,objet
 Palladium,objet
@@ -623,12 +604,10 @@ Prog,gameplay
 Progression,objet
 Puissance,gameplay
 Pull,gameplay
-Purgateur,bestiaire
 Purgateur ailé,bestiaire
 Purgateur de la lumière,bestiaire
 Purificateur,bestiaire
 Pyromancie,lore
-Qiqirn,bestiaire
 Qualité,objet
 Quartz,objet
 Raiden,annexe
@@ -783,4 +762,3 @@ Yoshi-P,annexe
 Zalera,annexe
 Zantetsuken,boss
 Zone,gameplay
-Zun,peuple

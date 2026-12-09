@@ -1,5 +1,18 @@
 # Lexique FFXIV
 
+## Version 0.23
+
+Vingt-deux entrées liées aux races et aux peuples rejoignent le filtre cumulatif. Le rattachement s’appuie sur l’extension où la race devient jouable ou sur les premiers contenus documentés pour le peuple ou la créature. [Relevé des extensions](references/ffxiv-extensions.csv)
+
+| Extension | Entrées rattachées |
+| --- | --- |
+| A Realm Reborn | Ascien, Créature du néant, Démon du néant, Dragon, Élémentaire, Engeance du néant, Esprit élémentaire, Garlemaldais, Gobelin, Lalafell, Moogle, Nymien, Padjal, Qiqirn |
+| Heavensward | Gnath |
+| Shadowbringers | Égaré, Elfe, Grand purgateur, Nain, Purgateur, Zun |
+| Dawntrail | Hanu Hanu |
+
+Raen et Xaela sont les seules entrées de ces deux clans Ao Ra. Les anciennes propositions et les anciens indices « Ao Ra Raen » et « Ao Ra Xaela » reprennent sous le nom du clan correspondant. [Table officielle des clans](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Tribe.csv#L12-L13)
+
 ## Version 0.22
 
 « Val d’Aurum » et « Le Val d’Aurum » désignent le même donjon. Les deux formes permettent de gagner quand le Val d’Aurum est le mot mystère. [Nom du donjon](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ContentFinderCondition.csv#L7) · [Nom du lieu](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/PlaceName.csv#L67)

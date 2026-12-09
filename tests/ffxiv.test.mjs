@@ -200,6 +200,36 @@ test('FFXIV accepts either Aurum title and resolves Galuf from Heavensward', asy
   assert.equal(recalled.lastSequence, 0);
 });
 
+test('FFXIV scopes the revised peoples and restores retired Ao Ra clan forms', async () => {
+  const catalogue = await publishedCatalogue();
+  const game = new FfxivGame({ catalogue, temperature: (a, b) => a === b ? 10000 : 8500 }, () => 0);
+  game.start(null, 'arr');
+  assert.equal(game.guess('Lalafell').state.entries[0].word, 'Lalafell');
+  assert.throws(() => game.guess('Gnath'), /hors du vocabulaire/);
+  assert.throws(() => game.guess('Nain'), /hors du vocabulaire/);
+  assert.throws(() => game.guess('Hanu Hanu'), /hors du vocabulaire/);
+  game.start(null, 'shadowbringers');
+  assert.equal(game.guess('Nain').state.entries[0].word, 'Nain');
+  game.start(null, 'dawntrail');
+  assert.equal(game.guess('Hanu Hanu').state.entries[0].word, 'Hanu Hanu');
+
+  const { snapshot } = game.start(null, 'heavensward');
+  const entries = [{ text: 'Ao Ra Raen', kind: 'guess' }, { text: 'Ao Ra Xaela', kind: 'hint' }]
+    .map(entry => ({ ...entry, entityId: Object.keys(catalogue.previousLabels)
+      .find(id => catalogue.previousLabels[id] === entry.text) }));
+  const previous = { ...snapshot, entries, lastSequence: 1 };
+  const restored = game.start(previous);
+  assert.deepEqual(restored.snapshot, previous);
+  assert.deepEqual(restored.state.entries.map(entry => entry.word), ['Raen', 'Xaela']);
+  assert.equal(restored.state.attempts, 1);
+  assert.equal(restored.state.hints, 1);
+  for (const { text } of entries) assert.throws(() => game.guess(text), /absente du dictionnaire/);
+  const recalled = game.guess('Raen').state;
+  assert.equal(recalled.attempts, 1);
+  assert.equal(recalled.lastSequence, 0);
+  assert.ok(game.giveUp().state.neighbors.every(row => !entries.some(entry => entry.text === row.word)));
+});
+
 test('FFXIV leaves job actions out of new games and restores saved action entries', async () => {
   const catalogue = await publishedCatalogue();
   const retired = new Set(catalogue.retiredJobActions);

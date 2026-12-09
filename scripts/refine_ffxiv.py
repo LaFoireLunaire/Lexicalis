@@ -13,9 +13,10 @@ from uuid import NAMESPACE_URL, uuid5
 import numpy as np
 
 from ffxiv_article_aliases import (
-    CONTEXTS as ARTICLE_CONTEXTS, VERSION as ARTICLE_VERSION, merge_article_variants, prefer_grand_company_labels,
+    CLAN_TABLES, CONTEXTS as ARTICLE_CONTEXTS, VERSION as ARTICLE_VERSION,
+    merge_article_variants, prefer_grand_company_labels, retire_clan_variants,
 )
-from ffxiv_expansion_notes import GRAND_COMPANY_VERSION, REVISIONS as EXPANSION_REVISIONS
+from ffxiv_expansion_notes import GRAND_COMPANY_VERSION, PEOPLES_VERSION, REVISIONS as EXPANSION_REVISIONS
 from ffxiv_expansions import (
     HISTORY_HASHES, HISTORY_REVISION, TABLES as AUDIT_TABLES, VERSION as AUDIT_VERSION,
     audit_expansions, load_history, write_audit, write_unassigned,
@@ -221,6 +222,8 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
         checksums.update(FILTER_TABLES)
     if has_audit:
         checksums.update(AUDIT_TABLES)
+    if PEOPLES_VERSION in applied_versions:
+        checksums.update(CLAN_TABLES)
     tables = load_tables(table_directory, download, checksums=checksums)
     history = load_history(table_directory / 'patches', download) if has_audit else None
     entities, merged, past_names, names_report = refine_names(entities, aliases, tables, engine.norm)
@@ -293,6 +296,8 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
         matrix, audit_rows, report['articleMerges'] = merge_article_variants(catalogue, matrix, audit_rows, tables, engine.norm)
     if version_index >= VERSIONS.index(GRAND_COMPANY_VERSION):
         audit_rows = prefer_grand_company_labels(catalogue, audit_rows, engine.norm)
+    if PEOPLES_VERSION in applied_versions:
+        matrix, audit_rows, report['clanMerges'] = retire_clan_variants(catalogue, matrix, audit_rows, tables, engine.norm)
     if version_index >= VERSIONS.index(JOB_ACTION_VERSION):
         retired_actions = retire_job_actions(catalogue, entities, tables, legacy_profiles, engine.norm)
         audit_rows = [row for row in audit_rows if row[0] not in retired_actions]
@@ -302,7 +307,7 @@ def refine(source, table_directory, output, report_path, download=False, *, vers
             add_reference_forms(catalogue, tables, engine.norm, label, forms, reference)
     if has_filters:
         expansions = catalogue['expansions']
-        report['retiredJobAbbreviations'] = len(catalogue['previousAliases'])
+        report['retiredJobAbbreviations'] = len(previous_aliases)
         report['expansionMysteries'] = {group['id']: len(group['candidates']) for group in expansions}
         report['classifiedMysteries'] = len({identifier for group in expansions for identifier in group['candidates']})
         if version != FIRST_FILTER_VERSION:

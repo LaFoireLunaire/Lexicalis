@@ -60,6 +60,13 @@ GRAND_COMPANY_LABELS = (
     ('Ordre des Deux Vipères', "L'Ordre des Deux Vipères"),
     ('Immortels', 'Les Immortels'),
 )
+CLAN_TABLES = {
+    'fr-Tribe': 'cc28c47a27e023cecd6d85d975f81aabc43f15c0f65f7a5dc33eb6456a51c420',
+}
+CLAN_VARIANTS = (
+    ('Raen', 'Ao Ra Raen', '11'),
+    ('Xaela', 'Ao Ra Xaela', '12'),
+)
 
 
 def prefer_grand_company_labels(catalogue, audit, norm):
@@ -121,10 +128,43 @@ def merge_article_variants(catalogue, matrix, audit, tables, norm):
         matrix[keep_index] = scores
         matrix[:, keep_index] = scores
 
+    matrix, audit = merge_entries(catalogue, matrix, audit, replacements)
+    return matrix, audit, proofs
+
+
+def retire_clan_variants(catalogue, matrix, audit, tables, norm):
+    by_label = {entry['libelle_fr']: entry for entry in catalogue['entities']}
+    by_spelling = {alias['normalise']: alias['entites'] for alias in catalogue['aliases']}
+    replacements = {}
+    archived_spellings = set()
+    proofs = []
+    for label, variant, row in CLAN_VARIANTS:
+        canonical, alternate = by_label[label], by_label[variant]
+        current_id, old_id = canonical['id'], alternate['id']
+        spelling = norm(variant)
+        if (tables['fr-Tribe'][row]['Masculine'] != label or canonical['type'] != 'peuple'
+                or alternate['type'] != 'peuple' or by_spelling.get(spelling) != [old_id]
+                or by_spelling.get(norm(label)) != [current_id]):
+            raise ValueError(f'Fusion de clan FFXIV à vérifier. {variant} ({row}).')
+        replacements[old_id] = current_id
+        archived_spellings.add(spelling)
+        catalogue['previousLabels'][old_id] = variant
+        proofs.append({'from': variant, 'to': label, 'sheet': 'Tribe', 'row': row})
+
+    aliases = catalogue['aliases']
+    catalogue['previousAliases'].extend(alias for alias in aliases if alias['normalise'] in archived_spellings)
+    catalogue['aliases'] = [alias for alias in aliases if alias['normalise'] not in archived_spellings]
+    matrix, audit = merge_entries(catalogue, matrix, audit, replacements)
+    return matrix, audit, proofs
+
+
+def merge_entries(catalogue, matrix, audit, replacements):
     def remap(identifiers):
         return list(dict.fromkeys(replacements.get(identifier, identifier) for identifier in identifiers))
 
-    catalogue['entities'] = [entry for entry in entries if entry['id'] not in replacements]
+    entries = catalogue['entities']
+    keep = [index for index, entry in enumerate(entries) if entry['id'] not in replacements]
+    catalogue['entities'] = [entries[index] for index in keep]
     catalogue['candidates'] = remap(catalogue['candidates'])
     catalogue['previousCandidates'] = remap(catalogue['previousCandidates'])
     catalogue['redirects'] = {old: replacements.get(current, current) for old, current in catalogue['redirects'].items()}
@@ -135,5 +175,4 @@ def merge_article_variants(catalogue, matrix, audit, tables, norm):
         group['entries'] = remap(group['entries'])
         group['candidates'] = remap(group['candidates'])
 
-    keep = [indices[entry['id']] for entry in catalogue['entities']]
-    return matrix[np.ix_(keep, keep)], [row for row in audit if row[0] not in replacements], proofs
+    return matrix[np.ix_(keep, keep)], [row for row in audit if row[0] not in replacements]

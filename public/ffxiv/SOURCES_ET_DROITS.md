@@ -1,5 +1,9 @@
 # Sources et droits — Lexicalis FFXIV
 
+## Révision 0.23
+
+Les rattachements des races et des peuples utilisent les tables des races, des clans et des sociétés, ainsi que les quêtes, le carnet d’exploration et les notices de donjons. La table des clans identifie les deux entrées Raen et Xaela. [Table des races](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Race.csv) · [Table des clans](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/Tribe.csv) · [Relevé des extensions](https://github.com/LaFoireLunaire/Lexicalis/blob/main/docs/references/ffxiv-extensions.csv)
+
 ## Révision 0.22
 
 Les deux appellations françaises du Val d’Aurum proviennent de la fiche du donjon et du nom de son territoire. Les liens de Galuf Baldesion s’appuient sur le Codex et les dialogues de Heavensward. [Nom du donjon](https://github.com/xivapi/ffxiv-datamining/blob/5d45773d35a859bf2ea25c20616554cb508bc5ae/csv/fr/ContentFinderCondition.csv#L7) · [Règles et sources des liens](https://github.com/LaFoireLunaire/Lexicalis/blob/main/scripts/ffxiv_lore.py)
