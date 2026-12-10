@@ -95,7 +95,22 @@
     "sampleur": "Nom employé pour un échantillonneur audio, avec lemme dans Morphalou 3.1.",
     "sonogramme": "Nom d’une représentation de signaux sonores, avec lemme dans Morphalou 3.1.",
     "stéréovision": "Nom employé pour la vision stéréoscopique, avec lemme dans Morphalou 3.1.",
-    "électrodermal": "Adjectif relatif aux propriétés électriques de la peau, avec lemme dans Morphalou 3.1."
+    "électrodermal": "Adjectif relatif aux propriétés électriques de la peau, avec lemme dans Morphalou 3.1.",
+    "augeron": "Adjectif relatif au pays d’Auge, attesté par Morphalou 3.1.",
+    "bioclimat": "Nom de bioclimatologie attesté par Morphalou 3.1.",
+    "grésillon": "Nom commun attesté comme lemme dans Morphalou 3.1.",
+    "intégratif": "Adjectif attesté comme lemme dans Morphalou 3.1.",
+    "mégalopolis": "Nom de géographie urbaine attesté par Morphalou 3.1.",
+    "openfield": "Nom de géographie rurale attesté par Morphalou 3.1.",
+    "prase": "Nom de minéralogie attesté par Morphalou 3.1.",
+    "ruralisme": "Nom commun attesté comme lemme dans Morphalou 3.1.",
+    "ruraliste": "Nom commun attesté comme lemme dans Morphalou 3.1.",
+    "sociohistorique": "Adjectif attesté comme lemme dans Morphalou 3.1.",
+    "socioéconomique": "Adjectif attesté comme lemme dans Morphalou 3.1.",
+    "transeuropéen": "Adjectif attesté comme lemme dans Morphalou 3.1.",
+    "urbanisable": "Adjectif attesté comme lemme dans Morphalou 3.1.",
+    "vélotaxi": "Nom commun attesté comme lemme dans Morphalou 3.1.",
+    "zup": "Nom désignant une zone à urbaniser en priorité, attesté en minuscules par Morphalou 3.1."
   },
   "exclusions": {
     "www": "Fragment d’adresse Web.",
@@ -111,6 +126,10 @@
     "cedex": "Code d’acheminement postal."
   },
   "rankingExclusions": {
-    "sédaté": "Grammalecte 7.5 analyse cette graphie uniquement comme le participe passé de sédater. Le vecteur reste disponible pour la reprise des essais historiques."
+    "sédaté": "Grammalecte 7.5 analyse cette graphie uniquement comme le participe passé de sédater. Le vecteur reste disponible pour la reprise des essais historiques.",
+    "centres-villes": "Pluriel de centre-ville selon Morphalou 3.1.",
+    "gentrifié": "Participe passé de gentrifier selon Grammalecte 7.5.",
+    "populationnelle": "Féminin de l’adjectif populationnel selon Grammalecte 7.5.",
+    "racialisé": "Participe passé de racialiser selon Grammalecte 7.5."
   }
 }
