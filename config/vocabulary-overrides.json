@@ -110,7 +110,28 @@
     "transeuropéen": "Adjectif attesté comme lemme dans Morphalou 3.1.",
     "urbanisable": "Adjectif attesté comme lemme dans Morphalou 3.1.",
     "vélotaxi": "Nom commun attesté comme lemme dans Morphalou 3.1.",
-    "zup": "Nom désignant une zone à urbaniser en priorité, attesté en minuscules par Morphalou 3.1."
+    "zup": "Nom désignant une zone à urbaniser en priorité, attesté en minuscules par Morphalou 3.1.",
+    "amstellodamois": "Adjectif relatif à Amsterdam, attesté par Morphalou 3.1.",
+    "autostoppeur": "Nom désignant une personne qui fait de l’autostop, attesté par Morphalou 3.1.",
+    "baguio": "Nom commun attesté comme lemme dans Morphalou 3.1.",
+    "baléare": "Nom et adjectif relatifs aux Baléares, attestés par Morphalou 3.1.",
+    "birr": "Nom de la monnaie éthiopienne, attesté par Morphalou 3.1.",
+    "caldoche": "Nom commun et adjectif attestés par Morphalou 3.1.",
+    "canarien": "Adjectif relatif aux Canaries, attesté par Morphalou 3.1.",
+    "cannebière": "Nom commun attesté dans cette graphie par Morphalou 3.1.",
+    "carangue": "Nom de poisson attesté par Morphalou 3.1.",
+    "draine": "Nom de la grive draine attesté par Morphalou 3.1 et Grammalecte 7.5.",
+    "héliski": "Nom désignant le ski avec dépose en hélicoptère, attesté par Morphalou 3.1.",
+    "jomon": "Nom et adjectif attestés dans cette graphie par Morphalou 3.1.",
+    "kyat": "Nom de la monnaie birmane, attesté par Morphalou 3.1.",
+    "montagnais": "Nom commun et adjectif attestés par Morphalou 3.1.",
+    "nyala": "Nom d’antilope attesté par Morphalou 3.1.",
+    "pèlerine": "Nom de vêtement attesté comme lemme autonome dans Morphalou 3.1.",
+    "ringgit": "Nom de la monnaie malaisienne, attesté par Morphalou 3.1.",
+    "sauvette": "Nom employé dans la locution à la sauvette, attesté par Morphalou 3.1 et Grammalecte 7.5.",
+    "tartane": "Nom d’une embarcation à voile attesté par Morphalou 3.1 et Grammalecte 7.5.",
+    "tokaj": "Nom commun invariable attesté dans cette graphie par Morphalou 3.1.",
+    "vihara": "Nom de monastère bouddhique attesté par Morphalou 3.1."
   },
   "exclusions": {
     "www": "Fragment d’adresse Web.",
@@ -130,6 +151,8 @@
     "centres-villes": "Pluriel de centre-ville selon Morphalou 3.1.",
     "gentrifié": "Participe passé de gentrifier selon Grammalecte 7.5.",
     "populationnelle": "Féminin de l’adjectif populationnel selon Grammalecte 7.5.",
-    "racialisé": "Participe passé de racialiser selon Grammalecte 7.5."
+    "racialisé": "Participe passé de racialiser selon Grammalecte 7.5.",
+    "ksour": "Pluriel de ksar selon Morphalou 3.1.",
+    "moyen-orientaux": "Pluriel masculin de moyen-oriental selon Morphalou 3.1 et Grammalecte 7.5."
   }
 }
